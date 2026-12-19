@@ -3,28 +3,25 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<title>ИДПП К&amp;Б: Жизнь, Город, Драйв и СБ 3D</title>
+<title>ИДПП: СМЕНА БЕЗ СБОЕВ — Мобильный 2.5D Экшен и Ревизия</title>
 <style>
   :root {
-    --kb-red: #dc1424;
-    --kb-red-dark: #8f0a15;
-    --kb-gold: #fbbf24;
-    --bg-dark: #090d14;
-    --panel-bg: rgba(13, 18, 28, 0.88);
-    --panel-border: rgba(255, 255, 255, 0.14);
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --bad: #ef4444;
+    --bg: #0c0f14;
+    --panel: rgba(16, 21, 30, 0.88);
+    --panel-strong: rgba(12, 16, 23, 0.96);
+    --border: rgba(255, 255, 255, 0.13);
+    --text: #f3f6fb;
+    --muted: #9aa7bd;
+    --accent: #38bdf8;
+    --warn: #fbbf24;
+    --danger: #f43f5e;
+    --ok: #34d399;
+    --gold: #f59e0b;
   }
 
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -35,246 +32,212 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: var(--bg-dark);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--text-main);
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
     touch-action: none;
   }
 
-  #game-container {
+  #gameCanvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
+    display: block;
     z-index: 1;
   }
 
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* ================= TOP HUD ================= */
-  #hud-top {
+  /* Верхний компактный HUD */
+  #hudTop {
     position: fixed;
     top: max(8px, env(safe-area-inset-top));
-    left: 10px;
-    right: 10px;
-    z-index: 22;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    z-index: 10;
     display: flex;
+    align-items: stretch;
     justify-content: space-between;
-    align-items: flex-start;
     gap: 8px;
     pointer-events: none;
   }
 
-  .hud-card {
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
+  .hud-box {
+    pointer-events: auto;
+    background: var(--panel);
     backdrop-filter: blur(10px);
-    border-radius: 13px;
-    padding: 8px 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
-  .hud-title {
+  #leftHud {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 175px;
+    max-width: 56vw;
+  }
+
+  .top-row {
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.2px;
-    border-left: 4px solid var(--kb-red);
-    padding-left: 8px;
-    margin-bottom: 6px;
-  }
-
-  .hud-metrics {
-    display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    font-size: 11.5px;
-    font-weight: 800;
+    font-size: 11px;
+    line-height: 1.2;
   }
 
-  .m-gold { color: var(--kb-gold); }
-  .m-green { color: #4ade80; }
-  .m-sky { color: #38bdf8; }
-  .m-red { color: #f87171; }
+  .badge-zone {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
 
-  .hud-status {
-    margin-top: 6px;
-    max-width: 290px;
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-pill.warn { color: var(--warn); }
+  .stat-pill.danger { color: var(--danger); }
+  .stat-pill.ok { color: var(--ok); }
+
+  #questLine {
     font-size: 11.5px;
-    line-height: 1.35;
     color: #e2e8f0;
+    line-height: 1.28;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .top-actions {
+  #questLine strong {
+    color: var(--warn);
+  }
+
+  #rightHud {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 6px;
-    pointer-events: auto;
   }
 
-  .hud-btn {
-    background: rgba(18, 24, 38, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #fff;
-    border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    transition: transform 0.1s ease, background 0.15s ease;
+  #minimapWrap {
+    width: 68px;
+    height: 68px;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(9, 13, 20, 0.92);
+    position: relative;
   }
 
-  .hud-btn:active {
-    transform: scale(0.95);
-    background: var(--kb-red);
+  #minimapCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
-  .hud-btn.accent {
-    background: linear-gradient(135deg, #e11d2a, #991b1b);
-    border-color: rgba(255, 255, 255, 0.35);
-  }
-
-  /* ================= RADAR & GPS ================= */
-  #radar-wrap {
-    position: fixed;
-    top: max(124px, calc(env(safe-area-inset-top) + 114px));
-    left: 10px;
-    z-index: 19;
-    pointer-events: none;
+  .icon-btn-stack {
     display: flex;
     flex-direction: column;
     gap: 5px;
   }
 
-  #radar-frame {
-    width: 112px;
-    height: 112px;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 2px solid rgba(225, 29, 42, 0.85);
-    background: rgba(9, 13, 20, 0.92);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
-  }
-
-  #radar-canvas {
-    width: 112px;
-    height: 112px;
-  }
-
-  #gps-strip {
-    background: rgba(11, 16, 26, 0.9);
-    border: 1px solid rgba(251, 191, 36, 0.45);
+  .mini-btn {
+    width: 34px;
+    height: 31px;
     border-radius: 9px;
-    padding: 4px 8px;
-    font-size: 10.5px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 13px;
     font-weight: 700;
-    color: #fde68a;
-    max-width: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
   }
 
-  /* ================= SPEEDOMETER (IN CAR) ================= */
-  #speedo {
-    position: fixed;
-    right: 16px;
-    bottom: 108px;
-    z-index: 24;
-    display: none;
-    background: rgba(11, 15, 24, 0.9);
-    border: 2px solid rgba(225, 29, 42, 0.8);
-    border-radius: 16px;
-    padding: 8px 12px;
-    text-align: right;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-    pointer-events: none;
-  }
-  #speedo.active { display: block; }
-  #spd-val { font-size: 24px; font-weight: 900; color: #fff; line-height: 1; }
-  #spd-unit { font-size: 10px; font-weight: 800; color: var(--kb-gold); letter-spacing: 0.6px; }
-  #nitro-bar {
-    width: 96px;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 5px;
-  }
-  #nitro-fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #f59e0b, #ef4444, #38bdf8);
+  .mini-btn:active {
+    transform: scale(0.94);
+    background: rgba(56, 189, 248, 0.22);
   }
 
-  /* ================= PROMPT & TOAST ================= */
-  #prompt-box {
+  /* Всплывающее уведомление о событии / реплике */
+  #toastBanner {
     position: fixed;
-    bottom: 166px;
+    top: calc(max(8px, env(safe-area-inset-top)) + 78px);
     left: 50%;
-    transform: translateX(-50%);
-    z-index: 23;
-    background: rgba(11, 15, 23, 0.92);
-    border: 1px solid rgba(251, 191, 36, 0.65);
-    border-radius: 12px;
-    padding: 7px 15px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #fef08a;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 12;
     max-width: 92vw;
+    background: rgba(14, 19, 28, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fef3c7;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    pointer-events: none;
     opacity: 0;
-    transition: opacity 0.14s ease;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
   }
-  #prompt-box.show { opacity: 1; }
 
-  #toast-box {
-    position: fixed;
-    top: max(126px, calc(env(safe-area-inset-top) + 116px));
-    right: 10px;
-    max-width: 265px;
-    z-index: 35;
-    background: rgba(190, 16, 30, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    border-radius: 12px;
-    padding: 9px 13px;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.35;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  #toast-box.show {
+  #toastBanner.show {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(-50%) translateY(0);
   }
 
-  /* ================= MINIMAL CONTROLS ================= */
-  #joy-pad {
+  /* Нижнее мобильное управление */
+  #hudBottom {
     position: fixed;
-    left: 16px;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    width: 132px;
-    height: 132px;
-    z-index: 26;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
   }
 
-  #joy-thumb {
+  #stickZone {
+    width: 128px;
+    height: 128px;
+    position: relative;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  #stickBase {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 112px;
+    height: 112px;
+    margin-left: -56px;
+    margin-top: -56px;
+    border-radius: 50%;
+    background: rgba(16, 22, 34, 0.56);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0,0,0,0.35);
+  }
+
+  #stickKnob {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -283,2326 +246,1599 @@
     margin-left: -24px;
     margin-top: -24px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ff525e, #b91c1c);
-    border: 2px solid rgba(255, 255, 255, 0.72);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
-    pointer-events: none;
+    background: radial-gradient(circle at 32% 30%, #7dd3fc, #0284c7 75%);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 6px 14px rgba(2, 132, 199, 0.55);
+    transform: translate(0px, 0px);
+    transition: transform 0.04s linear;
   }
 
-  #action-cluster {
-    position: fixed;
-    right: 16px;
-    bottom: max(20px, env(safe-area-inset-bottom));
-    z-index: 26;
+  #rightControls {
+    pointer-events: auto;
     display: flex;
-    gap: 11px;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
   }
 
-  .pad-btn {
-    width: 74px;
-    height: 74px;
-    border-radius: 22px;
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    color: #fff;
+  #toolRow {
+    display: flex;
+    gap: 5px;
+    background: var(--panel);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+
+  .tool-chip {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 8px;
+    border-radius: 8px;
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tool-chip.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #e0f2fe;
+  }
+
+  #actionCluster {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .act-btn {
+    border: none;
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
-    cursor: pointer;
-    transition: transform 0.08s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s ease, filter 0.12s ease;
   }
-  .pad-btn .glyph { font-size: 20px; line-height: 1; }
-  .pad-btn:active { transform: scale(0.92); }
-  #btn-main-act { background: linear-gradient(180deg, #16a34a, #15803d); }
-  #btn-main-bat { background: linear-gradient(180deg, #dc2626, #991b1b); }
 
-  /* ================= MODALS & SHEETS ================= */
-  .overlay-modal {
+  .act-btn:active {
+    transform: scale(0.92);
+    filter: brightness(1.15);
+  }
+
+  #btnSprint {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2563eb, #1d4ed8);
+    border: 2px solid rgba(147, 197, 253, 0.55);
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  #btnHit {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #e11d48, #be123c);
+    border: 2px solid rgba(254, 205, 211, 0.55);
+    font-size: 11px;
+  }
+
+  #btnUse {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #10b981, #047857);
+    border: 2.5px solid rgba(167, 243, 208, 0.72);
+    font-size: 11.5px;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  #btnUse.pulse {
+    animation: pulseUse 1.1s infinite;
+  }
+
+  @keyframes pulseUse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65), 0 8px 20px rgba(0,0,0,0.45); }
+    50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0), 0 8px 20px rgba(0,0,0,0.45); }
+  }
+
+  /* Модальные панели (Журнал / Сюжет / Финал) */
+  .modal-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 50;
-    background: rgba(4, 7, 12, 0.82);
-    backdrop-filter: blur(7px);
+    z-index: 30;
+    background: rgba(6, 9, 15, 0.78);
+    backdrop-filter: blur(8px);
     display: none;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 10px;
-  }
-  .overlay-modal.open { display: flex; }
-
-  .modal-sheet {
-    width: 100%;
-    max-width: 620px;
-    max-height: 85vh;
-    background: #121824;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 22px;
-    padding: 16px;
-    overflow-y: auto;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
-  }
-
-  .sheet-top {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    justify-content: center;
+    padding: 14px;
   }
-  .sheet-h1 { font-size: 16px; font-weight: 900; }
-  .sheet-h2 { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-  .close-x {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: none;
-    background: rgba(255, 255, 255, 0.12);
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 470px;
+    max-height: 84vh;
+    overflow-y: auto;
+    background: var(--panel-strong);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
     color: #fff;
-    font-size: 16px;
+  }
+
+  .modal-sub {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .story-step {
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  .story-step.active {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .story-step.done {
+    border-color: rgba(52, 211, 153, 0.45);
+    opacity: 0.75;
+  }
+
+  .primary-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    font-size: 14px;
     font-weight: 800;
     cursor: pointer;
+    margin-top: 8px;
   }
 
-  .choice-card {
+  .primary-btn:active {
+    transform: scale(0.98);
+  }
+
+  .secondary-btn {
     width: 100%;
-    text-align: left;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 14px;
-    padding: 11px 13px;
-    margin-bottom: 8px;
-    color: var(--text-main);
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-  .choice-card:active {
-    background: rgba(225, 29, 42, 0.35);
-    border-color: #f87171;
-  }
-  .choice-title { display: block; font-size: 13.5px; font-weight: 800; }
-  .choice-desc { display: block; font-size: 11.5px; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
-  .choice-tag {
-    display: inline-block;
     margin-top: 6px;
+  }
+
+  #startOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(circle at 50% 20%, rgba(14, 165, 233, 0.22), rgba(7, 10, 16, 0.96) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #startOverlay.hidden {
+    display: none;
+  }
+
+  .start-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(14, 19, 29, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  }
+
+  .tag-pill {
+    display: inline-block;
     font-size: 10.5px;
     font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: rgba(251, 191, 36, 0.2);
-    color: #fde68a;
-  }
-  .choice-tag.ok { background: rgba(34, 197, 94, 0.22); color: #86efac; }
-  .choice-tag.bad { background: rgba(239, 68, 68, 0.26); color: #fca5a5; }
-
-  .info-box {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 13px;
-    padding: 11px 13px;
-    margin-bottom: 10px;
-    font-size: 12.5px;
-    line-height: 1.42;
-  }
-
-  .tab-bar {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    margin-bottom: 11px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .tab-chip {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #cbd5e1;
-    border-radius: 9px;
-    padding: 6px 11px;
-    font-size: 11.5px;
-    font-weight: 800;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .tab-chip.active {
-    background: var(--kb-red);
-    border-color: #ff6b75;
-    color: #fff;
-  }
-
-  /* ================= RICH START MENU ================= */
-  #start-menu {
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    background: radial-gradient(circle at 20% 15%, rgba(220, 20, 36, 0.26), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.14), transparent 50%),
-                linear-gradient(165deg, #0a0e17 0%, #101622 55%, #16090d 100%);
-    overflow-y: auto;
-    padding: 20px 16px 36px;
-  }
-
-  .menu-wrap {
-    max-width: 920px;
-    margin: 0 auto;
-  }
-
-  .menu-hero {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    background: rgba(17, 23, 36, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 22px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-  }
-
-  .brand-pill {
-    display: inline-block;
-    background: var(--kb-red);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.9px;
-    padding: 5px 12px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 3px 8px;
     border-radius: 999px;
     margin-bottom: 8px;
   }
 
-  .menu-h1 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 900;
-    line-height: 1.15;
+  .start-card h1 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    line-height: 1.18;
   }
 
-  .menu-sub {
-    margin: 6px 0 0;
-    font-size: 13px;
+  .start-card p {
+    margin: 0 0 12px;
+    font-size: 12.5px;
     color: #cbd5e1;
-    max-width: 540px;
     line-height: 1.45;
   }
 
-  #launch-game-btn {
-    background: linear-gradient(180deg, #ef233c, #b91c1c);
-    color: #fff;
-    border: 2px solid rgba(255, 255, 255, 0.45);
-    border-radius: 16px;
-    padding: 14px 26px;
-    font-size: 15px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 10px 28px rgba(225, 29, 42, 0.55);
-    white-space: nowrap;
-  }
-  #launch-game-btn:active { transform: scale(0.96); }
-
-  .menu-tabs {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-
-  .menu-tab-btn {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #e2e8f0;
-    border-radius: 12px;
-    padding: 9px 14px;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .menu-tab-btn.active {
-    background: var(--kb-red);
-    border-color: #ff7580;
-    color: #fff;
-  }
-
-  .menu-grid {
+  .feature-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 12px;
   }
 
-  .store-pick {
-    background: rgba(16, 22, 34, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 16px;
-    padding: 13px;
-    cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.15s ease;
-  }
-  .store-pick:hover { transform: translateY(-2px); }
-  .store-pick.selected {
-    border-color: var(--kb-gold);
-    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
-  }
-  .sp-name { font-size: 14px; font-weight: 900; color: #fff; }
-  .sp-addr { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
-  .sp-meta { font-size: 11.5px; color: #fde68a; margin-top: 7px; font-weight: 700; }
-
-  #menu-map-canvas {
-    width: 100%;
-    height: 300px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: #0b1019;
-    cursor: crosshair;
+  .feat-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 11px;
+    line-height: 1.32;
+    color: #e2e8f0;
   }
 
-  #boot-err {
-    color: #fca5a5;
-    font-size: 12px;
-    margin-top: 10px;
-    display: none;
+  .feat-item b {
+    display: block;
+    color: #7dd3fc;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+  }
+
+  @media (max-height: 540px) and (orientation: landscape) {
+    #stickZone { width: 108px; height: 108px; }
+    #stickBase { width: 96px; height: 96px; margin-left: -48px; margin-top: -48px; }
+    #btnUse { width: 62px; height: 62px; }
+    #btnHit, #btnSprint { width: 48px; height: 48px; }
+    #minimapWrap { width: 56px; height: 56px; }
   }
 </style>
 </head>
 <body>
+  <canvas id="gameCanvas"></canvas>
 
-<div id="game-container"></div>
-
-<div id="hud-top">
-  <div class="hud-card">
-    <div id="hud-title" class="hud-title">МАГАЗИН №1 «КРАСНОЕ &amp; БЕЛОЕ»</div>
-    <div class="hud-metrics">
-      <span class="m-gold" id="m-auth">АВТ: 75%</span>
-      <span class="m-green" id="m-budget">БЮДЖЕТ: 35 000₽</span>
-      <span class="m-sky" id="m-time">08:30</span>
-      <span class="m-red" id="m-mode">ПЕШКОМ</span>
-    </div>
-    <div id="hud-status" class="hud-status">Загрузка живого мира и магазинов...</div>
-  </div>
-  <div class="top-actions">
-    <button class="hud-btn accent" id="btn-gps-map">КАРТА / GPS</button>
-    <button class="hud-btn" id="btn-1c-dvr">1С / DVR</button>
-    <button class="hud-btn" id="btn-cam-toggle">ВИД 1/3</button>
-  </div>
-</div>
-
-<div id="radar-wrap">
-  <div id="radar-frame"><canvas id="radar-canvas" width="112" height="112"></canvas></div>
-  <div id="gps-strip">GPS: Выберите цель на карте или в меню</div>
-</div>
-
-<div id="speedo">
-  <div id="spd-val">0</div>
-  <div id="spd-unit">КМ/Ч • NFS DRIFT</div>
-  <div id="nitro-bar"><div id="nitro-fill"></div></div>
-</div>
-
-<div id="prompt-box"></div>
-<div id="toast-box"></div>
-
-<div id="joy-pad"><div id="joy-thumb"></div></div>
-<div id="action-cluster">
-  <button class="pad-btn" id="btn-main-act"><span class="glyph">⚡</span><span id="act-label">ДЕЙСТВИЕ</span></button>
-  <button class="pad-btn" id="btn-main-bat"><span class="glyph">🏏</span><span id="bat-label">БИТА</span></button>
-</div>
-
-<!-- NPC / Store / Car Modal -->
-<div id="ctx-modal" class="overlay-modal">
-  <div class="modal-sheet">
-    <div class="sheet-top">
-      <div>
-        <div class="sheet-h1" id="ctx-title">Диалог</div>
-        <div class="sheet-h2" id="ctx-sub">Детали</div>
+  <!-- Верхний HUD -->
+  <div id="hudTop">
+    <div id="leftHud" class="hud-box">
+      <div class="top-row">
+        <span id="zoneBadge" class="badge-zone">ТОРГОВЫЙ ЗАЛ</span>
+        <span id="orderStat" class="stat-pill ok">ПОРЯДОК: 62%</span>
+        <span id="alertStat" class="stat-pill">ТРЕВОГА: 0%</span>
+        <span id="clockStat" class="stat-pill warn">08:00</span>
       </div>
-      <button class="close-x" id="ctx-close">✕</button>
+      <div id="questLine"><strong>АКТ I:</strong> Проверь терминал 1С и разбуди персонал в зале</div>
     </div>
-    <div id="ctx-body"></div>
-  </div>
-</div>
 
-<!-- 1C / DVR / Methodology Modal -->
-<div id="sys-modal" class="overlay-modal">
-  <div class="modal-sheet">
-    <div class="sheet-top">
-      <div>
-        <div class="sheet-h1">РАБОЧЕЕ МЕСТО ИДПП • 1С &amp; DVR</div>
-        <div class="sheet-h2">Пополнение полок, 1С, камеры, регламент ННП, МРОТ/ЧС и журнал</div>
+    <div id="rightHud">
+      <div id="minimapWrap">
+        <canvas id="minimapCanvas" width="136" height="136"></canvas>
       </div>
-      <button class="close-x" id="sys-close">✕</button>
-    </div>
-    <div class="tab-bar">
-      <button class="tab-chip active" data-tab="dvr">DVR Камеры</button>
-      <button class="tab-chip" data-tab="c1">1С Учёт</button>
-      <button class="tab-chip" data-tab="shelves">Полки и Выкладка</button>
-      <button class="tab-chip" data-tab="nnp">Приказы ННП</button>
-      <button class="tab-chip" data-tab="mrot">МРОТ / ЧС</button>
-      <button class="tab-chip" data-tab="log">Журнал</button>
-    </div>
-    <div id="sys-body"></div>
-  </div>
-</div>
-
-<!-- Interactive GPS Route & City Map Modal -->
-<div id="gps-modal" class="overlay-modal">
-  <div class="modal-sheet">
-    <div class="sheet-top">
-      <div>
-        <div class="sheet-h1">НАВИГАТОР ГОРОДА И МАГАЗИНОВ К&amp;Б</div>
-        <div class="sheet-h2">Нажмите на точку на карте или выберите маршрут к магазину / конкуренту</div>
-      </div>
-      <button class="close-x" id="gps-close">✕</button>
-    </div>
-    <canvas id="gps-map-canvas" width="560" height="320" style="width:100%;height:260px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:#090e17;margin-bottom:10px;cursor:crosshair;"></canvas>
-    <div id="gps-targets"></div>
-  </div>
-</div>
-
-<!-- Rich Start Menu -->
-<div id="start-menu">
-  <div class="menu-wrap">
-    <div class="menu-hero">
-      <div>
-        <div class="brand-pill">КРАСНОЕ &amp; БЕЛОЕ • СЛУЖБА БЕЗОПАСНОСТИ • ИДПП</div>
-        <h1 class="menu-h1">ЖИЗНЬ, ГОРОД, ДРАЙВ И РАБОТА СБ 3D</h1>
-        <p class="menu-sub">6 магазинов «Красное &amp; Белое» по большому городу, живые люди с анимацией суставов, реальное пополнение полок товарами на глазах, уличный трафик, NFS-езда с дрифтом и нитро, полная методичка ИДПП и бита без полиции.</p>
-      </div>
-      <div>
-        <button id="launch-game-btn">ВЫЙТИ НА СМЕНУ</button>
-        <div id="boot-err"></div>
+      <div class="icon-btn-stack">
+        <button id="btnJournal" class="mini-btn" title="Журнал и сюжет">📋</button>
+        <button id="btnSound" class="mini-btn" title="Звук">🔊</button>
       </div>
     </div>
+  </div>
 
-    <div class="menu-tabs">
-      <button class="menu-tab-btn active" data-mtab="stores">Магазины сети (6)</button>
-      <button class="menu-tab-btn" data-mtab="map">Карта города и маршрут</button>
-      <button class="menu-tab-btn" data-mtab="mode">Режим и стиль смены</button>
-      <button class="menu-tab-btn" data-mtab="manual">Методичка ИДПП</button>
+  <div id="toastBanner"></div>
+
+  <!-- Нижний мобильный HUD -->
+  <div id="hudBottom">
+    <div id="stickZone">
+      <div id="stickBase"></div>
+      <div id="stickKnob"></div>
     </div>
 
-    <div id="menu-panel"></div>
+    <div id="rightControls">
+      <div id="toolRow">
+        <button class="tool-chip active" data-tool="scanner">📡 1С / DVR</button>
+        <button class="tool-chip" data-tool="order">📦 ПОРЯДОК</button>
+        <button class="tool-chip" data-tool="baton">🚨 ЖЕЗЛ</button>
+      </div>
+      <div id="actionCluster">
+        <button id="btnSprint" class="act-btn">РЫВОК</button>
+        <button id="btnHit" class="act-btn">ЖЕЗЛ</button>
+        <button id="btnUse" class="act-btn">ДЕЙСТВИЕ</button>
+      </div>
+    </div>
   </div>
-</div>
+
+  <!-- Стартовый экран -->
+  <div id="startOverlay">
+    <div class="start-card">
+      <span class="tag-pill">ОПЕРАЦИЯ «ЧЁРНЫЙ ЯЩИК» • МОБИЛЬНЫЙ 2.5D ЭКШЕН</span>
+      <h1>ИДПП: СМЕНА БЕЗ СБОЕВ</h1>
+      <p>
+        Перед открытием смены в магазине и на складе накопился бардак: кассиры залипли в телефонах, полки пустые, по накладным расхождения, а на заднем дворе грузят неучтёнку. Наведи порядок, не сорвав тревогу проверки!
+      </p>
+      <div class="feature-grid">
+        <div class="feat-item">
+          <b>🕹️ Прямой стик 360°</b>
+          Куда тянешь стик — туда персонаж и бежит. Никакого реверса и камеры в стене.
+        </div>
+        <div class="feat-item">
+          <b>🏢 Живой квартал 2.5D</b>
+          Зал, кассы, холод, склад паллет и двор с машинами и фурами — единая живая карта.
+        </div>
+        <div class="feat-item">
+          <b>🕵️ Интрига и сюжет</b>
+          Узнай, кто сливает остатки со склада и покрывает недоприём до приезда комиссии.
+        </div>
+        <div class="feat-item">
+          <b>🚨 Контроль тревоги</b>
+          Жезл и резкие разборки поднимают «Тревогу» — следи за шкалой и работай по методичке.
+        </div>
+      </div>
+      <button id="btnStartGame" class="primary-btn">ЗАСТУПИТЬ НА СМЕНУ</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно журнала / сюжета -->
+  <div id="journalModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Журнал ревизора ИДПП</h2>
+      <p id="journalSummary" class="modal-sub"></p>
+      <div id="storyStepsList"></div>
+      <button id="btnCloseJournal" class="primary-btn">ПРОДОЛЖИТЬ СМЕНУ</button>
+      <button id="btnRestartFromModal" class="secondary-btn">Начать смену заново</button>
+    </div>
+  </div>
+
+  <!-- Финальный экран -->
+  <div id="endModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="endTitle" class="modal-title"></h2>
+      <p id="endDesc" class="modal-sub"></p>
+      <div id="endStats" class="story-step"></div>
+      <button id="btnPlayAgain" class="primary-btn">СЫГРАТЬ ЕЩЁ РАЗ</button>
+    </div>
+  </div>
 
 <script>
-(function() {
-  const bootErr = document.getElementById('boot-err');
-  function showBootErr(msg) {
-    if (bootErr) {
-      bootErr.style.display = 'block';
-      bootErr.textContent = 'Ошибка: ' + msg;
+(() => {
+  "use strict";
+
+  // =========================================================
+  // 1. ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API — без внешних файлов)
+  // =========================================================
+  const SoundFX = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freq, endFreq, dur, type = "sine", vol = 0.08, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    return {
+      toggle() {
+        enabled = !enabled;
+        if (enabled) ensureCtx();
+        return enabled;
+      },
+      isEnabled() { return enabled; },
+      step(isSprint) {
+        tone(isSprint ? 165 : 130, 75, 0.05, "triangle", isSprint ? 0.045 : 0.028);
+      },
+      scan() {
+        tone(880, 1180, 0.08, "sine", 0.07, 0);
+        tone(1180, 1480, 0.09, "sine", 0.07, 0.075);
+      },
+      fix() {
+        tone(390, 580, 0.11, "triangle", 0.08, 0);
+        tone(580, 780, 0.14, "sine", 0.09, 0.09);
+      },
+      hit() {
+        tone(220, 62, 0.14, "sawtooth", 0.11, 0);
+        tone(110, 42, 0.16, "square", 0.07, 0.02);
+      },
+      alert() {
+        tone(740, 520, 0.14, "sawtooth", 0.08, 0);
+        tone(740, 520, 0.14, "sawtooth", 0.08, 0.17);
+      },
+      chapter() {
+        tone(523.25, null, 0.12, "triangle", 0.08, 0);
+        tone(659.25, null, 0.12, "triangle", 0.08, 0.11);
+        tone(783.99, null, 0.22, "triangle", 0.09, 0.22);
+      }
+    };
+  })();
+
+  // =========================================================
+  // 2. МИР 2.5D: СТЕНЫ, МЕБЕЛЬ, МАШИНЫ, ДОРОГА И ФОНАРИ
+  // =========================================================
+  // Единая карта 2400 x 1700 в мировых координатах:
+  // x: 0..1240 — Торговый зал и кассы
+  // x: 1240..2400 — Склад / РЦ
+  // y: 0..240 — Служебный коридор и кабинет управляющего
+  // y: 240..1120 — Основной блок зала и склада
+  // y: 1120..1700 — Внешний квартал, парковка, дорога, фургон
+
+  const WORLD = {
+    w: 2400,
+    h: 1700
+  };
+
+  // Прямоугольные препятствия (коллизии для игрока и NPC)
+  const OBSTACLES = [
+    // Внешние стены здания магазина/склада
+    { x: 60, y: 80, w: 2280, h: 28, kind: "wall", label: "Стена" },
+    { x: 60, y: 108, w: 28, h: 990, kind: "wall", label: "Стена" },
+    { x: 2312, y: 108, w: 28, h: 990, kind: "wall", label: "Стена" },
+    // Перегородка между залом (x<1230) и складом (x>1260) с двумя проходами
+    { x: 1230, y: 108, w: 30, h: 290, kind: "wall", label: "Перегородка" },
+    { x: 1230, y: 520, w: 30, h: 578, kind: "wall", label: "Перегородка" },
+    // Южная стена здания с двумя выходами на двор (x: 420..560 и x: 1680..1840)
+    { x: 88, y: 1070, w: 332, h: 28, kind: "wall", label: "Фасад" },
+    { x: 560, y: 1070, w: 1120, h: 28, kind: "wall", label: "Фасад" },
+    { x: 1840, y: 1070, w: 472, h: 28, kind: "wall", label: "Фасад" },
+
+    // Кассовые модули в торговом зале
+    { x: 230, y: 780, w: 175, h: 68, kind: "counter", label: "Касса №1" },
+    { x: 470, y: 780, w: 175, h: 68, kind: "counter", label: "Касса №2" },
+    { x: 710, y: 780, w: 175, h: 68, kind: "counter", label: "Касса №3" },
+
+    // Стеллажи выкладки в торговом зале
+    { x: 230, y: 270, w: 240, h: 56, kind: "rack", label: "Стеллаж A" },
+    { x: 550, y: 270, w: 240, h: 56, kind: "rack", label: "Стеллаж B" },
+    { x: 870, y: 270, w: 220, h: 56, kind: "rack", label: "Стеллаж C" },
+    { x: 230, y: 470, w: 240, h: 56, kind: "rack", label: "Стеллаж D" },
+    { x: 550, y: 470, w: 240, h: "rack", label: "Стеллаж E" },
+    { x: 870, y: 470, w: 220, h: 56, kind: "rack", label: "Стеллаж F" },
+
+    // Холодильные витрины у левой стены
+    { x: 105, y: 310, w: 54, h: 340, kind: "fridge", label: "Холод" },
+
+    // Складские стеллажи и паллеты
+    { x: 1410, y: 250, w: 260, h: 64, kind: "palletRack", label: "Стеллаж РЦ-1" },
+    { x: 1770, y: 250, w: 260, h: 64, kind: "palletRack", label: "Стеллаж РЦ-2" },
+    { x: 1410, y: 510, w: 260, h: 64, kind: "palletRack", label: "Стеллаж РЦ-3" },
+    { x: 1770, y: 510, w: 260, h: 64, kind: "palletRack", label: "Стеллаж РЦ-4" },
+    { x: 1420, y: 790, w: 130, h: 90, kind: "pallet", label: "Паллета №1" },
+    { x: 1630, y: 790, w: 130, h: 90, kind: "pallet", label: "Паллета №2" },
+    { x: 1860, y: 790, w: 130, h: 90, kind: "pallet", label: "Паллета №3" },
+
+    // На улице: фургон неучтёнки и припаркованные машины (с чётким клиренсом проезда)
+    { x: 1580, y: 1185, w: 230, h: 96, kind: "van", label: "Фургон РЦ" },
+    { x: 260, y: 1210, w: 155, h: 74, kind: "car", color: "#38bdf8", label: "Седан" },
+    { x: 640, y: 1210, w: 155, h: 74, kind: "car", color: "#fbbf24", label: "Универсал" },
+    { x: 1020, y: 1210, w: 155, h: 74, kind: "car", color: "#a78bfa", label: "Хэтчбек" }
+  ];
+
+  // Интерактивные точки ревизии и контроля
+  const STATIONS = [
+    {
+      id: "term1c",
+      title: "Терминал 1С и журнал смен",
+      zone: "ЗАЛ",
+      x: 1060, y: 690,
+      kind: "scanner",
+      hint: "Сверить остатки и открыть смену в 1С"
+    },
+    {
+      id: "dvr",
+      title: "Пост видеонаблюдения (DVR)",
+      zone: "ЗАЛ",
+      x: 1150, y: 205,
+      kind: "scanner",
+      hint: "Проверить камеры у касс и рампы"
+    },
+    {
+      id: "shelfA",
+      title: "Полка «Бакалея» (Стеллаж A)",
+      zone: "ЗАЛ",
+      x: 350, y: 352,
+      kind: "order",
+      hint: "Выставить товар по ценникам и фейсингу"
+    },
+    {
+      id: "shelfD",
+      title: "Полка «Напитки» (Стеллаж D)",
+      zone: "ЗАЛ",
+      x: 350, y: 552,
+      kind: "order",
+      hint: "Убрать пустые места и выровнять ряды"
+    },
+    {
+      id: "cash2",
+      title: "Касса №2 — контрольная лента",
+      zone: "ЗАЛ",
+      x: 555, y: 874,
+      kind: "scanner",
+      hint: "Проверить аннулирования и открытый ящик"
+    },
+    {
+      id: "rcDocs",
+      title: "Стол приёмки и накладных РЦ",
+      zone: "СКЛАД",
+      x: 2150, y: 410,
+      kind: "scanner",
+      hint: "Сверить акты недоприёма/излишков"
+    },
+    {
+      id: "pallet1",
+      title: "Паллета №1 — рассортировка",
+      zone: "СКЛАД",
+      x: 1485, y: 905,
+      kind: "order",
+      hint: "Разобрать паллету и оформить возврат брака"
+    },
+    {
+      id: "pallet2",
+      title: "Паллета №2 — маркировка",
+      zone: "СКЛАД",
+      x: 1695, y: 905,
+      kind: "order",
+      hint: "Промаркировать короба и убрать в ячейку"
+    },
+    {
+      id: "vanBack",
+      title: "Задний борт фургона у рампы",
+      zone: "ДВОР",
+      x: 1695, y: 1308,
+      kind: "scanner",
+      hint: "Проверить груз и остановить вывоз неучтёнки"
+    }
+  ];
+
+  // =========================================================
+  // 3. СЮЖЕТНЫЕ ГЛАВЫ И СОСТОЯНИЕ ИГРЫ
+  // =========================================================
+  const STORY_CHAPTERS = [
+    {
+      id: 1,
+      title: "Акт I. Тишина перед проверкой",
+      brief: "Сверь терминал 1С, проверь камеры DVR и наведи порядок на полке «Бакалея».",
+      checkDone: (s) => s.scannedStations.has("term1c") && s.scannedStations.has("dvr") && s.fixedStations.has("shelfA")
+    },
+    {
+      id: 2,
+      title: "Акт II. Счёт на кассе и складе",
+      brief: "Проверь кассу №2, разбери паллету №1 на складе и сверь накладные РЦ.",
+      checkDone: (s) => s.scannedStations.has("cash2") && s.fixedStations.has("pallet1") && s.scannedStations.has("rcDocs")
+    },
+    {
+      id: 3,
+      title: "Акт III. След на заднем дворе",
+      brief: "Выйди на парковку к фургону у рампы, пресеки нарушения и доведи порядок до 90%+.",
+      checkDone: (s) => s.scannedStations.has("vanBack") && s.order >= 90
+    }
+  ];
+
+  function createInitialState() {
+    return {
+      running: false,
+      ended: false,
+      timeSec: 0, // 08:00 -> до 12:00 (240 сек реального времени, 1 сек = 1 мин смены)
+      order: 62, // 0..100
+      alert: 0, // 0..100 (если 100 — приехала внеплановая комиссия / провал)
+      chapterIdx: 0,
+      tool: "scanner", // scanner | order | baton
+      player: {
+        x: 620,
+        y: 660,
+        vx: 0,
+        vy: 0,
+        radius: 17,
+        angle: Math.PI / 2,
+        walkPhase: 0,
+        hitTimer: 0,
+        invulnTimer: 0
+      },
+      scannedStations: new Set(),
+      fixedStations: new Set(),
+      npcs: [
+        // Персонал и нарушители в зале и на складе
+        {
+          id: "npc_cashier",
+          name: "Кассир Артём",
+          role: "staff",
+          x: 555, y: 742,
+          homeX: 555, homeY: 742,
+          vx: 0, vy: 0,
+          radius: 15,
+          violation: "phone", // phone | slack | contraband | ok
+          timer: 4.5,
+          stunTimer: 0,
+          shirt: "#38bdf8",
+          line: "Да я только на секунду глянул в чат смены..."
+        },
+        {
+          id: "npc_merch1",
+          name: "Работник зала Марина",
+          role: "staff",
+          x: 410, y: 395,
+          homeX: 410, homeY: 395,
+          vx: 0, vy: 0,
+          radius: 15,
+          violation: "slack",
+          timer: 6.0,
+          stunTimer: 0,
+          shirt: "#34d399",
+          line: "Ценники поплыли, а накладную никто не закрыл."
+        },
+        {
+          id: "npc_store1",
+          name: "Кладовщик Денис",
+          role: "staff",
+          x: 1560, y: 650,
+          homeX: 1560, homeY: 650,
+          vx: 0, vy: 0,
+          radius: 15,
+          violation: "phone",
+          timer: 5.5,
+          stunTimer: 0,
+          shirt: "#f59e0b",
+          line: "Половину коробов сгрузили без пересчёта."
+        },
+        {
+          id: "npc_courier",
+          name: "Экспедитор Олег",
+          role: "courier",
+          x: 1690, y: 1365,
+          homeX: 1690, homeY: 1365,
+          vx: 0, vy: 0,
+          radius: 15,
+          violation: "contraband",
+          timer: 7.0,
+          stunTimer: 0,
+          shirt: "#f43f5e",
+          line: "Нам сказали побыстрее закинуть в фургон до обхода!"
+        },
+        // Живые прохожие / покупатели / дорожный трафик во дворе
+        {
+          id: "ped_1",
+          name: "Покупательница",
+          role: "ped",
+          x: 760, y: 610,
+          homeX: 760, homeY: 610,
+          vx: 38, vy: 0,
+          radius: 14,
+          violation: "ok",
+          timer: 3,
+          stunTimer: 0,
+          shirt: "#e879f9",
+          line: "А свежий завоз уже выставили?"
+        },
+        {
+          id: "ped_2",
+          name: "Прохожий у парковки",
+          role: "ped",
+          x: 920, y: 1410,
+          homeX: 920, homeY: 1410,
+          vx: -46, vy: 0,
+          radius: 14,
+          violation: "ok",
+          timer: 3,
+          stunTimer: 0,
+          shirt: "#fb923c",
+          line: "С утра машины катаются туда-сюда."
+        }
+      ],
+      // Живой транспорт по дороге во дворе (y = 1495..1610)
+      traffic: [
+        { x: -160, y: 1515, w: 128, h: 52, speed: 175, dir: 1, color: "#ef4444", kind: "van" },
+        { x: 1100, y: 1515, w: 112, h: 48, speed: 150, dir: 1, color: "#e2e8f0", kind: "car" },
+        { x: 2520, y: 1582, w: 116, h: 48, speed: 165, dir: -1, color: "#3b82f6", kind: "car" },
+        { x: 1450, y: 1582, w: 134, h: 52, speed: 140, dir: -1, color: "#eab308", kind: "van" }
+      ],
+      particles: [],
+      floatingTexts: [],
+      stepAccum: 0
+    };
+  }
+
+  let state = createInitialState();
+
+  // =========================================================
+  // 4. DOM ЭЛЕМЕНТЫ И ТОСТЫ
+  // =========================================================
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const miniCanvas = document.getElementById("minimapCanvas");
+  const mctx = miniCanvas.getContext("2d");
+
+  const zoneBadge = document.getElementById("zoneBadge");
+  const orderStat = document.getElementById("orderStat");
+  const alertStat = document.getElementById("alertStat");
+  const clockStat = document.getElementById("clockStat");
+  const questLine = document.getElementById("questLine");
+  const toastBanner = document.getElementById("toastBanner");
+  const btnUse = document.getElementById("btnUse");
+
+  let toastTimer = null;
+  function showToast(text, duration = 2300) {
+    toastBanner.textContent = text;
+    toastBanner.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastBanner.classList.remove("show");
+    }, duration);
+  }
+
+  function addFloatingText(x, y, text, color = "#34d399") {
+    state.floatingTexts.push({ x, y, text, color, life: 1.15 });
+  }
+
+  function spawnBurst(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 45 + Math.random() * 95;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        r: 2.5 + Math.random() * 2.5,
+        color,
+        life: 0.45 + Math.random() * 0.25
+      });
     }
   }
-  window.addEventListener('error', (e) => showBootErr(e.message || 'Ошибка выполнения'));
 
-  function loadThree(callback) {
-    if (window.THREE) {
-      callback(window.THREE);
-      return;
-    }
-    const sources = [
-      'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js',
-      'https://unpkg.com/three@0.158.0/build/three.min.js'
-    ];
-    let idx = 0;
-    function tryNext() {
-      if (idx >= sources.length) {
-        showBootErr('Не удалось загрузить Three.js из сети.');
-        return;
-      }
-      const s = document.createElement('script');
-      s.src = sources[idx++];
-      s.async = true;
-      s.onload = () => window.THREE ? callback(window.THREE) : tryNext();
-      s.onerror = tryNext;
-      document.head.appendChild(s);
-    }
-    tryNext();
+  // =========================================================
+  // 5. УПРАВЛЕНИЕ: ПРЯМОЙ СТИК 360° + КЛАВИАТУРА ДЛЯ ТЕСТА
+  // =========================================================
+  const stickZone = document.getElementById("stickZone");
+  const stickKnob = document.getElementById("stickKnob");
+  const stickInput = { active: false, pointerId: null, dx: 0, dy: 0 };
+  const keys = new Set();
+  let sprintHeld = false;
+
+  const MAX_STICK = 36;
+
+  function updateStickVisual(dx, dy) {
+    stickKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
   }
 
-  loadThree(function(THREE) {
-    // =========================================================================
-    // 1. METHODOLOGY & CITY STORE CATALOG
-    // =========================================================================
-    const STORES_DATA = [
-      { id: 'store1', code: '№01', name: 'Магазин №1 «Красное & Белое»', addr: 'ул. Ленина, 14 (Центр)', x: -48, z: -36, hasEmpty: true, queue: 3 },
-      { id: 'store2', code: '№02', name: 'Магазин №2 «Красное & Белое»', addr: 'пр. Мира, 48 (Север)', x: 52, z: -42, hasEmpty: true, queue: 2 },
-      { id: 'store3', code: '№03', name: 'Магазин №3 «Красное & Белое»', addr: 'ул. Гагарина, 102 (Восток)', x: 64, z: 34, hasEmpty: true, queue: 4 },
-      { id: 'store4', code: '№04', name: 'Магазин №4 «Красное & Белое»', addr: 'ш. Энтузиастов, 19 (Юг)', x: -54, z: 46, hasEmpty: true, queue: 2 },
-      { id: 'store5', code: '№05', name: 'Магазин №5 «Красное & Белое»', addr: 'пр. Победы, 88 (Запад)', x: -78, z: 4, hasEmpty: true, queue: 3 },
-      { id: 'store6', code: '№06', name: 'Магазин №6 «Красное & Белое»', addr: 'ул. Кирова, 61 (Промзона)', x: 18, z: 68, hasEmpty: true, queue: 2 }
-    ];
-
-    const COMPETITORS_DATA = [
-      { id: 'comp1', name: 'АлкоМаркет «Градус»', addr: 'ул. Ленина, 18', x: -24, z: -36, issue: 'Алкоголь ниже МРЦ (водка 0,5 л — 245₽), открытая выкладка табака' },
-      { id: 'comp2', name: 'Ларек «У Дома»', addr: 'пр. Мира, 52', x: 30, z: -42, issue: 'Торговля пивом в ПЭТ >1,5 л и нарушение времени продажи' },
-      { id: 'comp3', name: 'МиниМаркет «Восток»', addr: 'ул. Гагарина, 106', x: 42, z: 34, issue: 'Просрочка на витрине, отсутствие ценников и санитарных норм' }
-    ];
-
-    const NNP_REGULATIONS = [
-      { code: 'ДПП-01', title: 'Очередь более 2 человек при закрытых кассах / невыдача сдачи', fine: 2000, role: 'Кассир / Продавец' },
-      { code: 'ДПП-02', title: 'Использование телефона в ТЗ / курение в неположенном месте', fine: 2000, role: 'Весь персонал' },
-      { code: 'ДПП-03', title: 'Отсутствие форменной одежды или бейджа на смене', fine: 1000, role: 'Весь персонал' },
-      { code: 'ДПП-04', title: 'Журнал ЛР и удалённые чеки: непросчёт 1000₽, фальсификация 3000₽, контроль 1000₽', fine: 3000, role: 'Администратор / Спец. ОПП' },
-      { code: 'ДПП-05', title: 'Вмешательство в работу видеорегистратора / датчиков ОПС / несообщение об инциденте', fine: 3000, role: 'Администратор / ОПП' },
-      { code: 'ДПП-06', title: 'Картон/мусор в ТЗ, оставленный открытым запасной выход, скоропорт >20 мин без УБТ/списания', fine: 1000, role: 'ОПП / Продавец / Админ' }
-    ];
-
-    const MROT_BLACKLIST_REASONS = [
-      'Хищение денежных средств или ТМЦ сети',
-      'Отпуск товара без оплаты (в т.ч. «своим»)',
-      'Отпуск товара в долг / под расписку',
-      'Незаконное удаление позиций из чека / манипуляции с ККТ',
-      'Обман покупателя при расчёте / подмена сдачи',
-      'Появление на смене в состоянии опьянения',
-      'Продажа алкоголя в запрещённое время или несовершеннолетним',
-      'Допуск посторонних лиц в подсобку/склад',
-      'Несанкционированная фото- или видеосъёмка служебных зон'
-    ];
-
-    // =========================================================================
-    // 2. GAME STATE & HELPERS
-    // =========================================================================
-    const state = {
-      started: false,
-      zone: 'store1', // 'store1'..'store6' | 'city'
-      selectedStartStore: 'store1',
-      shiftStyle: 'strict', // 'strict' | 'balanced' | 'hardcore'
-      authority: 78,
-      budget: 45000,
-      simMinutes: 8 * 60 + 30,
-      thirdPerson: true,
-      inCar: false,
-      carSpeed: 0,
-      carSteer: 0,
-      carDrift: 0,
-      nitro: 100,
-      batCooldown: 0,
-      batSwing: 0,
-      gpsTarget: { x: 52, z: -42, label: 'Магазин №2 • пр. Мира, 48' },
-      dvrFixed: {},
-      c1Checked: {},
-      logs: [
-        '08:30 — Смена открыта. Доступны 6 магазинов «Красное & Белое» по городу, авто и полки с реальным пополнением.'
-      ]
-    };
-
-    function addLog(msg) {
-      const hh = String(Math.floor(state.simMinutes / 60) % 24).padStart(2, '0');
-      const mm = String(Math.floor(state.simMinutes % 60)).padStart(2, '0');
-      state.logs.unshift(`${hh}:${mm} — ${msg}`);
-      if (state.logs.length > 60) state.logs.pop();
+  function handleStickMove(clientX, clientY) {
+    const rect = stickZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let vx = clientX - cx;
+    let vy = clientY - cy;
+    const dist = Math.hypot(vx, vy);
+    if (dist > MAX_STICK) {
+      vx = (vx / dist) * MAX_STICK;
+      vy = (vy / dist) * MAX_STICK;
     }
-
-    function pushToast(msg) {
-      const el = document.getElementById('toast-box');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(pushToast._timer);
-      pushToast._timer = setTimeout(() => el.classList.remove('show'), 2700);
-    }
-
-    function playTone(freq, dur, type, gainVal) {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!playTone._ctx && AC) playTone._ctx = new AC();
-        if (playTone._ctx && playTone._ctx.state === 'suspended') playTone._ctx.resume();
-        const ctx = playTone._ctx;
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type || 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(gainVal || 0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      } catch (e) {}
-    }
-
-    function getStoreMeta(zoneKey) {
-      return STORES_DATA.find(s => s.id === zoneKey) || STORES_DATA[0];
-    }
-
-    function updateHud() {
-      const titleEl = document.getElementById('hud-title');
-      if (state.zone === 'city') {
-        titleEl.textContent = 'ГОРОД • ПРОСПЕКТЫ, МАГАЗИНЫ К&Б И ТРАФИК';
-      } else {
-        const st = getStoreMeta(state.zone);
-        titleEl.textContent = `${st.name.toUpperCase()} • ${st.addr}`;
-      }
-      document.getElementById('m-auth').textContent = `АВТ: ${Math.max(0, Math.min(100, Math.round(state.authority)))}%`;
-      document.getElementById('m-budget').textContent = `БЮДЖЕТ: ${Math.round(state.budget).toLocaleString('ru-RU')}₽`;
-      const hh = String(Math.floor(state.simMinutes / 60) % 24).padStart(2, '0');
-      const mm = String(Math.floor(state.simMinutes % 60)).padStart(2, '0');
-      document.getElementById('m-time').textContent = `${hh}:${mm}`;
-      document.getElementById('m-mode').textContent = state.inCar ? 'АВТО (NFS)' : 'ПЕШКОМ';
-      document.getElementById('act-label').textContent = state.inCar ? 'ВЫЙТИ' : 'ДЕЙСТВИЕ';
-
-      const activeViol = characters.filter(c => c.isStaff && !c.resolved && !c.ko).length;
-      const restockingNow = characters.filter(c => c.restockState && c.restockState.active).length;
-      document.getElementById('hud-status').textContent =
-        restockingNow > 0
-          ? `Пополнение полок в процессе (${restockingNow} сотр. несут товар и выставляют SKU)...`
-          : activeViol > 0
-            ? `Нарушений в смене: ${activeViol} • Нажмите ДЕЙСТВИЕ или БИТА`
-            : `Смена стабильна • Откройте КАРТУ / GPS для поездки по городу или 1С / DVR.`;
-    }
-
-    // =========================================================================
-    // 3. PROCEDURAL TEXTURES
-    // =========================================================================
-    function makeGridTexture(bgHex, lineHex, repX, repY) {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = bgHex;
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = lineHex;
-      ctx.lineWidth = 4;
-      for (let i = 0; i <= 256; i += 64) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(repX || 4, repY || 4);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function makeBrandSignTexture(codeStr, subStr) {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 256, 128);
-      ctx.fillStyle = '#dc1424';
-      ctx.fillRect(256, 0, 256, 128);
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(3, 3, 506, 122);
-
-      ctx.font = '900 32px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#c8101e';
-      ctx.fillText('КРАСНОЕ', 128, 45);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('& БЕЛОЕ', 384, 45);
-
-      ctx.font = '800 17px Arial, sans-serif';
-      ctx.fillStyle = '#1e293b';
-      ctx.fillText(codeStr, 128, 92);
-      ctx.fillStyle = '#fef2f2';
-      ctx.fillText(subStr, 384, 92);
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function makeAsphaltTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#1e242e';
-      ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 650; i++) {
-        const x = (i * 73) % 256;
-        const y = (i * 137) % 256;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.08)';
-        ctx.fillRect(x, y, 2, 2);
-      }
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillRect(124, 18, 8, 76);
-      ctx.fillRect(124, 146, 8, 76);
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(22, 22);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    // =========================================================================
-    // 4. THREE.JS SCENE, LIGHTS, MATERIALS & ZONES
-    // =========================================================================
-    const container = document.getElementById('game-container');
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x111827);
-    scene.fog = new THREE.FogExp2(0x111827, 0.0065);
-
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 280);
-
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.3);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.5);
-    dirLight.position.set(28, 44, 24);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 140;
-    const dCam = 48;
-    dirLight.shadow.camera.left = -dCam;
-    dirLight.shadow.camera.right = dCam;
-    dirLight.shadow.camera.top = dCam;
-    dirLight.shadow.camera.bottom = -dCam;
-    scene.add(dirLight);
-
-    const matTileWhite = new THREE.MeshStandardMaterial({ map: makeGridTexture('#f1f5f9', '#cbd5e1', 7, 7), roughness: 0.35 });
-    const matTileRed = new THREE.MeshStandardMaterial({ map: makeGridTexture('#dc2626', '#991b1b', 2, 8), roughness: 0.4 });
-    const matWallWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
-    const matWallRed = new THREE.MeshStandardMaterial({ color: 0xc8101e, roughness: 0.55 });
-    const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.3 });
-    const matWood = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 });
-    const matGlass = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.28, roughness: 0.1 });
-    const matSafe = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.78 });
-    const matAsphalt = new THREE.MeshStandardMaterial({ map: makeAsphaltTexture(), roughness: 0.85 });
-    const matSidewalk = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
-    const matGrass = new THREE.MeshStandardMaterial({ color: 0x193b24, roughness: 0.92 });
-
-    const zoneGroups = { city: new THREE.Group() };
-    const zoneColliders = { city: [] };
-    const interactPoints = [];
-    const shelfSlotsByStore = {}; // storeId -> array of slot objects { x, y, z, itemMesh, priceMesh, filled, color }
-    const stockPickupsByStore = {}; // storeId -> { x, z }
-
-    scene.add(zoneGroups.city);
-    zoneGroups.city.visible = false;
-
-    function addBox(grp, colList, x, y, z, w, h, d, mat, castSh = true) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, y, z);
-      m.castShadow = castSh;
-      m.receiveShadow = true;
-      grp.add(m);
-      if (colList) {
-        colList.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
-      }
-      return m;
-    }
-
-    function addPoi(zoneKey, x, z, radius, label, onTrigger) {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.38, 0.55, 24),
-        new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.set(x, 0.03, z);
-      zoneGroups[zoneKey].add(ring);
-      interactPoints.push({ zone: zoneKey, x, z, radius, label, onTrigger });
-    }
-
-    // Build detailed interior for each of the 6 stores with real physical 3D SKU shelves
-    const skuColors = [0xdc2626, 0x16a34a, 0x2563eb, 0xeab308, 0xd97706, 0x9333ea, 0x06b6d4, 0xf97316];
-    const bottleGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.28, 10);
-    const boxGeo = new THREE.BoxGeometry(0.18, 0.22, 0.16);
-    const tagGeo = new THREE.BoxGeometry(0.16, 0.04, 0.02);
-    const tagMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-    function populateSlotMesh(slot, fill) {
-      slot.filled = fill;
-      if (slot.itemMesh) slot.itemMesh.visible = fill;
-      if (slot.priceMesh) slot.priceMesh.visible = fill;
-    }
-
-    function buildStoreInterior(storeMeta, idx) {
-      const key = storeMeta.id;
-      const g = new THREE.Group();
-      const col = [];
-      zoneGroups[key] = g;
-      zoneColliders[key] = col;
-      scene.add(g);
-      g.visible = false;
-
-      shelfSlotsByStore[key] = [];
-
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 22), matTileWhite);
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      g.add(floor);
-
-      const redRunner = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 18), matTileRed);
-      redRunner.rotation.x = -Math.PI / 2;
-      redRunner.position.set(0, 0.01, 0);
-      redRunner.receiveShadow = true;
-      g.add(redRunner);
-
-      // Perimeter walls with entrance at x=0, z=10.8
-      addBox(g, col, 0, 1.9, -10.8, 20.4, 3.8, 0.4, matWallWhite);
-      addBox(g, col, -9.8, 1.9, 0, 0.4, 3.8, 22, matWallWhite);
-      addBox(g, col, 9.8, 1.9, 0, 0.4, 3.8, 22, matWallWhite);
-      addBox(g, col, -5.8, 1.9, 10.8, 8.2, 3.8, 0.4, matWallRed);
-      addBox(g, col, 5.8, 1.9, 10.8, 8.2, 3.8, 0.4, matWallRed);
-      addBox(g, col, 0, 3.25, 10.8, 3.4, 1.1, 0.4, matWallRed);
-
-      // Brand header sign inside back wall
-      const signM = new THREE.Mesh(
-        new THREE.BoxGeometry(4.8, 1.15, 0.16),
-        new THREE.MeshBasicMaterial({ map: makeBrandSignTexture(`МАГАЗИН ${storeMeta.code}`, storeMeta.addr) })
-      );
-      signM.position.set(0, 2.75, -10.5);
-      g.add(signM);
-
-      // Cash registers & POS screens
-      addBox(g, col, -4.8, 0.55, 4.6, 4.6, 1.1, 1.2, matDarkMetal);
-      addBox(g, null, -4.8, 1.13, 4.6, 4.7, 0.06, 1.3, matWallRed);
-      addBox(g, null, -3.7, 1.34, 4.6, 0.55, 0.36, 0.45, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-      addBox(g, null, -5.6, 1.26, 4.7, 0.36, 0.24, 0.28, new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 }));
-
-      // Cigarette cabinet behind cashier
-      addBox(g, col, -6.2, 1.48, 2.5, 3.0, 2.95, 0.55, new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.4 }));
-
-      // Cooling display units on right wall
-      const coldGlow = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x7dd3fc, emissiveIntensity: 0.55 });
-      for (let c = 0; c < 3; c++) {
-        const zp = -5.8 + c * 3.6;
-        addBox(g, col, 7.6, 1.25, zp, 1.35, 2.5, 3.0, matDarkMetal);
-        addBox(g, null, 6.95, 1.25, zp, 0.06, 2.2, 2.7, matGlass);
-        addBox(g, null, 7.55, 2.45, zp, 1.15, 0.08, 2.8, coldGlow);
-      }
-
-      // 3 Multi-tier racks with INDIVIDUAL 3D SKU bottles/boxes & price strips!
-      const shelfLevels = [0.42, 0.95, 1.48, 2.0];
-      for (let r = 0; r < 3; r++) {
-        const zp = -6.2 + r * 3.4;
-        const rx = -2.6;
-        // Rack frame (posts + planks)
-        addBox(g, col, rx, 1.15, zp, 3.6, 2.3, 0.95, new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 }));
-        shelfLevels.forEach((sy) => {
-          addBox(g, null, rx, sy, zp, 3.55, 0.05, 0.92, new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4 }));
-          // Individual 3D SKUs along the shelf
-          for (let s = 0; s < 8; s++) {
-            const sx = rx - 1.45 + s * 0.41;
-            const colHex = skuColors[(idx * 5 + r * 3 + s) % skuColors.length];
-            const skuMat = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.35, metalness: 0.15 });
-            const isBottle = (r + s) % 2 === 0;
-            const itemMesh = new THREE.Mesh(isBottle ? bottleGeo : boxGeo, skuMat);
-            itemMesh.position.set(sx, sy + (isBottle ? 0.165 : 0.135), zp + 0.12);
-            itemMesh.castShadow = true;
-            g.add(itemMesh);
-
-            const priceMesh = new THREE.Mesh(tagGeo, tagMat);
-            priceMesh.position.set(sx, sy - 0.01, zp + 0.475);
-            g.add(priceMesh);
-
-            // Leave rack #1 (middle rack) partially empty so staff can physically restock it on camera!
-            const startFilled = !(r === 1 && s >= 2 && s <= 6);
-            shelfSlotsByStore[key].push({
-              x: sx,
-              y: sy + (isBottle ? 0.165 : 0.135),
-              z: zp + 0.12,
-              itemMesh,
-              priceMesh,
-              filled: startFilled
-            });
-            populateSlotMesh(shelfSlotsByStore[key][shelfSlotsByStore[key].length - 1], startFilled);
-          }
-        });
-      }
-
-      // Stock / Backroom pickup station (crates of goods) + Safe + 1C/DVR desk
-      stockPickupsByStore[key] = { x: -7.2, z: -6.8 };
-      addBox(g, null, -7.2, 0.35, -6.8, 0.85, 0.65, 0.75, matWood);
-      addBox(g, null, -7.2, 0.85, -6.8, 0.75, 0.45, 0.65, new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 }));
-
-      addBox(g, col, -5.6, 0.65, -8.8, 1.3, 1.3, 1.1, matSafe);
-      addBox(g, col, -3.2, 0.5, -9.2, 1.9, 1.0, 0.9, matDarkMetal);
-      addBox(g, null, -3.2, 1.24, -9.2, 0.68, 0.44, 0.08, new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x22c55e, emissiveIntensity: 0.65 }));
-
-      addPoi(key, 0, 9.2, 2.4, 'Выйти на улицу города', () => enterCityFromStore(key));
-      addPoi(key, -4.4, -7.8, 2.6, 'Сейф, пополнение полок и 1С / DVR', () => openSysModal('shelves'));
-    }
-
-    STORES_DATA.forEach((st, idx) => buildStoreInterior(st, idx));
-
-    // =========================================================================
-    // 5. LARGE OPEN CITY WITH 6 STORES, COMPETITORS, ROADS & TRAFFIC LIGHTS
-    // =========================================================================
-    function buildLargeCity() {
-      const g = zoneGroups.city;
-      const col = zoneColliders.city;
-
-      // Streetlamps, crosswalks & traffic signals across the city boulevards
-      const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.7 });
-      const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-
-      [-78, -28, 28, 78].forEach((lx) => {
-        [-48.5, -35.5, -6.5, 6.5, 39.5, 52.5].forEach((lz) => {
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.2, 8), poleMat);
-          pole.position.set(lx, 2.6, lz);
-          pole.castShadow = true;
-          g.add(pole);
-
-          const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.28), lampBulbMat);
-          lamp.position.set(lx + 0.22, 5.2, lz);
-          g.add(lamp);
-        });
-      });
-
-      // Pedestrian crosswalk stripes at main intersections
-      [[-54, -42], [0, -42], [58, -42], [-54, 0], [0, 0], [58, 0], [-54, 46], [0, 46], [58, 46]].forEach(([ix, iz]) => {
-        for (let s = -4; s <= 4; s += 2) {
-          const z1 = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 2.4), zebraMat);
-          z1.rotation.x = -Math.PI / 2;
-          z1.position.set(ix + s, 0.025, iz + 8.5);
-          g.add(z1);
-
-          const z2 = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 2.4), zebraMat);
-          z2.rotation.x = -Math.PI / 2;
-          z2.position.set(ix + s, 0.025, iz - 8.5);
-          g.add(z2);
-        }
-      });
-
-
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), matGrass);
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -0.05;
-      ground.receiveShadow = true;
-      g.add(ground);
-
-      // Avenue & Boulevard road grid (roads along x = -54, 0, 54 and z = -42, 0, 42)
-      const roadH1 = new THREE.Mesh(new THREE.PlaneGeometry(240, 14), matAsphalt);
-      roadH1.rotation.x = -Math.PI / 2; roadH1.position.set(0, 0.01, -42); roadH1.receiveShadow = true; g.add(roadH1);
-
-      const roadH2 = new THREE.Mesh(new THREE.PlaneGeometry(240, 14), matAsphalt);
-      roadH2.rotation.x = -Math.PI / 2; roadH2.position.set(0, 0.01, 0); roadH2.receiveShadow = true; g.add(roadH2);
-
-      const roadH3 = new THREE.Mesh(new THREE.PlaneGeometry(240, 16), matAsphalt);
-      roadH3.rotation.x = -Math.PI / 2; roadH3.position.set(0, 0.01, 46); roadH3.receiveShadow = true; g.add(roadH3);
-
-      const roadV1 = new THREE.Mesh(new THREE.PlaneGeometry(14, 240), matAsphalt);
-      roadV1.rotation.x = -Math.PI / 2; roadV1.position.set(-54, 0.01, 0); roadV1.receiveShadow = true; g.add(roadV1);
-
-      const roadV2 = new THREE.Mesh(new THREE.PlaneGeometry(14, 240), matAsphalt);
-      roadV2.rotation.x = -Math.PI / 2; roadV2.position.set(0, 0.01, 0); roadV2.receiveShadow = true; g.add(roadV2);
-
-      const roadV3 = new THREE.Mesh(new THREE.PlaneGeometry(14, 240), matAsphalt);
-      roadV3.rotation.x = -Math.PI / 2; roadV3.position.set(58, 0.01, 0); roadV3.receiveShadow = true; g.add(roadV3);
-
-      // Sidewalk blocks & store buildings for all 6 stores
-      STORES_DATA.forEach((st) => {
-        const sw = new THREE.Mesh(new THREE.PlaneGeometry(18, 16), matSidewalk);
-        sw.rotation.x = -Math.PI / 2;
-        sw.position.set(st.x, 0.02, st.z + 2.5);
-        sw.receiveShadow = true;
-        g.add(sw);
-
-        addBox(g, col, st.x, 2.3, st.z - 2.5, 13.5, 4.6, 8.5, matWallWhite);
-        addBox(g, null, st.x, 4.7, st.z - 2.5, 13.9, 0.35, 8.9, matWallRed);
-
-        const sMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(5.2, 1.25, 0.18),
-          new THREE.MeshBasicMaterial({ map: makeBrandSignTexture(`К&Б ${st.code}`, st.addr) })
-        );
-        sMesh.position.set(st.x, 3.6, st.z + 1.85);
-        g.add(sMesh);
-
-        addPoi('city', st.x, st.z + 3.2, 3.2, `Войти в ${st.name}`, () => enterStore(st.id));
-      });
-
-      // Competitor buildings
-      COMPETITORS_DATA.forEach((cp) => {
-        addBox(g, col, cp.x, 2.0, cp.z - 2.2, 9.5, 4.0, 6.5, new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.72 }));
-        addBox(g, null, cp.x, 3.3, cp.z + 1.15, 4.2, 0.85, 0.16, new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-        addPoi('city', cp.x, cp.z + 2.2, 3.0, `Проверить конкурента: ${cp.name}`, () => openCompetitorModal(cp));
-      });
-
-      // City residential/office blocks & trees
-      const blockPalette = [0x243044, 0x334155, 0x1e293b, 0x3b2d3d, 0x2a3b4c, 0x374151];
-      const cityBlocks = [
-        [-27, -20, 14, 15, 12], [27, -20, 14, 18, 12], [-27, 22, 14, 14, 12], [29, 22, 14, 16, 12],
-        [-84, -22, 14, 13, 12], [84, -22, 14, 15, 12], [-84, 24, 14, 12, 12], [84, 24, 14, 14, 12],
-        [-27, -64, 16, 14, 14], [27, -64, 16, 16, 14], [-27, 74, 16, 13, 14], [52, 74, 16, 15, 14]
-      ];
-      cityBlocks.forEach((b, i) => {
-        addBox(g, col, b[0], b[3] / 2, b[1], b[2], b[3], b[4], new THREE.MeshStandardMaterial({ color: blockPalette[i % blockPalette.length], roughness: 0.78 }));
-      });
-
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
-      const crownMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
-      for (let t = 0; t < 28; t++) {
-        const tx = -92 + (t % 7) * 30;
-        const tz = -56 + Math.floor(t / 7) * 34;
-        if (Math.abs(tx) < 8 || Math.abs(tz) < 8) continue;
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.8, 7), trunkMat);
-        tr.position.set(tx, 0.9, tz); tr.castShadow = true; g.add(tr);
-        const cr = new THREE.Mesh(new THREE.ConeGeometry(1.45, 3.2, 8), crownMat);
-        cr.position.set(tx, 3.2, tz); cr.castShadow = true; g.add(cr);
-      }
-    }
-
-    buildLargeCity();
-
-    // =========================================================================
-    // 6. ARTICULATED HUMAN CHARACTERS WITH JOINTS & REAL RESTOCKING
-    // =========================================================================
-    function createArticulatedRig(opts) {
-      const root = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin || 0xf1c27d, roughness: 0.52 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: opts.hair || 0x261a12, roughness: 0.72 });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: opts.shirt || 0xdc2626, roughness: 0.55 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: opts.pants || 0x1e293b, roughness: 0.7 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
-
-      const pelvis = new THREE.Group();
-      pelvis.position.set(0, 0.76, 0);
-      root.add(pelvis);
-
-      const torsoPivot = new THREE.Group();
-      pelvis.add(torsoPivot);
-
-      const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.25), shirtMat);
-      torsoMesh.position.set(0, 0.31, 0);
-      torsoMesh.castShadow = true;
-      torsoPivot.add(torsoMesh);
-
-      if (opts.badge) {
-        const badge = new THREE.Mesh(
-          new THREE.BoxGeometry(0.14, 0.08, 0.02),
-          new THREE.MeshBasicMaterial({ color: opts.isPlayer ? 0xfbbf24 : 0xfef08a })
-        );
-        badge.position.set(0.11, 0.44, 0.135);
-        torsoPivot.add(badge);
-      }
-
-      // Neck & Head pivot
-      const neckPivot = new THREE.Group();
-      neckPivot.position.set(0, 0.66, 0);
-      torsoPivot.add(neckPivot);
-
-      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.32), skinMat);
-      headMesh.position.set(0, 0.17, 0);
-      headMesh.castShadow = true;
-      const hairMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.34), hairMat);
-      hairMesh.position.set(0, 0.34, -0.01);
-      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.035, 0.02), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-      eyeL.position.set(-0.075, 0.19, 0.165);
-      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.035, 0.02), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-      eyeR.position.set(0.075, 0.19, 0.165);
-      neckPivot.add(headMesh, hairMesh, eyeL, eyeR);
-
-      // Left & Right Shoulders + Elbows
-      function makeArm(sideSign) {
-        const shPivot = new THREE.Group();
-        shPivot.position.set(sideSign * 0.31, 0.56, 0);
-        const upper = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.28, 0.13), shirtMat);
-        upper.position.set(0, -0.14, 0);
-        upper.castShadow = true;
-        shPivot.add(upper);
-
-        const elPivot = new THREE.Group();
-        elPivot.position.set(0, -0.28, 0);
-        const fore = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.27, 0.115), skinMat);
-        fore.position.set(0, -0.135, 0);
-        fore.castShadow = true;
-        elPivot.add(fore);
-        shPivot.add(elPivot);
-        torsoPivot.add(shPivot);
-        return { shPivot, elPivot };
-      }
-
-      const armL = makeArm(-1);
-      const armR = makeArm(1);
-
-      // Left & Right Hips + Knees
-      function makeLeg(sideSign) {
-        const hipPivot = new THREE.Group();
-        hipPivot.position.set(sideSign * 0.12, 0, 0);
-        const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.36, 0.18), pantsMat);
-        thigh.position.set(0, -0.18, 0);
-        thigh.castShadow = true;
-        hipPivot.add(thigh);
-
-        const kneePivot = new THREE.Group();
-        kneePivot.position.set(0, -0.36, 0);
-        const shin = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.35, 0.16), pantsMat);
-        shin.position.set(0, -0.175, 0);
-        shin.castShadow = true;
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.24), shoeMat);
-        shoe.position.set(0, -0.36, 0.04);
-        kneePivot.add(shin, shoe);
-        hipPivot.add(kneePivot);
-        pelvis.add(hipPivot);
-        return { hipPivot, kneePivot };
-      }
-
-      const legL = makeLeg(-1);
-      const legR = makeLeg(1);
-
-      let phoneMesh = null;
-      if (opts.phone) {
-        phoneMesh = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.13, 0.015), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        phoneMesh.position.set(0, -0.24, 0.08);
-        armR.elPivot.add(phoneMesh);
-      }
-
-      // Carried crate/box for real shelf restocking
-      const crateMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.32, 0.36),
-        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 })
-      );
-      crateMesh.position.set(0, 0.42, 0.32);
-      crateMesh.castShadow = true;
-      crateMesh.visible = false;
-      torsoPivot.add(crateMesh);
-
-      let batPivot = null;
-      if (opts.isPlayer) {
-        batPivot = new THREE.Group();
-        batPivot.position.set(0, -0.24, 0.05);
-        const batCylinder = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.035, 0.055, 0.85, 10),
-          new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.38, metalness: 0.25 })
-        );
-        batCylinder.rotation.x = Math.PI / 2.5;
-        batCylinder.position.set(0, 0.04, 0.36);
-        batCylinder.castShadow = true;
-        batPivot.add(batCylinder);
-        armR.elPivot.add(batPivot);
-      }
-
-      return { root, pelvis, torsoPivot, neckPivot, armL, armR, legL, legR, phoneMesh, crateMesh, batPivot };
-    }
-
-    const playerRig = createArticulatedRig({ skin: 0xeac086, hair: 0x1f2937, shirt: 0x111827, pants: 0x1e293b, badge: true, isPlayer: true });
-    scene.add(playerRig.root);
-
-    const player = { x: 0, y: 0, z: 7.5, yaw: Math.PI, pitch: 0.08, speed: 5.8, radius: 0.46, stride: 0 };
-    playerRig.root.position.set(player.x, player.y, player.z);
-    playerRig.root.rotation.y = player.yaw;
-
-    // NFS-style Sports / Security SUV in City
-    const carRig = new THREE.Group();
-    (function buildCar() {
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xdc1424, roughness: 0.25, metalness: 0.62 });
-      const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.4 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.12, metalness: 0.8 });
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
-
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.72, 4.5), bodyMat);
-      chassis.position.y = 0.56; chassis.castShadow = true; carRig.add(chassis);
-
-      const hoodStripe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 4.52), stripeMat);
-      hoodStripe.position.y = 0.93; carRig.add(hoodStripe);
-
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.56, 2.2), glassMat);
-      cabin.position.set(0, 1.16, -0.2); cabin.castShadow = true; carRig.add(cabin);
-
-      const wGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
-      wGeo.rotateZ(Math.PI / 2);
-      [[-1.08, 0.38, 1.38], [1.08, 0.38, 1.38], [-1.08, 0.38, -1.38], [1.08, 0.38, -1.38]].forEach(p => {
-        const w = new THREE.Mesh(wGeo, wheelMat);
-        w.position.set(p[0], p[1], p[2]);
-        carRig.add(w);
-      });
-    })();
-    carRig.position.set(-48, 0, -28);
-    carRig.visible = false;
-    scene.add(carRig);
-
-    const carState = { x: -48, z: -28, yaw: 0, vx: 0, vz: 0, speed: 0, steer: 0 };
-
-    // Populate characters across all 6 stores + live city pedestrians/traffic
-    const characters = [];
-    function spawnCharacter(cfg) {
-      const rig = createArticulatedRig(cfg);
-      scene.add(rig.root);
-      rig.root.position.set(cfg.x, 0, cfg.z);
-      rig.root.rotation.y = cfg.yaw || 0;
-      rig.root.visible = (cfg.zone === state.zone);
-      characters.push(Object.assign({
-        rig,
-        homeX: cfg.x,
-        homeZ: cfg.z,
-        resolved: false,
-        ko: false,
-        koTimer: 0,
-        animPhase: Math.random() * 8,
-        restockState: null // { active, phase: 'toStock'|'toShelf', slotIdx, timer }
-      }, cfg));
-    }
-
-    STORES_DATA.forEach((st, i) => {
-      spawnCharacter({
-        id: `${st.id}_cash`,
-        name: `Кассир (${st.code})`,
-        role: 'Кассовый узел • Очередь и наличность',
-        zone: st.id,
-        isStaff: true,
-        violationType: 'cash_queue',
-        violationText: 'Очередь у кассы, задержка расчёта и несогласованные операции по ККТ/купюрам',
-        fine: 2000,
-        x: -4.8, z: 3.4, yaw: 0,
-        skin: 0xf5cba7, hair: 0x7c2d12, shirt: 0xdc2626, badge: true, phone: (i % 2 === 0)
-      });
-
-      spawnCharacter({
-        id: `${st.id}_adm`,
-        name: `Администратор (${st.code})`,
-        role: 'Сейф, лимит кассы и журнал ЛР',
-        zone: st.id,
-        isStaff: true,
-        violationType: 'safe_lr',
-        violationText: 'Нарушение лимита наличности в кассе/сейфе, журнал ЛР и проверка удалёнок',
-        fine: 2000,
-        x: -1.6, z: 1.2, yaw: Math.PI / 2,
-        skin: 0xf1c27d, hair: 0x451a03, shirt: 0x991b1b, badge: true
-      });
-
-      spawnCharacter({
-        id: `${st.id}_opp`,
-        name: `Спец. ОПП (${st.code})`,
-        role: 'Пополнение полок и контроль зала',
-        zone: st.id,
-        isStaff: true,
-        violationType: 'shelves',
-        violationText: 'Пустые ячейки на стеллажах при наличии товара на складе — полки не пополнены',
-        fine: 1500,
-        x: 2.4, z: -1.8, yaw: -Math.PI / 2,
-        skin: 0xe0ac69, hair: 0x1c1917, shirt: 0xdc2626, badge: true
-      });
-
-      spawnCharacter({
-        id: `${st.id}_cust1`,
-        name: 'Покупатель',
-        role: 'Покупатель в торговом зале',
-        zone: st.id,
-        isStaff: false,
-        x: -3.9, z: 6.2, yaw: Math.PI,
-        skin: 0xf1c27d, hair: 0x3b2f2f, shirt: 0x2563eb
-      });
-    });
-
-    // City pedestrians
-    for (let p = 0; p < 14; p++) {
-      spawnCharacter({
-        id: 'city_ped_' + p,
-        name: 'Горожанин',
-        role: 'Прохожий на тротуаре',
-        zone: 'city',
-        isStaff: false,
-        roamPed: true,
-        x: -70 + (p % 7) * 24,
-        z: 6 + Math.floor(p / 7) * 28,
-        yaw: Math.PI / 2,
-        skin: [0xf1c27d, 0xe0ac69, 0xf5cba7, 0xd8a368, 0xeac086][p % 5],
-        hair: [0x1f2937, 0x451a03, 0x7c2d12, 0x111827, 0x271b14][p % 5],
-        shirt: [0x3b82f6, 0x10b981, 0xf97316, 0x8b5cf6, 0xec4899, 0x06b6d4, 0xeab308][p % 7]
-      });
-    }
-
-    // City traffic vehicles
-    const trafficCars = [];
-    function spawnTrafficCar(x, z, axis, dir, hexCol) {
-      const grp = new THREE.Group();
-      const bMat = new THREE.MeshStandardMaterial({ color: hexCol, roughness: 0.28, metalness: 0.55 });
-      const wMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.15, metalness: 0.7 });
-      const whMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.85 });
-
-      const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.76, 4.4), bMat);
-      body.position.y = 0.54; body.castShadow = true; grp.add(body);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.56, 2.1), wMat);
-      cab.position.set(0, 1.14, -0.2); cab.castShadow = true; grp.add(cab);
-
-      const wg = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 12);
-      wg.rotateZ(Math.PI / 2);
-      [[-1.05, 0.36, 1.35], [1.05, 0.36, 1.35], [-1.05, 0.36, -1.35], [1.05, 0.36, -1.35]].forEach(o => {
-        const w = new THREE.Mesh(wg, whMat);
-        w.position.set(o[0], o[1], o[2]); grp.add(w);
-      });
-
-      grp.position.set(x, 0, z);
-      if (axis === 'x') grp.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-      else grp.rotation.y = dir > 0 ? 0 : Math.PI;
-      grp.visible = false;
-      zoneGroups.city.add(grp);
-      trafficCars.push({ grp, x, z, axis, dir, speed: 12 + Math.random() * 6 });
-    }
-
-    spawnTrafficCar(-70, -44.5, 'x', 1, 0x2563eb);
-    spawnTrafficCar(70, -39.5, 'x', -1, 0xf59e0b);
-    spawnTrafficCar(-60, 2.5, 'x', 1, 0x10b981);
-    spawnTrafficCar(60, -2.5, 'x', -1, 0xe11d2a);
-    spawnTrafficCar(-56.5, -60, 'z', 1, 0x8b5cf6);
-    spawnTrafficCar(60.5, 60, 'z', -1, 0xf8fafc);
-
-    // 3D GPS Route Ribbon in City
-    const gpsLineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0.14, 0),
-      new THREE.Vector3(10, 0.14, 10)
-    ]);
-    const gpsLineMesh = new THREE.Line(
-      gpsLineGeo,
-      new THREE.LineBasicMaterial({ color: 0xfbbf24 })
-    );
-    gpsLineMesh.visible = false;
-    zoneGroups.city.add(gpsLineMesh);
-
-    const gpsBeacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.6, 0.6, 8, 16, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
-    );
-    gpsBeacon.position.set(state.gpsTarget.x, 4, state.gpsTarget.z);
-    zoneGroups.city.add(gpsBeacon);
-
-    function rebuildGpsRoute() {
-      const pts = [
-        new THREE.Vector3(player.x, 0.15, player.z),
-        new THREE.Vector3(player.x, 0.15, state.gpsTarget.z),
-        new THREE.Vector3(state.gpsTarget.x, 0.15, state.gpsTarget.z)
-      ];
-      gpsLineMesh.geometry.dispose();
-      gpsLineMesh.geometry = new THREE.BufferGeometry().setFromPoints(pts);
-      gpsBeacon.position.set(state.gpsTarget.x, 4, state.gpsTarget.z);
-      const dist = Math.round(Math.hypot(state.gpsTarget.x - player.x, state.gpsTarget.z - player.z));
-      document.getElementById('gps-strip').textContent = `GPS: ${state.gpsTarget.label} (${dist} м)`;
-    }
-
-    // =========================================================================
-    // 7. REAL PHYSICAL SHELF RESTOCKING ENGINE
-    // =========================================================================
-    function startPhysicalRestock(npc) {
-      const storeKey = npc.zone;
-      const slots = shelfSlotsByStore[storeKey] || [];
-      const emptyIdx = slots.findIndex(s => !s.filled);
-      if (emptyIdx === -1) {
-        // Reset a few slots so restocking can always be seen if triggered again
-        for (let k = 0; k < Math.min(5, slots.length); k++) {
-          populateSlotMesh(slots[k], false);
-        }
-      }
-      const targetIdx = slots.findIndex(s => !s.filled);
-      const stockPt = stockPickupsByStore[storeKey] || { x: -7.2, z: -6.8 };
-      npc.restockState = {
-        active: true,
-        phase: 'toStock', // 'toStock' -> 'toShelf' -> repeat for up to 5 items
-        slotIdx: targetIdx >= 0 ? targetIdx : 0,
-        itemsLeft: 5,
-        stockX: stockPt.x,
-        stockZ: stockPt.z
+    updateStickVisual(vx, vy);
+    stickInput.dx = vx / MAX_STICK;
+    stickInput.dy = vy / MAX_STICK;
+  }
+
+  stickZone.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    stickZone.setPointerCapture(e.pointerId);
+    stickInput.active = true;
+    stickInput.pointerId = e.pointerId;
+    handleStickMove(e.clientX, e.clientY);
+  });
+
+  stickZone.addEventListener("pointermove", (e) => {
+    if (!stickInput.active || e.pointerId !== stickInput.pointerId) return;
+    handleStickMove(e.clientX, e.clientY);
+  });
+
+  function releaseStick(e) {
+    if (e && e.pointerId !== stickInput.pointerId) return;
+    stickInput.active = false;
+    stickInput.pointerId = null;
+    stickInput.dx = 0;
+    stickInput.dy = 0;
+    updateStickVisual(0, 0);
+  }
+
+  stickZone.addEventListener("pointerup", releaseStick);
+  stickZone.addEventListener("pointercancel", releaseStick);
+
+  // Переключатель инструментов
+  document.querySelectorAll(".tool-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const t = btn.getAttribute("data-tool");
+      state.tool = t;
+      document.querySelectorAll(".tool-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      const names = {
+        scanner: "📡 Режим 1С / DVR: проверка терминалов, касс и накладных",
+        order: "📦 Режим ПОРЯДОК: выкладка полок, паллеты и возвраты",
+        baton: "🚨 Режим ЖЕЗЛ: пресечение нарушений (следи за тревогой!)"
       };
-      npc.resolved = true;
-      if (npc.rig.phoneMesh) npc.rig.phoneMesh.visible = false;
-      addLog(`${npc.name} пошёл на склад за товаром и приступил к физическому пополнению полок.`);
-      pushToast(`${npc.name} идёт на склад за коробом и выставит товар на полки!`);
-    }
-
-    function stepRestockingNpc(npc, dt) {
-      const rs = npc.restockState;
-      if (!rs || !rs.active) return;
-
-      const slots = shelfSlotsByStore[npc.zone] || [];
-      const slot = slots[rs.slotIdx] || slots[0];
-      const goalX = rs.phase === 'toStock' ? rs.stockX : slot.x + 0.65;
-      const goalZ = rs.phase === 'toStock' ? rs.stockZ : slot.z;
-
-      const dx = goalX - npc.x;
-      const dz = goalZ - npc.z;
-      const dist = Math.hypot(dx, dz);
-
-      if (dist > 0.35) {
-        const spd = 3.2;
-        npc.x += (dx / dist) * spd * dt;
-        npc.z += (dz / dist) * spd * dt;
-        npc.rig.root.position.set(npc.x, 0, npc.z);
-        npc.rig.root.rotation.y = Math.atan2(dx, dz);
-
-        npc.animPhase += dt * 10;
-        const sw = Math.sin(npc.animPhase) * 0.55;
-        npc.rig.legL.hipPivot.rotation.x = sw;
-        npc.rig.legR.hipPivot.rotation.x = -sw;
-        if (rs.phase === 'toShelf') {
-          // Carrying crate with both arms
-          npc.rig.armL.shPivot.rotation.x = -1.1;
-          npc.rig.armR.shPivot.rotation.x = -1.1;
-          npc.rig.armL.elPivot.rotation.x = -0.6;
-          npc.rig.armR.elPivot.rotation.x = -0.6;
-          npc.rig.crateMesh.visible = true;
-        } else {
-          npc.rig.armL.shPivot.rotation.x = -sw * 0.6;
-          npc.rig.armR.shPivot.rotation.x = sw * 0.6;
-          npc.rig.crateMesh.visible = false;
-        }
-      } else {
-        if (rs.phase === 'toStock') {
-          rs.phase = 'toShelf';
-          npc.rig.crateMesh.visible = true;
-          playTone(520, 0.08, 'triangle', 0.09);
-        } else {
-          // Place SKU onto shelf slot visibly
-          populateSlotMesh(slot, true);
-          npc.rig.crateMesh.visible = false;
-          rs.itemsLeft -= 1;
-          playTone(680, 0.09, 'sine', 0.1);
-
-          const nextEmpty = slots.findIndex(s => !s.filled);
-          if (rs.itemsLeft > 0 && nextEmpty !== -1) {
-            rs.slotIdx = nextEmpty;
-            rs.phase = 'toStock';
-          } else {
-            rs.active = false;
-            npc.rig.armL.shPivot.rotation.x = 0;
-            npc.rig.armR.shPivot.rotation.x = 0;
-            npc.rig.armL.elPivot.rotation.x = 0;
-            npc.rig.armR.elPivot.rotation.x = 0;
-            addLog(`${npc.name} завершил пополнение полок — ценники и SKU выставлены.`);
-            pushToast(`Полки пополнены! Товар и ценники на месте.`);
-          }
-        }
-      }
-    }
-
-    // =========================================================================
-    // 8. ZONE TRANSITIONS & COLLISION
-    // =========================================================================
-    function enterStore(storeId) {
-      state.inCar = false;
-      document.getElementById('speedo').classList.remove('active');
-      state.zone = storeId;
-      Object.keys(zoneGroups).forEach(k => { zoneGroups[k].visible = (k === storeId); });
-      characters.forEach(c => { c.rig.root.visible = (c.zone === storeId); });
-      gpsLineMesh.visible = false;
-      player.x = 0;
-      player.z = 8.4;
-      player.yaw = Math.PI;
-      playerRig.root.position.set(player.x, 0, player.z);
-      playerRig.root.rotation.y = player.yaw;
-      const st = getStoreMeta(storeId);
-      addLog(`Вход в ${st.name} (${st.addr}).`);
-      pushToast(`Вы в ${st.name}`);
-      updateHud();
-    }
-
-    function enterCityFromStore(storeId) {
-      const st = getStoreMeta(storeId);
-      state.zone = 'city';
-      Object.keys(zoneGroups).forEach(k => { zoneGroups[k].visible = (k === 'city'); });
-      characters.forEach(c => { c.rig.root.visible = (c.zone === 'city'); });
-      trafficCars.forEach(tc => { tc.grp.visible = true; });
-      gpsLineMesh.visible = true;
-
-      player.x = st.x;
-      player.z = st.z + 4.4;
-      player.yaw = Math.PI;
-      carState.x = st.x + 2.5;
-      carState.z = st.z + 7.2;
-      carState.yaw = Math.PI / 2;
-      carState.speed = 0;
-      carRig.position.set(carState.x, 0, carState.z);
-      carRig.rotation.y = carState.yaw;
-      carRig.visible = true;
-
-      rebuildGpsRoute();
-      addLog(`Выход на городские улицы у ${st.name}. Автомобиль припаркован рядом.`);
-      pushToast(`Город открыт! Подойдите к авто (ДЕЙСТВИЕ) или идите пешком.`);
-      updateHud();
-    }
-
-    function canMoveTo(nx, nz) {
-      if (state.zone !== 'city') {
-        if (nx < -9.1 || nx > 9.1 || nz < -10.1 || nz > 10.1) return false;
-      } else {
-        if (nx < -110 || nx > 110 || nz < -100 || nz > 105) return false;
-      }
-      const list = zoneColliders[state.zone] || [];
-      for (let i = 0; i < list.length; i++) {
-        const b = list[i];
-        const cx = Math.max(b.minX, Math.min(nx, b.maxX));
-        const cz = Math.max(b.minZ, Math.min(nz, b.maxZ));
-        const dx = nx - cx;
-        const dz = nz - cz;
-        if (dx * dx + dz * dz < player.radius * player.radius) return false;
-      }
-      return true;
-    }
-
-    // =========================================================================
-    // 9. MODALS: NPC DIALOG, COMPETITOR, 1C/DVR, GPS MAP & RICH START MENU
-    // =========================================================================
-    const ctxModal = document.getElementById('ctx-modal');
-    document.getElementById('ctx-close').onclick = () => ctxModal.classList.remove('open');
-
-    function openNpcModal(npc) {
-      document.getElementById('ctx-title').textContent = npc.name;
-      document.getElementById('ctx-sub').textContent = npc.role;
-      const body = document.getElementById('ctx-body');
-      body.innerHTML = '';
-
-      if (npc.isStaff && !npc.ko) {
-        const box = document.createElement('div');
-        box.className = 'info-box';
-        box.innerHTML = `<b>Выявлено по регламенту ИДПП:</b><br/>${npc.violationText}<br/><span style="color:#fbbf24;font-weight:800">Норматив ННП: ${npc.fine}₽</span>`;
-        body.appendChild(box);
-      }
-
-      const actions = [];
-      if (npc.isStaff && !npc.ko) {
-        actions.push({
-          t: 'Приказать пополнить полки (реальный выход на склад и выкладку)',
-          d: 'Сотрудник пойдёт к коробам, возьмёт товар и выставит на полки прямо на ваших глазах.',
-          tag: 'ПОЛКИ + ВЫКЛАДКА • +10 АВТ', cls: 'ok',
-          fn: () => {
-            state.authority += 10;
-            startPhysicalRestock(npc);
-          }
-        });
-        actions.push({
-          t: 'Взять объяснительную + выговор с занесением',
-          d: 'Официальная объяснительная и дисциплинарное взыскание за нарушение регламента.',
-          tag: 'ОБЪЯСНИТЕЛЬНАЯ • +8 АВТ', cls: 'ok',
-          fn: () => {
-            npc.resolved = true;
-            if (npc.rig.phoneMesh) npc.rig.phoneMesh.visible = false;
-            state.authority += 8;
-            addLog(`Взята объяснительная и объявлен выговор: ${npc.name}.`);
-            pushToast(`Объяснительная принята, выговор оформлен.`);
-          }
-        });
-        actions.push({
-          t: `Оформить ННП (${npc.fine}₽)`,
-          d: 'Служебная записка на депремирование по приказу ДПП.',
-          tag: `+${npc.fine}₽ • +12 АВТ`, cls: 'ok',
-          fn: () => {
-            npc.resolved = true;
-            if (npc.rig.phoneMesh) npc.rig.phoneMesh.visible = false;
-            state.budget += npc.fine;
-            state.authority += 12;
-            addLog(`Оформлен ННП ${npc.fine}₽: ${npc.name}.`);
-            pushToast(`ННП ${npc.fine}₽ зафиксирован.`);
-          }
-        });
-        actions.push({
-          t: 'Уволить по МРОТ + занести в ЧС',
-          d: 'Увольнение по минималке без премии и ЧС сети (без привлечения полиции).',
-          tag: 'МРОТ / ЧС • +15 АВТ', cls: 'bad',
-          fn: () => {
-            npc.resolved = true;
-            if (npc.rig.phoneMesh) npc.rig.phoneMesh.visible = false;
-            state.authority += 15;
-            state.budget += 3500;
-            addLog(`Увольнение по МРОТ и ЧС: ${npc.name}.`);
-            pushToast(`${npc.name}: уволен по МРОТ и внесён в ЧС.`);
-          }
-        });
-      }
-
-      actions.push({
-        t: 'Огреть бейсбольной битой',
-        d: 'Жёсткий метод руководителя СБ — всё решается внутри магазина, полиции нет.',
-        tag: 'БИТА • +6 АВТ', cls: 'bad',
-        fn: () => strikeCharacterWithBat(npc)
-      });
-
-      actions.forEach(a => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-card';
-        btn.innerHTML = `<span class="choice-title">${a.t}</span><span class="choice-desc">${a.d}</span><span class="choice-tag ${a.cls}">${a.tag}</span>`;
-        btn.onclick = () => {
-          a.fn();
-          ctxModal.classList.remove('open');
-          updateHud();
-        };
-        body.appendChild(btn);
-      });
-
-      ctxModal.classList.add('open');
-    }
-
-    function openCompetitorModal(comp) {
-      document.getElementById('ctx-title').textContent = comp.name;
-      document.getElementById('ctx-sub').textContent = comp.addr;
-      const body = document.getElementById('ctx-body');
-      body.innerHTML = `
-        <div class="info-box"><b>Нарушения конкурента:</b><br/>${comp.issue}</div>
-        <button class="choice-card" id="btn-rep-comp">
-          <span class="choice-title">Направить обращение в Росалкогольтабакконтроль / Роспотребнадзор / МВД</span>
-          <span class="choice-desc">Покупатели переключаются на «Красное & Белое», выручка и авторитет растут.</span>
-          <span class="choice-tag ok">+12 АВТ • +6 000₽</span>
-        </button>
-      `;
-      document.getElementById('btn-rep-comp').onclick = () => {
-        state.authority += 12;
-        state.budget += 6000;
-        addLog(`Подана жалоба на конкурента «${comp.name}» (${comp.addr}).`);
-        pushToast(`Жалоба направлена! Поток идёт в К&Б.`);
-        ctxModal.classList.remove('open');
-        updateHud();
-      };
-      ctxModal.classList.add('open');
-    }
-
-    function strikeCharacterWithBat(target) {
-      target.ko = true;
-      target.resolved = true;
-      target.restockState = null;
-      target.koTimer = 11.0;
-      if (target.rig.phoneMesh) target.rig.phoneMesh.visible = false;
-      target.rig.crateMesh.visible = false;
-      target.rig.root.rotation.x = -Math.PI / 2.2;
-      target.rig.root.position.y = 0.25;
-      state.authority += 6;
-      playTone(82, 0.24, 'square', 0.22);
-      addLog(`Применена бита к «${target.name}» (без полиции).`);
-      pushToast(`${target.name} вырублен битой! Полиции нет.`);
-      updateHud();
-    }
-
-    function triggerBatAttack() {
-      if (state.batCooldown > 0) return;
-      state.batCooldown = 0.45;
-      state.batSwing = 1.0;
-      playTone(150, 0.13, 'sawtooth', 0.18);
-
-      const fx = -Math.sin(player.yaw);
-      const fz = -Math.cos(player.yaw);
-      let bestNpc = null;
-      let bestDist = 2.8;
-      for (const c of characters) {
-        if (c.zone !== state.zone) continue;
-        const dx = c.x - player.x;
-        const dz = c.z - player.z;
-        const d = Math.hypot(dx, dz);
-        if (d < bestDist) {
-          const dot = (dx / (d || 1)) * fx + (dz / (d || 1)) * fz;
-          if (dot > 0.2) { bestDist = d; bestNpc = c; }
-        }
-      }
-      if (bestNpc) strikeCharacterWithBat(bestNpc);
-      else pushToast('Удар битой.');
-    }
-
-    // 1C / DVR / Shelves / Methodology Modal
-    const sysModal = document.getElementById('sys-modal');
-    document.getElementById('btn-1c-dvr').onclick = () => openSysModal('dvr');
-    document.getElementById('sys-close').onclick = () => sysModal.classList.remove('open');
-
-    document.querySelectorAll('.tab-chip').forEach(ch => {
-      ch.onclick = () => {
-        document.querySelectorAll('.tab-chip').forEach(x => x.classList.remove('active'));
-        ch.classList.add('active');
-        renderSysTab(ch.dataset.tab);
-      };
-    });
-
-    function openSysModal(tabName) {
-      const t = tabName || 'dvr';
-      document.querySelectorAll('.tab-chip').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
-      renderSysTab(t);
-      sysModal.classList.add('open');
-    }
-
-    function renderSysTab(tab) {
-      const body = document.getElementById('sys-body');
-      body.innerHTML = '';
-
-      if (tab === 'shelves') {
-        const storeKey = state.zone === 'city' ? 'store1' : state.zone;
-        const slots = shelfSlotsByStore[storeKey] || [];
-        const filledCount = slots.filter(s => s.filled).length;
-        const box = document.createElement('div');
-        box.className = 'info-box';
-        box.innerHTML = `<b>Состояние стеллажей (${getStoreMeta(storeKey).name}):</b> заполнено ${filledCount} из ${slots.length} ячеек SKU.<br/>Отправьте сотрудника на реальное пополнение — он возьмёт товар со склада и выставит на полки.`;
-        body.appendChild(box);
-
-        const staffInStore = characters.filter(c => c.zone === storeKey && c.isStaff && !c.ko);
-        staffInStore.forEach(stNpc => {
-          const b = document.createElement('button');
-          b.className = 'choice-card';
-          b.innerHTML = `<span class="choice-title">Отправить «${stNpc.name}» пополнять полки сейчас</span><span class="choice-desc">Физический проход к коробам, перенос товара и выкладка SKU + ценников.</span><span class="choice-tag ok">ЖИВОЕ ПОПОЛНЕНИЕ</span>`;
-          b.onclick = () => {
-            if (state.zone === 'city') enterStore(storeKey);
-            startPhysicalRestock(stNpc);
-            sysModal.classList.remove('open');
-            updateHud();
-          };
-          body.appendChild(b);
-        });
-      } else if (tab === 'dvr') {
-        [
-          { id: 'cam1', title: 'КАМ-02 • Кассовая зона', desc: 'Проверка расчёта, очереди и внесения крупных купюр в реестр.', fine: 2000 },
-          { id: 'cam2', title: 'КАМ-07 • Склад / Сейф / Инкассация', desc: 'Контроль доступа, пересчёта наличности и целостности пломб.', fine: 2000 },
-          { id: 'cam3', title: 'КАМ-14 • Торговый зал и стеллажи', desc: 'Проверка выкладки, ценников и отсутствия посторонних.', fine: 1500 }
-        ].forEach(cam => {
-          const done = !!state.dvrFixed[cam.id];
-          const b = document.createElement('button');
-          b.className = 'choice-card';
-          b.innerHTML = `<span class="choice-title">${cam.title}</span><span class="choice-desc">${cam.desc}</span><span class="choice-tag ${done ? 'ok' : ''}">${done ? 'ЗАФИКСИРОВАНО' : `ЗАФИКСИРОВАТЬ (+${cam.fine}₽)`}</span>`;
-          b.onclick = () => {
-            if (!done) {
-              state.dvrFixed[cam.id] = true;
-              state.budget += cam.fine;
-              state.authority += 7;
-              addLog(`DVR: зафиксирован факт по «${cam.title}».`);
-              pushToast(`Зафиксировано по ${cam.title}`);
-              updateHud();
-              renderSysTab('dvr');
-            }
-          };
-          body.appendChild(b);
-        });
-      } else if (tab === 'c1') {
-        [
-          { id: 'xrep', title: 'Х-отчёт (без гашения) и лимит кассы ≤ 8000₽', desc: 'Проверка остатка наличности и контроля купюр 2000/5000₽.', fine: 1500 },
-          { id: 'tbd', title: 'Отчёт ТБД (Товары без движения)', desc: 'Выявление зависших позиций и коробов под МБО.', fine: 1500 },
-          { id: 'del_lr', title: 'Анализ удалений и журнал ЛР', desc: 'Проверка удалений из чека, скидок/ДК и подписей в журнале ЛР.', fine: 2000 }
-        ].forEach(c1 => {
-          const done = !!state.c1Checked[c1.id];
-          const b = document.createElement('button');
-          b.className = 'choice-card';
-          b.innerHTML = `<span class="choice-title">${c1.title}</span><span class="choice-desc">${c1.desc}</span><span class="choice-tag ${done ? 'ok' : ''}">${done ? 'ПРОВЕРЕНО' : `ПРОВЕРИТЬ (+${c1.fine}₽)`}</span>`;
-          b.onclick = () => {
-            if (!done) {
-              state.c1Checked[c1.id] = true;
-              state.budget += c1.fine;
-              state.authority += 6;
-              addLog(`1С: проведена проверка «${c1.title}».`);
-              pushToast(`Проверка в 1С завершена.`);
-              updateHud();
-              renderSysTab('c1');
-            }
-          };
-          body.appendChild(b);
-        });
-      } else if (tab === 'nnp') {
-        NNP_REGULATIONS.forEach(r => {
-          const d = document.createElement('div');
-          d.className = 'info-box';
-          d.innerHTML = `<b>[${r.code}] ${r.title}</b><br/><span style="color:#94a3b8">${r.role}</span> • <span style="color:#fbbf24;font-weight:800">ННП ${r.fine}₽</span>`;
-          body.appendChild(d);
-        });
-      } else if (tab === 'mrot') {
-        const d = document.createElement('div');
-        d.className = 'info-box';
-        d.innerHTML = '<b>Основания для увольнения по МРОТ и внесения в ЧС сети:</b><br/>' +
-          MROT_BLACKLIST_REASONS.map(x => `• ${x}`).join('<br/>');
-        body.appendChild(d);
-      } else if (tab === 'log') {
-        state.logs.forEach(line => {
-          const d = document.createElement('div');
-          d.className = 'info-box';
-          d.textContent = line;
-          body.appendChild(d);
-        });
-      }
-    }
-
-    // GPS Route Planner & Interactive Map Modal
-    const gpsModal = document.getElementById('gps-modal');
-    const gpsCanvas = document.getElementById('gps-map-canvas');
-    const gpsCtx = gpsCanvas.getContext('2d');
-
-    document.getElementById('btn-gps-map').onclick = () => {
-      if (state.zone !== 'city') enterCityFromStore(state.zone);
-      drawGpsMap();
-      renderGpsTargets();
-      gpsModal.classList.add('open');
-    };
-    document.getElementById('gps-close').onclick = () => gpsModal.classList.remove('open');
-
-    function worldToMap(wx, wz) {
-      const mx = ((wx + 110) / 220) * gpsCanvas.width;
-      const my = ((wz + 100) / 205) * gpsCanvas.height;
-      return { mx, my };
-    }
-
-    function mapToWorld(mx, my) {
-      const wx = (mx / gpsCanvas.width) * 220 - 110;
-      const wz = (my / gpsCanvas.height) * 205 - 100;
-      return { wx, wz };
-    }
-
-    function drawGpsMap() {
-      gpsCtx.fillStyle = '#0b111c';
-      gpsCtx.fillRect(0, 0, gpsCanvas.width, gpsCanvas.height);
-
-      // Roads
-      gpsCtx.strokeStyle = '#334155';
-      gpsCtx.lineWidth = 8;
-      [-42, 0, 46].forEach(rz => {
-        const a = worldToMap(-110, rz), b = worldToMap(110, rz);
-        gpsCtx.beginPath(); gpsCtx.moveTo(a.mx, a.my); gpsCtx.lineTo(b.mx, b.my); gpsCtx.stroke();
-      });
-      [-54, 0, 58].forEach(rx => {
-        const a = worldToMap(rx, -100), b = worldToMap(rx, 105);
-        gpsCtx.beginPath(); gpsCtx.moveTo(a.mx, a.my); gpsCtx.lineTo(b.mx, b.my); gpsCtx.stroke();
-      });
-
-      // Route line from player to GPS target
-      const pPt = worldToMap(player.x, player.z);
-      const tPt = worldToMap(state.gpsTarget.x, state.gpsTarget.z);
-      gpsCtx.strokeStyle = '#fbbf24';
-      gpsCtx.lineWidth = 3;
-      gpsCtx.setLineDash([7, 5]);
-      gpsCtx.beginPath();
-      gpsCtx.moveTo(pPt.mx, pPt.my);
-      gpsCtx.lineTo(pPt.mx, tPt.my);
-      gpsCtx.lineTo(tPt.mx, tPt.my);
-      gpsCtx.stroke();
-      gpsCtx.setLineDash([]);
-
-      // Stores (red dots)
-      STORES_DATA.forEach(st => {
-        const pt = worldToMap(st.x, st.z);
-        gpsCtx.fillStyle = '#ef4444';
-        gpsCtx.beginPath(); gpsCtx.arc(pt.mx, pt.my, 7, 0, Math.PI * 2); gpsCtx.fill();
-        gpsCtx.fillStyle = '#ffffff';
-        gpsCtx.font = 'bold 11px Arial';
-        gpsCtx.fillText(st.code, pt.mx + 9, pt.my + 4);
-      });
-
-      // Competitors (amber dots)
-      COMPETITORS_DATA.forEach(cp => {
-        const pt = worldToMap(cp.x, cp.z);
-        gpsCtx.fillStyle = '#f59e0b';
-        gpsCtx.beginPath(); gpsCtx.arc(pt.mx, pt.my, 5, 0, Math.PI * 2); gpsCtx.fill();
-      });
-
-      // Player marker
-      gpsCtx.fillStyle = '#38bdf8';
-      gpsCtx.beginPath(); gpsCtx.arc(pPt.mx, pPt.my, 6, 0, Math.PI * 2); gpsCtx.fill();
-    }
-
-    gpsCanvas.onclick = (e) => {
-      const rect = gpsCanvas.getBoundingClientRect();
-      const cx = ((e.clientX - rect.left) / rect.width) * gpsCanvas.width;
-      const cy = ((e.clientY - rect.top) / rect.height) * gpsCanvas.height;
-      const w = mapToWorld(cx, cy);
-      state.gpsTarget = { x: w.wx, z: w.wz, label: `Точка (${Math.round(w.wx)}, ${Math.round(w.wz)})` };
-      rebuildGpsRoute();
-      drawGpsMap();
-      pushToast(`Маршрут построен к точке (${Math.round(w.wx)}, ${Math.round(w.wz)})`);
-    };
-
-    function renderGpsTargets() {
-      const box = document.getElementById('gps-targets');
-      box.innerHTML = '';
-      STORES_DATA.forEach(st => {
-        const d = Math.round(Math.hypot(st.x - player.x, st.z - player.z));
-        const btn = document.createElement('button');
-        btn.className = 'choice-card';
-        btn.innerHTML = `<span class="choice-title">Маршрут в ${st.name}</span><span class="choice-desc">${st.addr} • Дистанция: ${d} м</span><span class="choice-tag ok">ПРОЛОЖИТЬ МАРШРУТ</span>`;
-        btn.onclick = () => {
-          state.gpsTarget = { x: st.x, z: st.z + 3.2, label: `${st.name} (${st.code})` };
-          rebuildGpsRoute();
-          drawGpsMap();
-          pushToast(`Маршрут проложен: ${st.name}`);
-        };
-        box.appendChild(btn);
-      });
-    }
-
-    // =========================================================================
-    // 10. RICH START MENU (STORES, MAP PREVIEW, SHIFT STYLE, METHODOLOGY)
-    // =========================================================================
-    const menuPanel = document.getElementById('menu-panel');
-    function renderStartMenuTab(tabKey) {
-      menuPanel.innerHTML = '';
-      if (tabKey === 'stores') {
-        const grid = document.createElement('div');
-        grid.className = 'menu-grid';
-        STORES_DATA.forEach(st => {
-          const card = document.createElement('div');
-          card.className = 'store-pick' + (state.selectedStartStore === st.id ? ' selected' : '');
-          card.innerHTML = `<div class="sp-name">${st.name}</div><div class="sp-addr">${st.addr}</div><div class="sp-meta">Персонал: 3 чел • Полки готовы к выкладке • Очередь: ${st.queue}</div>`;
-          card.onclick = () => {
-            state.selectedStartStore = st.id;
-            renderStartMenuTab('stores');
-          };
-          grid.appendChild(card);
-        });
-        menuPanel.appendChild(grid);
-      } else if (tabKey === 'map') {
-        const box = document.createElement('div');
-        box.className = 'info-box';
-        box.innerHTML = '<b>Большой город (6 магазинов К&amp;Б + 3 конкурента):</b> выберите стартовый магазин или точку маршрута. В городе доступен спортивный автомобиль с дрифтом и нитро.';
-        const c = document.createElement('canvas');
-        c.id = 'menu-map-canvas';
-        c.width = 860;
-        c.height = 300;
-        box.appendChild(c);
-        menuPanel.appendChild(box);
-
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#0b111c';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 10;
-        [-42, 0, 46].forEach(rz => {
-          const y = ((rz + 100) / 205) * c.height;
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
-        });
-        [-54, 0, 58].forEach(rx => {
-          const x = ((rx + 110) / 220) * c.width;
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
-        });
-        STORES_DATA.forEach(st => {
-          const x = ((st.x + 110) / 220) * c.width;
-          const y = ((st.z + 100) / 205) * c.height;
-          ctx.fillStyle = state.selectedStartStore === st.id ? '#fbbf24' : '#ef4444';
-          ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 13px Arial';
-          ctx.fillText(`${st.code} • ${st.addr}`, x + 14, y + 4);
-        });
-      } else if (tabKey === 'mode') {
-        const styles = [
-          { id: 'strict', title: 'Жёсткий контроль СБ (Рекомендуемый)', desc: 'Высокие требования к кассе, полкам и журналу ЛР; быстрый рост авторитета за порядок.', auth: 80, bud: 50000 },
-          { id: 'balanced', title: 'Баланс смены', desc: 'Спокойный темп проверок, больше времени на объезд магазинов и работу в 1С/DVR.', auth: 75, bud: 45000 },
-          { id: 'hardcore', title: 'Аудит и ревизия', desc: 'Повышенный стартовый бюджет на проверки и строгий контроль остатков.', auth: 85, bud: 65000 }
-        ];
-        styles.forEach(s => {
-          const btn = document.createElement('button');
-          btn.className = 'choice-card';
-          btn.innerHTML = `<span class="choice-title">${s.title}</span><span class="choice-desc">${s.desc}</span><span class="choice-tag ok">АВТ ${s.auth}% • ${s.bud.toLocaleString('ru-RU')}₽</span>`;
-          btn.onclick = () => {
-            state.shiftStyle = s.id;
-            state.authority = s.auth;
-            state.budget = s.bud;
-            pushToast(`Выбран стиль: ${s.title}`);
-          };
-          menuPanel.appendChild(btn);
-        });
-      } else if (tabKey === 'manual') {
-        const d = document.createElement('div');
-        d.className = 'info-box';
-        d.innerHTML = '<b>Ключевые принципы по методичке:</b><br/>1. <b>Живые полки:</b> при приказе пополнить полки сотрудник идёт к коробам, берёт товар и выставляет на стеллажи.<br/>2. <b>Власть СБ без полиции:</b> объяснительная, выговор, ННП, увольнение по МРОТ + ЧС или бита.<br/>3. <b>Город и NFS-драйв:</b> 6 магазинов К&amp;Б, навигатор с маршрутом и езда на авто с дрифтом и нитро.';
-        menuPanel.appendChild(d);
-      }
-    }
-
-    document.querySelectorAll('.menu-tab-btn').forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll('.menu-tab-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        renderStartMenuTab(b.dataset.mtab);
-      };
-    });
-    renderStartMenuTab('stores');
-
-    // =========================================================================
-    // 11. INPUT (TOUCH JOYSTICK, LOOK SWIPE, KEYBOARD & ACTION BUTTONS)
-    // =========================================================================
-    const joyPad = document.getElementById('joy-pad');
-    const joyThumb = document.getElementById('joy-thumb');
-    let joyTouchId = null, lookTouchId = null;
-    let joyCenter = { x: 0, y: 0 }, prevLook = { x: 0, y: 0 };
-    const joyVec = { x: 0, y: 0 };
-
-    function updateJoyThumb(clientX, clientY) {
-      const maxR = 40;
-      let dx = clientX - joyCenter.x;
-      let dy = clientY - joyCenter.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-      joyThumb.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyVec.x = dx / maxR;
-      joyVec.y = dy / maxR;
-    }
-
-    joyPad.addEventListener('touchstart', (e) => {
-      const t = e.changedTouches[0];
-      joyTouchId = t.identifier;
-      const r = joyPad.getBoundingClientRect();
-      joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      updateJoyThumb(t.clientX, t.clientY);
-    }, { passive: false });
-
-    renderer.domElement.addEventListener('touchstart', (e) => {
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const t = e.changedTouches[i];
-        if (t.clientX > window.innerWidth * 0.35 && lookTouchId === null) {
-          lookTouchId = t.identifier;
-          prevLook = { x: t.clientX, y: t.clientY };
-        }
-      }
-    }, { passive: true });
-
-    window.addEventListener('touchmove', (e) => {
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const t = e.changedTouches[i];
-        if (t.identifier === joyTouchId) {
-          e.preventDefault();
-          updateJoyThumb(t.clientX, t.clientY);
-        } else if (t.identifier === lookTouchId) {
-          const dx = t.clientX - prevLook.x;
-          const dy = t.clientY - prevLook.y;
-          prevLook = { x: t.clientX, y: t.clientY };
-          player.yaw -= dx * 0.0065;
-          player.pitch = Math.max(-0.5, Math.min(0.6, player.pitch + dy * 0.0045));
-        }
-      }
-    }, { passive: false });
-
-    function releaseTouches(e) {
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const id = e.changedTouches[i].identifier;
-        if (id === joyTouchId) { joyTouchId = null; joyVec.x = 0; joyVec.y = 0; joyThumb.style.transform = 'translate(0,0)'; }
-        if (id === lookTouchId) lookTouchId = null;
-      }
-    }
-    window.addEventListener('touchend', releaseTouches);
-    window.addEventListener('touchcancel', releaseTouches);
-
-    const keyHeld = {};
-    window.addEventListener('keydown', (e) => { keyHeld[e.code] = true; });
-    window.addEventListener('keyup', (e) => { keyHeld[e.code] = false; });
-
-    document.getElementById('btn-main-bat').onclick = () => {
-      if (state.inCar) {
-        // Nitro boost in car
-        if (state.nitro > 8) {
-          carState.speed = Math.min(36, carState.speed + 8.5);
-          state.nitro = Math.max(0, state.nitro - 18);
-          playTone(220, 0.16, 'sawtooth', 0.16);
-          pushToast('НИТРО УСКОРЕНИЕ!');
-        }
-      } else {
-        triggerBatAttack();
-      }
-    };
-
-    document.getElementById('btn-cam-toggle').onclick = () => {
-      state.thirdPerson = !state.thirdPerson;
-      pushToast(state.thirdPerson ? 'Камера: от 3-го лица' : 'Камера: от 1-го лица');
-    };
-
-    function findNearestInteractive() {
-      if (state.zone === 'city') {
-        const dCar = Math.hypot(carState.x - player.x, carState.z - player.z);
-        if (!state.inCar && dCar < 3.6) {
-          return { kind: 'enter_car', label: 'Сесть в авто (NFS режим)' };
-        }
-      }
-      let best = null;
-      let bestDist = 2.7;
-      for (const c of characters) {
-        if (c.zone !== state.zone) continue;
-        const d = Math.hypot(c.x - player.x, c.z - player.z);
-        if (d < bestDist) {
-          bestDist = d;
-          best = { kind: 'npc', npc: c, label: `${c.name} — ${c.role}` };
-        }
-      }
-      for (const pt of interactPoints) {
-        if (pt.zone !== state.zone) continue;
-        const d = Math.hypot(pt.x - player.x, pt.z - player.z);
-        if (d < Math.min(bestDist, pt.radius)) {
-          bestDist = d;
-          best = { kind: 'poi', poi: pt, label: pt.label };
-        }
-      }
-      return best;
-    }
-
-    document.getElementById('btn-main-act').onclick = () => {
-      if (state.inCar) {
-        state.inCar = false;
-        carState.speed = 0;
-        player.x = carState.x - Math.cos(carState.yaw) * 2.2;
-        player.z = carState.z + Math.sin(carState.yaw) * 2.2;
-        document.getElementById('speedo').classList.remove('active');
-        pushToast('Вышли из автомобиля');
-        updateHud();
-        return;
-      }
-      const near = findNearestInteractive();
-      if (!near) {
-        pushToast('Подойдите к сотруднику, авто, полкам/1С или выходу.');
-        return;
-      }
-      if (near.kind === 'enter_car') {
-        state.inCar = true;
-        document.getElementById('speedo').classList.add('active');
-        pushToast('За рулём! Левый стик — газ/тормоз/руль, красная кнопка — НИТРО');
-        updateHud();
-      } else if (near.kind === 'npc') {
-        openNpcModal(near.npc);
-      } else if (near.kind === 'poi') {
-        near.poi.onTrigger();
-      }
-    };
-
-
-      // Extended methodology checklist & incident protocol helper
-      window.__IDPP_PROTOCOLS = {
-        cashLimitRub: 8000,
-        finesRub: { queue: 2000, phone: 2000, badge: 1000, lrCheck: 1000, lrForge: 3000, dvrTamper: 3000, clutter: 1000 },
-        storesCount: STORES_DATA.length,
-        competitorsCount: COMPETITORS_DATA.length
-      };
-
-    // =========================================================================
-    // 12. RADAR & MAIN SIMULATION LOOP
-    // =========================================================================
-    const radarCanvas = document.getElementById('radar-canvas');
-    const rCtx = radarCanvas.getContext('2d');
-
-    function renderRadar() {
-      rCtx.fillStyle = '#0b111c';
-      rCtx.fillRect(0, 0, 112, 112);
-      const cx = 56, cy = 56;
-      const scale = state.zone === 'city' ? 0.95 : 4.0;
-
-      characters.forEach(c => {
-        if (c.zone !== state.zone) return;
-        const rx = cx + (c.x - player.x) * scale;
-        const ry = cy + (c.z - player.z) * scale;
-        if (rx < 4 || rx > 108 || ry < 4 || ry > 108) return;
-        rCtx.fillStyle = c.ko ? '#64748b' : (c.isStaff ? (c.resolved ? '#4ade80' : '#ef4444') : '#38bdf8');
-        rCtx.beginPath(); rCtx.arc(rx, ry, 3.2, 0, Math.PI * 2); rCtx.fill();
-      });
-
-      if (state.zone === 'city') {
-        const tx = cx + (state.gpsTarget.x - player.x) * scale;
-        const ty = cy + (state.gpsTarget.z - player.z) * scale;
-        rCtx.strokeStyle = '#fbbf24';
-        rCtx.lineWidth = 2;
-        rCtx.beginPath(); rCtx.arc(Math.max(8, Math.min(104, tx)), Math.max(8, Math.min(104, ty)), 5, 0, Math.PI * 2); rCtx.stroke();
-      }
-
-      rCtx.save();
-      rCtx.translate(cx, cy);
-      rCtx.rotate(-player.yaw + Math.PI);
-      rCtx.fillStyle = '#fbbf24';
-      rCtx.beginPath(); rCtx.moveTo(0, -6); rCtx.lineTo(4.5, 5); rCtx.lineTo(-4.5, 5); rCtx.closePath();
-      rCtx.fill();
-      rCtx.restore();
-    }
-
-    const promptBox = document.getElementById('prompt-box');
-    let lastFrame = performance.now();
-    let hudTimer = 0;
-
-    function animateFrame(now) {
-      requestAnimationFrame(animateFrame);
-      const dt = Math.min(0.05, (now - lastFrame) / 1000);
-      lastFrame = now;
-
-      if (!state.started) {
-        renderer.render(scene, camera);
-        return;
-      }
-
-      state.simMinutes += dt * 1.15;
-      hudTimer += dt;
-      if (hudTimer >= 0.45) { hudTimer = 0; updateHud(); }
-
-      let ix = joyVec.x;
-      let iy = joyVec.y;
-      if (keyHeld['KeyA'] || keyHeld['ArrowLeft']) ix -= 1;
-      if (keyHeld['KeyD'] || keyHeld['ArrowRight']) ix += 1;
-      if (keyHeld['KeyW'] || keyHeld['ArrowUp']) iy -= 1;
-      if (keyHeld['KeyS'] || keyHeld['ArrowDown']) iy += 1;
-      if (keyHeld['KeyQ']) player.yaw += 2.2 * dt;
-      if (keyHeld['KeyE']) player.yaw -= 2.2 * dt;
-
-      if (state.inCar && state.zone === 'city') {
-        const throttle = -iy;
-        const steerInput = -ix;
-        carState.speed += throttle * 24 * dt;
-        carState.speed *= Math.pow(0.45, dt);
-        carState.speed = Math.max(-12, Math.min(34, carState.speed));
-        if (Math.abs(carState.speed) > 0.3) {
-          const turnRate = 2.15 * (carState.speed >= 0 ? 1 : -1);
-          carState.yaw += steerInput * turnRate * dt;
-        }
-        const fx = Math.sin(carState.yaw);
-        const fz = Math.cos(carState.yaw);
-        carState.x = Math.max(-105, Math.min(105, carState.x + fx * carState.speed * dt));
-        carState.z = Math.max(-95, Math.min(100, carState.z + fz * carState.speed * dt));
-        carRig.position.set(carState.x, 0, carState.z);
-        carRig.rotation.y = carState.yaw;
-
-        player.x = carState.x;
-        player.z = carState.z;
-        player.yaw = carState.yaw + Math.PI;
-        playerRig.root.visible = false;
-
-        state.nitro = Math.min(100, state.nitro + dt * 9);
-        document.getElementById('spd-val').textContent = Math.round(Math.abs(carState.speed) * 4.2);
-        document.getElementById('nitro-fill').style.width = `${state.nitro}%`;
-      } else {
-        const mag = Math.hypot(ix, iy);
-        if (mag > 0.05) {
-          const nx = ix / Math.max(1, mag);
-          const nz = iy / Math.max(1, mag);
-          const fx = -Math.sin(player.yaw);
-          const fz = -Math.cos(player.yaw);
-          const rx = Math.cos(player.yaw);
-          const rz = -Math.sin(player.yaw);
-          const mx = (fx * (-nz) + rx * nx) * player.speed * dt;
-          const mz = (fz * (-nz) + rz * nx) * player.speed * dt;
-          if (canMoveTo(player.x + mx, player.z)) player.x += mx;
-          if (canMoveTo(player.x, player.z + mz)) player.z += mz;
-
-          // Articulated walk cycle
-          player.stride += dt * 12;
-          const s = Math.sin(player.stride);
-          const k = Math.max(0, Math.cos(player.stride));
-          playerRig.legL.hipPivot.rotation.x = s * 0.65;
-          playerRig.legR.hipPivot.rotation.x = -s * 0.65;
-          playerRig.legL.kneePivot.rotation.x = -k * 0.55;
-          playerRig.legR.kneePivot.rotation.x = -(1 - k) * 0.55;
-          playerRig.armL.shPivot.rotation.x = -s * 0.45;
-          playerRig.armR.shPivot.rotation.x = s * 0.45;
-        } else {
-          playerRig.legL.hipPivot.rotation.x *= 0.8;
-          playerRig.legR.hipPivot.rotation.x *= 0.8;
-          playerRig.legL.kneePivot.rotation.x *= 0.8;
-          playerRig.legR.kneePivot.rotation.x *= 0.8;
-          playerRig.armL.shPivot.rotation.x *= 0.8;
-          playerRig.armR.shPivot.rotation.x *= 0.8;
-        }
-        playerRig.root.position.set(player.x, player.y, player.z);
-        playerRig.root.rotation.y = player.yaw;
-      }
-
-      if (state.batCooldown > 0) state.batCooldown = Math.max(0, state.batCooldown - dt);
-      if (state.batSwing > 0) {
-        state.batSwing = Math.max(0, state.batSwing - dt * 3.8);
-        if (playerRig.batPivot) {
-          playerRig.batPivot.rotation.x = -Math.sin(state.batSwing * Math.PI) * 1.45;
-        }
-      }
-
-      // Update all characters (restocking, roaming, head/joint life)
-      characters.forEach(c => {
-        if (c.ko) {
-          c.koTimer -= dt;
-          if (c.koTimer <= 0) {
-            c.ko = false;
-            c.rig.root.rotation.x = 0;
-            c.rig.root.position.y = 0;
-          }
-          return;
-        }
-        if (c.restockState && c.restockState.active) {
-          stepRestockingNpc(c, dt);
-          return;
-        }
-        c.animPhase += dt * 2.3;
-        c.rig.neckPivot.rotation.y = Math.sin(c.animPhase * 0.6) * 0.25;
-        if (c.rig.phoneMesh && c.rig.phoneMesh.visible && !c.resolved) {
-          c.rig.neckPivot.rotation.x = 0.26;
-          c.rig.armR.shPivot.rotation.x = -0.65;
-          c.rig.armR.elPivot.rotation.x = -0.7;
-        } else {
-          c.rig.neckPivot.rotation.x = 0;
-        }
-        if (c.roamPed && c.zone === 'city') {
-          c.x += Math.sin(c.animPhase * 0.35) * 0.75 * dt;
-          c.rig.root.position.x = c.x;
-          const w = Math.sin(c.animPhase * 2.4) * 0.5;
-          c.rig.legL.hipPivot.rotation.x = w;
-          c.rig.legR.hipPivot.rotation.x = -w;
-        }
-      });
-
-      if (state.zone === 'city') {
-        trafficCars.forEach(tc => {
-          if (tc.axis === 'x') {
-            tc.x += tc.dir * tc.speed * dt;
-            if (tc.dir > 0 && tc.x > 112) tc.x = -112;
-            if (tc.dir < 0 && tc.x < -112) tc.x = 112;
-          } else {
-            tc.z += tc.dir * tc.speed * dt;
-            if (tc.dir > 0 && tc.z > 105) tc.z = -100;
-            if (tc.dir < 0 && tc.z < -100) tc.z = 105;
-          }
-          tc.grp.position.set(tc.x, 0, tc.z);
-        });
-        rebuildGpsRoute();
-      }
-
-      // Camera follow
-      if (state.inCar && state.zone === 'city') {
-        playerRig.root.visible = false;
-        const backDist = 6.2;
-        camera.position.set(
-          carState.x - Math.sin(carState.yaw) * backDist,
-          3.1,
-          carState.z - Math.cos(carState.yaw) * backDist
-        );
-        camera.lookAt(
-          carState.x + Math.sin(carState.yaw) * 8,
-          1.2,
-          carState.z + Math.cos(carState.yaw) * 8
-        );
-      } else if (state.thirdPerson) {
-        playerRig.root.visible = true;
-        const dist = 3.4;
-        camera.position.set(
-          player.x - Math.sin(player.yaw) * dist,
-          2.2 + Math.sin(player.pitch) * 1.2,
-          player.z - Math.cos(player.yaw) * dist
-        );
-        camera.lookAt(
-          player.x + Math.sin(player.yaw) * 4,
-          1.45 - player.pitch * 1.8,
-          player.z + Math.cos(player.yaw) * 4
-        );
-      } else {
-        playerRig.root.visible = false;
-        camera.position.set(player.x, 1.65, player.z);
-        camera.lookAt(
-          player.x + Math.sin(player.yaw) * 10,
-          1.65 - Math.sin(player.pitch) * 6,
-          player.z + Math.cos(player.yaw) * 10
-        );
-      }
-
-      const near = findNearestInteractive();
-      if (near && !state.inCar) {
-        promptBox.textContent = near.label;
-        promptBox.classList.add('show');
-      } else {
-        promptBox.classList.remove('show');
-      }
-
-      renderRadar();
-      renderer.render(scene, camera);
-    }
-
-    document.getElementById('launch-game-btn').onclick = () => {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!playTone._ctx && AC) playTone._ctx = new AC();
-        if (playTone._ctx && playTone._ctx.state === 'suspended') playTone._ctx.resume();
-      } catch (e) {}
-      state.started = true;
-      document.getElementById('start-menu').style.display = 'none';
-      enterStore(state.selectedStartStore);
-      requestAnimationFrame(animateFrame);
-    };
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      showToast(names[t] || "", 1700);
     });
   });
+
+  // Кнопки действий справа
+  const btnSprint = document.getElementById("btnSprint");
+  btnSprint.addEventListener("pointerdown", (e) => { e.preventDefault(); sprintHeld = true; });
+  btnSprint.addEventListener("pointerup", () => { sprintHeld = false; });
+  btnSprint.addEventListener("pointercancel", () => { sprintHeld = false; });
+  btnSprint.addEventListener("pointerleave", () => { sprintHeld = false; });
+
+  document.getElementById("btnUse").addEventListener("click", () => performContextAction());
+  document.getElementById("btnHit").addEventListener("click", () => performBatonStrike());
+
+  // Клавиатура (WASD / Стрелки / E / Space / Shift)
+  window.addEventListener("keydown", (e) => {
+    keys.add(e.code);
+    if (e.code === "KeyE" || e.code === "Space") {
+      if (state.running && !state.ended) performContextAction();
+    }
+    if (e.code === "KeyF") {
+      if (state.running && !state.ended) performBatonStrike();
+    }
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.code));
+
+  // =========================================================
+  // 6. КОЛЛИЗИИ И ВЗАИМОДЕЙСТВИЯ
+  // =========================================================
+  function resolveCircleObstacles(x, y, radius) {
+    let nx = Math.max(24 + radius, Math.min(WORLD.w - 24 - radius, x));
+    let ny = Math.max(24 + radius, Math.min(WORLD.h - 24 - radius, y));
+
+    for (let i = 0; i < OBSTACLES.length; i++) {
+      const ob = OBSTACLES[i];
+      const closestX = Math.max(ob.x, Math.min(nx, ob.x + ob.w));
+      const closestY = Math.max(ob.y, Math.min(ny, ob.y + ob.h));
+      const dx = nx - closestX;
+      const dy = ny - closestY;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < radius * radius) {
+        const d = Math.sqrt(d2) || 0.001;
+        const overlap = radius - d;
+        nx += (dx / d) * overlap;
+        ny += (dy / d) * overlap;
+      }
+    }
+    return { x: nx, y: ny };
+  }
+
+  function findNearestStation(maxDist = 78) {
+    let best = null;
+    let bestD = maxDist;
+    for (const st of STATIONS) {
+      const d = Math.hypot(st.x - state.player.x, st.y - state.player.y);
+      if (d < bestD) {
+        bestD = d;
+        best = st;
+      }
+    }
+    return best;
+  }
+
+  function findNearestViolator(maxDist = 82) {
+    let best = null;
+    let bestD = maxDist;
+    for (const npc of state.npcs) {
+      if (npc.violation === "ok" || npc.stunTimer > 0) continue;
+      const d = Math.hypot(npc.x - state.player.x, npc.y - state.player.y);
+      if (d < bestD) {
+        bestD = d;
+        best = npc;
+      }
+    }
+    return best;
+  }
+
+  function performContextAction() {
+    if (!state.running || state.ended) return;
+
+    const npc = findNearestViolator(76);
+    if (npc) {
+      // Воспитательный контроль / проверка без удара
+      npc.violation = "ok";
+      npc.stunTimer = 8.0;
+      state.order = Math.min(100, state.order + 7);
+      state.alert = Math.max(0, state.alert - 3);
+      SoundFX.fix();
+      spawnBurst(npc.x, npc.y, "#34d399", 12);
+      addFloatingText(npc.x, npc.y - 24, "ЗАМЕЧАНИЕ ПРИНЯТО (+7%)", "#34d399");
+      showToast(`${npc.name}: «Понял, убираю телефон и работаю по регламенту!»`);
+      advanceStoryIfReady();
+      return;
+    }
+
+    const st = findNearestStation(84);
+    if (!st) {
+      showToast("Подойди ближе к точке проверки, полке, паллете или сотруднику");
+      return;
+    }
+
+    if (st.kind === "scanner") {
+      if (!state.scannedStations.has(st.id)) {
+        state.scannedStations.add(st.id);
+        state.order = Math.min(100, state.order + 8);
+        SoundFX.scan();
+        spawnBurst(st.x, st.y, "#38bdf8", 12);
+        addFloatingText(st.x, st.y - 22, "СВЕРЕНО В 1С (+8%)", "#38bdf8");
+        showToast(`${st.title}: данные зафиксированы без расхождений.`);
+      } else {
+        SoundFX.scan();
+        showToast(`${st.title}: уже проверено на этой смене.`);
+      }
+    } else if (st.kind === "order") {
+      if (!state.fixedStations.has(st.id)) {
+        state.fixedStations.add(st.id);
+        state.order = Math.min(100, state.order + 10);
+        SoundFX.fix();
+        spawnBurst(st.x, st.y, "#34d399", 14);
+        addFloatingText(st.x, st.y - 22, "ПОРЯДОК НАВЕДЁН (+10%)", "#34d399");
+        showToast(`${st.title}: выкладка ровная, остатки сведены.`);
+      } else {
+        SoundFX.fix();
+        showToast(`${st.title}: порядок уже поддерживается.`);
+      }
+    }
+
+    advanceStoryIfReady();
+  }
+
+  function performBatonStrike() {
+    if (!state.running || state.ended) return;
+    state.player.hitTimer = 0.24;
+    SoundFX.hit();
+
+    const npc = findNearestViolator(84);
+    if (npc) {
+      npc.violation = "ok";
+      npc.stunTimer = 11.0;
+      state.order = Math.min(100, state.order + 8);
+      state.alert = Math.min(100, state.alert + 11);
+      spawnBurst(npc.x, npc.y, "#f43f5e", 14);
+      addFloatingText(npc.x, npc.y - 26, "ЖЁСТКИЙ КОНТРОЛЬ (+11% ТРЕВОГИ)", "#fbbf24");
+      showToast(`Жезл применён: ${npc.name} прекратил нарушение, но тревога выросла.`);
+      advanceStoryIfReady();
+      checkEndConditions();
+    } else {
+      addFloatingText(state.player.x, state.player.y - 22, "МАХ ЖЕЗЛОМ", "#94a3b8");
+    }
+  }
+
+  function advanceStoryIfReady() {
+    while (state.chapterIdx < STORY_CHAPTERS.length) {
+      const ch = STORY_CHAPTERS[state.chapterIdx];
+      if (ch.checkDone(state)) {
+        state.chapterIdx++;
+        SoundFX.chapter();
+        if (state.chapterIdx < STORY_CHAPTERS.length) {
+          showToast(`Новый этап: ${STORY_CHAPTERS[state.chapterIdx].title}`, 3000);
+        }
+      } else {
+        break;
+      }
+    }
+    checkEndConditions();
+  }
+
+  function checkEndConditions() {
+    if (state.ended) return;
+    if (state.alert >= 100) {
+      state.ended = true;
+      state.running = false;
+      SoundFX.alert();
+      openEndModal(
+        "Срыв регламента: тревога 100%",
+        "Слишком резкие методы и шумиха привлекли внеплановую комиссию раньше, чем ты закрыл главные точки смены.",
+        false
+      );
+      return;
+    }
+
+    const allDone =
+      state.chapterIdx >= STORY_CHAPTERS.length &&
+      state.order >= 90 &&
+      state.npcs.filter((n) => n.role !== "ped").every((n) => n.violation === "ok");
+
+    if (allDone) {
+      state.ended = true;
+      state.running = false;
+      SoundFX.chapter();
+      openEndModal(
+        "Смена сдана без сбоев!",
+        "Терминал 1С, камеры DVR, полки, паллеты и вывоз у рампы под контролем. Комиссия приняла смену на отлично.",
+        true
+      );
+    }
+  }
+
+  // =========================================================
+  // 7. ОБНОВЛЕНИЕ ЛОГИКИ И ЖИВОГО МИРА
+  // =========================================================
+  function getMoveVector() {
+    let mx = stickInput.dx;
+    let my = stickInput.dy;
+
+    if (keys.has("KeyA") || keys.has("ArrowLeft")) mx -= 1;
+    if (keys.has("KeyD") || keys.has("ArrowRight")) mx += 1;
+    if (keys.has("KeyW") || keys.has("ArrowUp")) my -= 1;
+    if (keys.has("KeyS") || keys.has("ArrowDown")) my += 1;
+
+    const len = Math.hypot(mx, my);
+    if (len > 1) {
+      mx /= len;
+      my /= len;
+    }
+    return { mx, my, mag: Math.min(1, len) };
+  }
+
+  function update(dt) {
+    if (!state.running || state.ended) return;
+
+    state.timeSec += dt;
+    // Пассивный дрейф порядка, если нарушения долго не закрывать
+    const activeViolations = state.npcs.filter((n) => n.violation !== "ok").length;
+    if (activeViolations > 0) {
+      state.order = Math.max(0, state.order - activeViolations * 0.22 * dt);
+    }
+
+    // Движение игрока строго по направлению вектора стика / клавиш
+    const p = state.player;
+    if (p.hitTimer > 0) p.hitTimer = Math.max(0, p.hitTimer - dt);
+
+    const { mx, my, mag } = getMoveVector();
+    const isSprint = sprintHeld || keys.has("ShiftLeft") || keys.has("ShiftRight");
+    const speed = (isSprint ? 335 : 225) * mag;
+
+    p.vx = mx * speed;
+    p.vy = my * speed;
+
+    if (mag > 0.08) {
+      p.angle = Math.atan2(my, mx);
+      p.walkPhase += dt * (isSprint ? 15 : 10.5);
+      state.stepAccum += dt * (isSprint ? 1.5 : 1.0);
+      if (state.stepAccum >= 0.34) {
+        state.stepAccum = 0;
+        SoundFX.step(isSprint);
+      }
+    }
+
+    const nextPos = resolveCircleObstacles(p.x + p.vx * dt, p.y + p.vy * dt, p.radius);
+    p.x = nextPos.x;
+    p.y = nextPos.y;
+
+    // Обновление NPC (нарушители и живые прохожие)
+    for (const npc of state.npcs) {
+      if (npc.stunTimer > 0) {
+        npc.stunTimer = Math.max(0, npc.stunTimer - dt);
+        continue;
+      }
+
+      if (npc.role === "ped") {
+        // Живое хождение прохожих
+        const res = resolveCircleObstacles(npc.x + npc.vx * dt, npc.y + npc.vy * dt, npc.radius);
+        if (Math.abs(res.x - (npc.x + npc.vx * dt)) > 0.5 || res.x < 140 || res.x > 2240) {
+          npc.vx = -npc.vx;
+        }
+        npc.x = res.x;
+        npc.y = res.y;
+      } else {
+        // Нарушения время от времени вспыхивают заново
+        npc.timer -= dt;
+        if (npc.timer <= 0 && npc.violation === "ok") {
+          npc.timer = 14 + Math.random() * 10;
+          npc.violation = npc.role === "courier" ? "contraband" : (Math.random() < 0.5 ? "phone" : "slack");
+          state.order = Math.max(0, state.order - 3);
+        }
+      }
+    }
+
+    // Движение трафика на улице
+    for (const veh of state.traffic) {
+      veh.x += veh.speed * veh.dir * dt;
+      if (veh.dir === 1 && veh.x > WORLD.w + 220) {
+        veh.x = -veh.w - 180;
+      } else if (veh.dir === -1 && veh.x < -veh.w - 220) {
+        veh.x = WORLD.w + 180;
+      }
+    }
+
+    // Частицы и всплывающие подсказки
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.y -= 28 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+    }
+
+    // Проверка истечения смены (240 сек = 4 часа смены с 08:00 до 12:00)
+    if (state.timeSec >= 240) {
+      state.ended = true;
+      state.running = false;
+      const passed = state.order >= 80 && state.alert < 100;
+      openEndModal(
+        passed ? "Смена закрыта в плюс!" : "Смена закрыта с недочётами",
+        passed
+          ? "Ты уложился в отведённое время смены и вывел порядок на достойный уровень."
+          : "К концу смены осталось слишком много незакрытых пунктов по порядку.",
+        passed
+      );
+    }
+
+    syncHud();
+  }
+
+  function syncHud() {
+    // Зона по координатам
+    let zoneName = "ТОРГОВЫЙ ЗАЛ";
+    if (state.player.y > 1090) zoneName = "ДВОР И ПАРКОВКА";
+    else if (state.player.x > 1245) zoneName = "СКЛАД / РЦ";
+    zoneBadge.textContent = zoneName;
+
+    const ord = Math.round(state.order);
+    orderStat.textContent = `ПОРЯДОК: ${ord}%`;
+    orderStat.className = `stat-pill ${ord >= 80 ? "ok" : ord >= 50 ? "warn" : "danger"}`;
+
+    const al = Math.round(state.alert);
+    alertStat.textContent = `ТРЕВОГА: ${al}%`;
+    alertStat.className = `stat-pill ${al >= 70 ? "danger" : al >= 35 ? "warn" : "ok"}`;
+
+    const totalMinutes = 8 * 60 + Math.floor(state.timeSec);
+    const hh = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+    const mm = String(totalMinutes % 60).padStart(2, "0");
+    clockStat.textContent = `${hh}:${mm}`;
+
+    const ch = STORY_CHAPTERS[Math.min(state.chapterIdx, STORY_CHAPTERS.length - 1)];
+    questLine.innerHTML = `<strong>${ch.title}:</strong> ${ch.brief}`;
+
+    const nearSt = findNearestStation(84);
+    const nearNpc = findNearestViolator(76);
+    btnUse.classList.toggle("pulse", Boolean(nearSt || nearNpc));
+  }
+
+  // =========================================================
+  // 8. ОТРИСОВКА 2.5D МИРА, ТЕНЕЙ, КАМЕРЫ И МИНИ-КАРТЫ
+  // =========================================================
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resizeCanvases);
+  resizeCanvases();
+
+  function drawWorld() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Плавная камера с лёгким упреждением по скорости игрока
+    const camX = Math.max(0, Math.min(WORLD.w - vw, state.player.x - vw * 0.5 + state.player.vx * 0.14));
+    const camY = Math.max(0, Math.min(WORLD.h - vh, state.player.y - vh * 0.5 + state.player.vy * 0.14));
+
+    ctx.fillStyle = "#0b0f17";
+    ctx.fillRect(0, 0, vw, vh);
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+
+    // Пол торгового зала (плитка)
+    ctx.fillStyle = "#1b2432";
+    ctx.fillRect(88, 108, 1142, 962);
+    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+    ctx.lineWidth = 1;
+    for (let x = 88; x <= 1230; x += 64) {
+      ctx.beginPath(); ctx.moveTo(x, 108); ctx.lineTo(x, 1070); ctx.stroke();
+    }
+    for (let y = 108; y <= 1070; y += 64) {
+      ctx.beginPath(); ctx.moveTo(88, y); ctx.lineTo(1230, y); ctx.stroke();
+    }
+
+    // Пол склада / РЦ (бетон + разметка)
+    ctx.fillStyle = "#22252e";
+    ctx.fillRect(1260, 108, 1052, 962);
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.14)";
+    ctx.setLineDash([12, 10]);
+    ctx.strokeRect(1380, 760, 640, 160);
+    ctx.setLineDash([]);
+
+    // Двор, тротуар, парковка и дорога (y = 1098..1700)
+    ctx.fillStyle = "#29303d";
+    ctx.fillRect(0, 1098, WORLD.w, 602);
+    // Тротуар у фасада
+    ctx.fillStyle = "#3b4454";
+    ctx.fillRect(0, 1098, WORLD.w, 82);
+    // Дорога с разметкой
+    ctx.fillStyle = "#161b24";
+    ctx.fillRect(0, 1485, WORLD.w, 155);
+    ctx.strokeStyle = "#eab308";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([26, 22]);
+    ctx.beginPath();
+    ctx.moveTo(0, 1558);
+    ctx.lineTo(WORLD.w, 1558);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Проёмы дверей между залом, складом и двором
+    ctx.fillStyle = "#14362d";
+    ctx.fillRect(1230, 398, 30, 122);
+    ctx.fillStyle = "#14362d";
+    ctx.fillRect(420, 1070, 140, 28);
+    ctx.fillRect(1680, 1070, 160, 28);
+
+    // Интерактивные маркеры станций на полу
+    for (const st of STATIONS) {
+      const done = state.scannedStations.has(st.id) || state.fixedStations.has(st.id);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, 23, 0, Math.PI * 2);
+      ctx.fillStyle = done ? "rgba(52, 211, 153, 0.14)" : "rgba(56, 189, 248, 0.18)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = done ? "#34d399" : "#38bdf8";
+      ctx.stroke();
+
+      ctx.fillStyle = done ? "#a7f3d0" : "#e0f2fe";
+      ctx.font = "700 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(done ? "✓" : "!", st.x, st.y + 4);
+      ctx.restore();
+    }
+
+    // Собираем все объёмные объекты для глубинной сортировки (Y-sort для честного 2.5D)
+    const renderList = [];
+
+    for (const ob of OBSTACLES) {
+      renderList.push({ sortY: ob.y + ob.h, draw: () => drawObstacle25D(ob) });
+    }
+
+    for (const veh of state.traffic) {
+      renderList.push({ sortY: veh.y + veh.h, draw: () => drawTrafficVehicle25D(veh) });
+    }
+
+    for (const npc of state.npcs) {
+      renderList.push({ sortY: npc.y + 8, draw: () => drawCharacter25D(npc, false) });
+    }
+
+    renderList.push({ sortY: state.player.y + 8, draw: () => drawCharacter25D(state.player, true) });
+
+    renderList.sort((a, b) => a.sortY - b.sortY);
+    for (const item of renderList) item.draw();
+
+    // Частицы
+    for (const pt of state.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life * 1.6);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Всплывающий текст
+    for (const ft of state.floatingTexts) {
+      ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+      ctx.font = "800 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#090d14";
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+    drawMinimap();
+  }
+
+  function drawObstacle25D(ob) {
+    const elev = ob.kind === "wall" ? 26 : ob.kind === "rack" || ob.kind === "palletRack" ? 22 : ob.kind === "van" || ob.kind === "car" ? 18 : 13;
+
+    // Контактная тень
+    ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+    ctx.fillRect(ob.x + 5, ob.y + 7, ob.w, ob.h);
+
+    // Вертикальная передняя грань (объём 2.5D)
+    const sideColors = {
+      wall: "#334155",
+      counter: "#1e3a5f",
+      rack: "#475569",
+      fridge: "#164e63",
+      palletRack: "#78350f",
+      pallet: "#92400e",
+      van: "#991b1b",
+      car: "#1e293b"
+    };
+    const topColors = {
+      wall: "#64748b",
+      counter: "#2563eb",
+      rack: "#94a3b8",
+      fridge: "#22d3ee",
+      palletRack: "#b45309",
+      pallet: "#d97706",
+      van: "#ef4444",
+      car: ob.color || "#60a5fa"
+    };
+
+    ctx.fillStyle = sideColors[ob.kind] || "#475569";
+    ctx.fillRect(ob.x, ob.y + ob.h - elev, ob.w, elev);
+
+    // Верхняя крышка
+    ctx.fillStyle = topColors[ob.kind] || "#94a3b8";
+    ctx.fillRect(ob.x, ob.y - elev * 0.45, ob.w, ob.h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(ob.x, ob.y - elev * 0.45, ob.w, ob.h);
+
+    // Детали для машин / стеллажей
+    if (ob.kind === "car" || ob.kind === "van") {
+      ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.fillRect(ob.x + 18, ob.y - elev * 0.45 + 12, ob.w - 36, ob.h - 24);
+    }
+  }
+
+  function drawTrafficVehicle25D(veh) {
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
+    ctx.fillRect(veh.x + 4, veh.y + 6, veh.w, veh.h);
+
+    ctx.fillStyle = veh.color;
+    ctx.beginPath();
+    ctx.roundRect(veh.x, veh.y - 8, veh.w, veh.h, 8);
+    ctx.fill();
+
+    // Лобовое стекло
+    ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+    const winX = veh.dir === 1 ? veh.x + veh.w - 28 : veh.x + 10;
+    ctx.fillRect(winX, veh.y - 2, 18, veh.h - 12);
+
+    // Фары
+    ctx.fillStyle = "#fef08a";
+    const headX = veh.dir === 1 ? veh.x + veh.w - 5 : veh.x + 1;
+    ctx.fillRect(headX, veh.y - 4, 4, 9);
+    ctx.fillRect(headX, veh.y + veh.h - 15, 4, 9);
+  }
+
+  function drawCharacter25D(ent, isPlayer) {
+    const bob = isPlayer ? Math.abs(Math.sin(ent.walkPhase)) * 3.2 : 0;
+
+    // Тень под ногами
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(ent.x, ent.y + 8, 14, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Индикатор направления у игрока
+    if (isPlayer) {
+      const ix = ent.x + Math.cos(ent.angle) * 24;
+      const iy = ent.y + Math.sin(ent.angle) * 24;
+      ctx.fillStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.beginPath();
+      ctx.arc(ix, iy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Торс
+    ctx.fillStyle = isPlayer ? "#0284c7" : (ent.violation !== "ok" ? "#e11d48" : ent.shirt);
+    ctx.beginPath();
+    ctx.roundRect(ent.x - 11, ent.y - 14 - bob, 22, 18, 6);
+    ctx.fill();
+
+    // Голова
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath();
+    ctx.arc(ent.x, ent.y - 21 - bob, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Фуражка ревизора ИДПП
+    if (isPlayer) {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(ent.x - 9.5, ent.y - 31 - bob, 19, 5);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(ent.x - 5, ent.y - 30 - bob, 10, 3);
+    }
+
+    // Замах жезлом
+    if (isPlayer && ent.hitTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(ent.x, ent.y - 10);
+      ctx.lineTo(ent.x + Math.cos(ent.angle) * 34, ent.y - 10 + Math.sin(ent.angle) * 34);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Метка нарушения над NPC
+    if (!isPlayer && ent.violation !== "ok" && ent.stunTimer <= 0) {
+      const mark = ent.violation === "phone" ? "📱" : ent.violation === "contraband" ? "📦!" : "💤";
+      ctx.font = "14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(mark, ent.x, ent.y - 36);
+    }
+  }
+
+  function drawMinimap() {
+    const mw = miniCanvas.width;
+    const mh = miniCanvas.height;
+    const sx = mw / WORLD.w;
+    const sy = mh / WORLD.h;
+
+    mctx.clearRect(0, 0, mw, mh);
+    mctx.fillStyle = "#111827";
+    mctx.fillRect(0, 0, mw, mh);
+
+    // Зал и склад
+    mctx.fillStyle = "#1e293b";
+    mctx.fillRect(88 * sx, 108 * sy, 1142 * sx, 962 * sy);
+    mctx.fillStyle = "#27272a";
+    mctx.fillRect(1260 * sx, 108 * sy, 1052 * sx, 962 * sy);
+
+    // Нарушители
+    for (const npc of state.npcs) {
+      if (npc.violation !== "ok") {
+        mctx.fillStyle = "#f43f5e";
+        mctx.beginPath();
+        mctx.arc(npc.x * sx, npc.y * sy, 3.2, 0, Math.PI * 2);
+        mctx.fill();
+      }
+    }
+
+    // Игрок
+    mctx.fillStyle = "#38bdf8";
+    mctx.beginPath();
+    mctx.arc(state.player.x * sx, state.player.y * sy, 4.2, 0, Math.PI * 2);
+    mctx.fill();
+  }
+
+  // =========================================================
+  // 9. МОДАЛЬНЫЕ ОКНА И ЗАПУСК СМЕНЫ
+  // =========================================================
+  const startOverlay = document.getElementById("startOverlay");
+  const journalModal = document.getElementById("journalModal");
+  const endModal = document.getElementById("endModal");
+
+  document.getElementById("btnStartGame").addEventListener("click", () => {
+    SoundFX.chapter();
+    startOverlay.classList.add("hidden");
+    state.running = true;
+    showToast("Смена началась! Иди к терминалу 1С, полкам и на склад.", 2600);
+  });
+
+  document.getElementById("btnSound").addEventListener("click", (e) => {
+    const on = SoundFX.toggle();
+    e.currentTarget.textContent = on ? "🔊" : "🔇";
+    showToast(on ? "Звук включён" : "Звук выключен", 1200);
+  });
+
+  document.getElementById("btnJournal").addEventListener("click", () => {
+    if (!state.running && !state.ended) return;
+    state.running = false;
+    renderJournalModal();
+    journalModal.classList.add("open");
+  });
+
+  document.getElementById("btnCloseJournal").addEventListener("click", () => {
+    journalModal.classList.remove("open");
+    if (!state.ended) state.running = true;
+  });
+
+  function resetGame() {
+    state = createInitialState();
+    state.running = true;
+    journalModal.classList.remove("open");
+    endModal.classList.remove("open");
+    startOverlay.classList.add("hidden");
+    syncHud();
+    showToast("Новая смена запущена!", 2000);
+  }
+
+  document.getElementById("btnRestartFromModal").addEventListener("click", resetGame);
+  document.getElementById("btnPlayAgain").addEventListener("click", resetGame);
+
+  function renderJournalModal() {
+    const list = document.getElementById("storyStepsList");
+    list.innerHTML = "";
+    document.getElementById("journalSummary").textContent =
+      `Порядок: ${Math.round(state.order)}% • Тревога: ${Math.round(state.alert)}% • Сверено точек: ${state.scannedStations.size + state.fixedStations.size}/${STATIONS.length}`;
+
+    STORY_CHAPTERS.forEach((ch, idx) => {
+      const done = idx < state.chapterIdx || ch.checkDone(state);
+      const active = idx === state.chapterIdx && !done;
+      const div = document.createElement("div");
+      div.className = `story-step ${done ? "done" : active ? "active" : ""}`;
+      div.innerHTML = `<b>${done ? "✅ " : active ? "▶ " : "▫️ "}${ch.title}</b><br>${ch.brief}`;
+      list.appendChild(div);
+    });
+  }
+
+  function openEndModal(title, desc, win) {
+    document.getElementById("endTitle").textContent = title;
+    document.getElementById("endDesc").textContent = desc;
+    document.getElementById("endStats").innerHTML =
+      `<b>Итоги смены:</b><br>` +
+      `• Уровень порядка: <b>${Math.round(state.order)}%</b><br>` +
+      `• Уровень тревоги: <b>${Math.round(state.alert)}%</b><br>` +
+      `• Закрыто точек и полок: <b>${state.scannedStations.size + state.fixedStations.size} из ${STATIONS.length}</b>`;
+    endModal.classList.add("open");
+  }
+
+  // =========================================================
+  // 10. ГЛАВНЫЙ ЦИКЛ
+  // =========================================================
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    drawWorld();
+    requestAnimationFrame(loop);
+  }
+
+  syncHud();
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
