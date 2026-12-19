@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>СБ К&amp;Б: 3D Симулятор ИДПП</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0c0e13;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #f4f6f9;
+    touch-action: none;
+  }
+  #game-container {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Top HUD */
+  #hud-top {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .hud-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-badge {
+    background: rgba(14, 17, 23, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.25;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+  .hud-zone {
+    border-left: 4px solid #e11d2a;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+  }
+  .hud-stats {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+  }
+  .stat-auth { color: #fbbf24; }
+  .stat-fund { color: #4ade80; }
+  .stat-time { color: #e2e8f0; font-variant-numeric: tabular-nums; }
+  .hud-quest {
+    max-width: 240px;
+    border-left: 3px solid #38bdf8;
+    color: #e2e8f0;
+    font-size: 11.5px;
+  }
+
+  /* Top-right quick buttons */
+  .hud-actions-top {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .mini-btn {
+    background: rgba(18, 22, 30, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .mini-btn:active {
+    transform: scale(0.96);
+    background: #e11d2a;
+  }
+
+  /* Minimap */
+  #minimap-wrap {
+    position: fixed;
+    top: max(108px, calc(env(safe-area-inset-top) + 98px));
+    left: 10px;
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid rgba(225, 29, 42, 0.75);
+    background: rgba(10, 13, 19, 0.88);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    z-index: 18;
+    pointer-events: none;
+  }
+  #minimap {
+    width: 96px;
+    height: 96px;
+  }
+
+  /* Center crosshair / target hint */
+  #target-banner {
+    position: fixed;
+    bottom: 186px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 22;
+    background: rgba(12, 15, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  #target-banner.visible {
+    opacity: 1;
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed;
+    top: max(112px, calc(env(safe-area-inset-top) + 102px));
+    right: 10px;
+    max-width: 250px;
+    z-index: 30;
+    background: rgba(225, 29, 42, 0.94);
+    color: #fff;
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Mobile Controls */
+  #joystick-zone {
+    position: fixed;
+    left: 16px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 138px;
+    height: 138px;
+    z-index: 25;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+  }
+  #joystick-base {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 104px;
+    height: 104px;
+    margin-left: -52px;
+    margin-top: -52px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+  }
+  #joystick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff4d5a, #b91c1c);
+    border: 2px solid rgba(255,255,255,0.65);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+    pointer-events: none;
+  }
+
+  #action-pad {
+    position: fixed;
+    right: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 25;
+    display: grid;
+    grid-template-columns: repeat(2, 68px);
+    gap: 10px;
+  }
+  .ctrl-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    background: rgba(18, 22, 31, 0.86);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    cursor: pointer;
+  }
+  .ctrl-btn span.icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .ctrl-btn:active, .ctrl-btn.active {
+    transform: scale(0.93);
+    background: #e11d2a;
+    border-color: #fff;
+  }
+  #btn-hit {
+    background: rgba(185, 28, 28, 0.92);
+    border-color: rgba(254, 202, 202, 0.6);
+  }
+  #btn-interact {
+    background: rgba(22, 101, 52, 0.92);
+    border-color: rgba(187, 247, 208, 0.6);
+  }
+
+  /* Modals / Sheets */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(5, 7, 11, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 10px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 84vh;
+    background: #141923;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 16px;
+    overflow-y: auto;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.75);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .modal-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .close-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 13px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    color: #f8fafc;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .choice-btn:active {
+    background: rgba(225, 29, 42, 0.35);
+    border-color: #ef4444;
+  }
+  .choice-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    display: block;
+  }
+  .choice-desc {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    display: block;
+    margin-top: 3px;
+  }
+  .choice-tag {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
+  }
+  .choice-tag.danger {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+  }
+  .choice-tag.ok {
+    background: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+  }
+
+  /* Tabs inside 1C / DVR terminal */
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .tab-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #cbd5e1;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #e11d2a;
+    border-color: #ff6b75;
+    color: #fff;
+  }
+  .info-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 11px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .dvr-screen {
+    background: #070b10;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    font-family: monospace;
+    font-size: 12px;
+    color: #86efac;
+  }
+
+  /* Start screen */
+  #start-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: linear-gradient(160deg, #16090c 0%, #0d1118 55%, #19090d 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+  }
+  .brand-pill {
+    background: #e11d2a;
+    color: #fff;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(225, 29, 42, 0.45);
+  }
+  .start-title {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 0 0 8px 0;
+  }
+  .start-sub {
+    font-size: 13px;
+    color: #cbd5e1;
+    max-width: 380px;
+    line-height: 1.45;
+    margin: 0 0 18px 0;
+  }
+  .start-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-width: 390px;
+    width: 100%;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .feat-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    color: #e2e8f0;
+  }
+  #btn-start {
+    background: linear-gradient(180deg, #ef233c, #b91c1c);
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.45);
+    border-radius: 16px;
+    padding: 14px 34px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(225, 29, 42, 0.55);
+  }
+  #btn-start:active {
+    transform: scale(0.96);
+  }
+  #error-box {
+    margin-top: 12px;
+    color: #fca5a5;
+    font-size: 12px;
+    max-width: 360px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div id="game-container"></div>
+
+<!-- Top HUD -->
+<div id="hud-top">
+  <div class="hud-col">
+    <div id="hud-zone" class="hud-badge hud-zone">МАГАЗИН №1 «КРАСНОЕ &amp; БЕЛОЕ»</div>
+    <div class="hud-badge hud-stats">
+      <span class="stat-auth" id="stat-auth">АВТ: 75%</span>
+      <span class="stat-fund" id="stat-fund">БЮДЖЕТ: 25 000₽</span>
+      <span class="stat-time" id="stat-time">08:30</span>
+    </div>
+    <div id="hud-quest" class="hud-badge hud-quest">Задача: Осмотрите зал и разберитесь с нарушениями персонала (3 чел. на смене).</div>
+  </div>
+  <div class="hud-actions-top">
+    <button class="mini-btn" id="btn-open-1c">1С / DVR</button>
+    <button class="mini-btn" id="btn-open-log">ЖУРНАЛ</button>
+  </div>
+</div>
+
+<!-- Minimap -->
+<div id="minimap-wrap">
+  <canvas id="minimap" width="96" height="96"></canvas>
+</div>
+
+<!-- Target Banner & Toast -->
+<div id="target-banner"></div>
+<div id="toast"></div>
+
+<!-- Joystick & Mobile Action Pad -->
+<div id="joystick-zone">
+  <div id="joystick-base"></div>
+  <div id="joystick-knob"></div>
+</div>
+
+<div id="action-pad">
+  <button class="ctrl-btn" id="btn-interact"><span class="icon">💬</span><span>ДЕЙСТВИЕ</span></button>
+  <button class="ctrl-btn" id="btn-hit"><span class="icon">🏏</span><span>БИТА</span></button>
+  <button class="ctrl-btn" id="btn-cam"><span class="icon">👁️</span><span>КАМЕРА</span></button>
+  <button class="ctrl-btn" id="btn-door"><span class="icon">🚪</span><span>ВЫХОД/ВХОД</span></button>
+</div>
+
+<!-- Interaction Modal -->
+<div id="action-modal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">Сотрудник</div>
+        <div class="modal-sub" id="modal-sub">Должность • Нарушение</div>
+      </div>
+      <button class="close-btn" id="close-action-modal">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- 1C / DVR / Orders Modal -->
+<div id="terminal-modal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="term-title">ТЕРМИНАЛ ИДПП • 1С &amp; DVR</div>
+        <div class="modal-sub" id="term-sub">Контроль смены, ревизии, приказы, МРОТ / ЧС</div>
+      </div>
+      <button class="close-btn" id="close-term-modal">✕</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="dvr">DVR Камеры</button>
+      <button class="tab-btn" data-tab="1c">1С Отчёты</button>
+      <button class="tab-btn" data-tab="orders">Приказы и ННП</button>
+      <button class="tab-btn" data-tab="mrot">МРОТ / ЧС</button>
+    </div>
+    <div id="term-body"></div>
+  </div>
+</div>
+
+<!-- Start Overlay -->
+<div id="start-overlay">
+  <div class="brand-pill">КРАСНОЕ &amp; БЕЛОЕ • СЛУЖБА БЕЗОПАСНОСТИ</div>
+  <h1 class="start-title">ИДПП 3D СИМУЛЯТОР</h1>
+  <p class="start-sub">Мобильный 3D-симулятор руководителя СБ. Вы — главный в магазинах: выговоры, ННП, объяснительные, увольнения по МРОТ/ЧС, бита без полиции, город, трафик и два магазина.</p>
+  <div class="start-features">
+    <div class="feat-box"><b>2 Магазина и Город</b><br/>Улица, машины, пешеходы, конкуренты и 3 сотрудника на смене</div>
+    <div class="feat-box"><b>Нарушения и ННП</b><br/>Телефон в зале, пустые полки, сейф, лимит 8000₽, ТБД, ЛР</div>
+    <div class="feat-box"><b>1С и Видеорегистратор</b><br/>DVR-архив, Х-отчёт, удалёнки, купюры 2000/5000₽, ПКО</div>
+    <div class="feat-box"><b>Полная власть СБ</b><br/>Никакой полиции — всё решается внутри сети</div>
+  </div>
+  <button id="btn-start">НАЧАТЬ СМЕНУ</button>
+  <div id="error-box"></div>
+</div>
+
+<script>
+(function() {
+  const errBox = document.getElementById('error-box');
+  function showError(msg) {
+    if (errBox) {
+      errBox.style.display = 'block';
+      errBox.textContent = 'Ошибка запуска: ' + msg;
+    }
+  }
+  window.addEventListener('error', function(e) {
+    showError(e.message || 'Неизвестная ошибка скрипта');
+  });
+
+  function loadThree(callback) {
+    if (window.THREE) {
+      callback(window.THREE);
+      return;
+    }
+    const sources = [
+      'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js',
+      'https://unpkg.com/three@0.158.0/build/three.min.js'
+    ];
+    let idx = 0;
+    function tryNext() {
+      if (idx >= sources.length) {
+        showError('Не удалось загрузить Three.js из сети. Проверьте интернет-соединение.');
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = sources[idx++];
+      s.async = true;
+      s.onload = () => {
+        if (window.THREE) callback(window.THREE);
+        else tryNext();
+      };
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    }
+    tryNext();
+  }
+
+  loadThree(function(THREE) {
+    // --- PROCEDURAL TEXTURES ---
+    function makeTileTexture(bgHex, lineHex, repeatsX, repeatsY) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = lineHex;
+      ctx.lineWidth = 4;
+      const step = 64;
+      for (let x = 0; x <= 256; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+      }
+      for (let y = 0; y <= 256; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+      }
+      // Subtle gloss highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(4, 4, step - 8, step - 8);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatsX, repeatsY);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeSignTexture(labelText, subText) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.fillStyle = '#d91423';
+      ctx.fillRect(256, 0, 256, 128);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, 506, 122);
+
+      ctx.font = '900 34px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#c8101e';
+      ctx.fillText('КРАСНОЕ', 128, 48);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('& БЕЛОЕ', 384, 48);
+
+      ctx.font = '700 18px Arial, sans-serif';
+      ctx.fillStyle = '#1f2937';
+      ctx.fillText(labelText, 128, 92);
+      ctx.fillStyle = '#fef2f2';
+      ctx.fillText(subText, 384, 92);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeShelfTexture(emptyMode) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1e2430';
+      ctx.fillRect(0, 0, 256, 256);
+
+      const rows = 4;
+      const rowH = 64;
+      const colors = ['#dc2626', '#16a34a', '#2563eb', '#eab308', '#d97706', '#9333ea', '#06b6d4'];
+      for (let r = 0; r < rows; r++) {
+        const yBase = r * rowH;
+        // Shelf plank
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(0, yBase + rowH - 7, 256, 7);
+        // Price strip
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(4, yBase + rowH - 13, 248, 5);
+
+        if (!emptyMode) {
+          for (let x = 10; x < 240; x += 22) {
+            const col = colors[(r * 5 + x) % colors.length];
+            ctx.fillStyle = col;
+            ctx.fillRect(x, yBase + 16, 14, 34);
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            ctx.fillRect(x + 2, yBase + 24, 10, 10);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(x + 3, yBase + 10, 8, 6);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeAsphaltTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#252932';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 900; i++) {
+        const x = (i * 73) % 256;
+        const y = (i * 137) % 256;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.12)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+      // Dashed lane line
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.7)';
+      ctx.fillRect(122, 20, 12, 70);
+      ctx.fillRect(122, 140, 12, 70);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // --- SOUND FX (Web Audio API) ---
+    let audioCtx = null;
+    function playTone(freq, dur, type, vol) {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx || audioCtx.state === 'suspended') {
+          if (audioCtx) audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol || 0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // --- GAME STATE ---
+    const state = {
+      started: false,
+      zone: 'store1', // 'store1' | 'street' | 'store2'
+      authority: 75,
+      budget: 25000,
+      minutes: 8 * 60 + 30, // 08:30
+      thirdPerson: false,
+      batCooldown: 0,
+      batSwing: 0,
+      logs: [
+        '08:30 — Прибытие на маршрут. Зафиксирован приход в терминале.',
+        'Регламент: контроль кассы, сейфа, ЛР, ТБД, удалёнок и правил К&Б.'
+      ],
+      violationsResolved: 0,
+      violationsTotal: 6,
+      dvrChecked: [false, false, false],
+      xReportTaken: { store1: false, store2: false },
+      safeChecked: { store1: false, store2: false },
+      tbdChecked: { store1: false, store2: false },
+      delChecked: { store1: false, store2: false },
+      competitorChecked: false,
+      shelvesFull: { store1: false, store2: true }
+    };
+
+    function addLog(text) {
+      const h = String(Math.floor(state.minutes / 60) % 24).padStart(2, '0');
+      const m = String(Math.floor(state.minutes % 60)).padStart(2, '0');
+      state.logs.unshift(`${h}:${m} — ${text}`);
+      if (state.logs.length > 40) state.logs.pop();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function updateHud() {
+      const zoneNames = {
+        store1: 'МАГАЗИН №1 «КРАСНОЕ & БЕЛОЕ»',
+        street: 'УЛИЦА РАЙОНА • КОНТРОЛЬ И ТРАФИК',
+        store2: 'МАГАЗИН №2 «КРАСНОЕ & БЕЛОЕ»'
+      };
+      document.getElementById('hud-zone').textContent = zoneNames[state.zone];
+      document.getElementById('stat-auth').textContent = `АВТ: ${Math.max(0, Math.min(100, Math.round(state.authority)))}%`;
+      document.getElementById('stat-fund').textContent = `БЮДЖЕТ: ${state.budget.toLocaleString('ru-RU')}₽`;
+      const h = String(Math.floor(state.minutes / 60) % 24).padStart(2, '0');
+      const m = String(Math.floor(state.minutes % 60)).padStart(2, '0');
+      document.getElementById('stat-time').textContent = `${h}:${m}`;
+
+      const unresolved = npcs.filter(n => n.isStaff && !n.resolved && !n.knockedOut).length;
+      document.getElementById('hud-quest').textContent =
+        unresolved > 0
+          ? `Нарушений персонала: ${unresolved} • Зайдите в 1С/DVR или сходите в Магазин №2`
+          : `Смена под контролем! Проверьте 1С/DVR, конкурентов на улице и Магазин №2.`;
+    }
+
+    // --- THREE.JS SCENE SETUP ---
+    const container = document.getElementById('game-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x131924);
+    scene.fog = new THREE.FogExp2(0x131924, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 180);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 1.15);
+    hemiLight.position.set(0, 25, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.4);
+    dirLight.position.set(16, 28, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 75;
+    const d = 28;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // Shared materials & textures
+    const whiteTileTex = makeTileTexture('#f1f5f9', '#cbd5e1', 6, 6);
+    const redAccentTex = makeTileTexture('#dc2626', '#991b1b', 4, 4);
+    const shelfFullTex = makeShelfTexture(false);
+    const shelfEmptyTex = makeShelfTexture(true);
+    const asphaltTex = makeAsphaltTexture();
+
+    const matWhiteTile = new THREE.MeshStandardMaterial({ map: whiteTileTex, roughness: 0.35, metalness: 0.05 });
+    const matRedTile = new THREE.MeshStandardMaterial({ map: redAccentTex, roughness: 0.4, metalness: 0.05 });
+    const matWallWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
+    const matWallRed = new THREE.MeshStandardMaterial({ color: 0xc8101e, roughness: 0.55 });
+    const matCounterDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.25 });
+    const matShelfFull = new THREE.MeshStandardMaterial({ map: shelfFullTex, roughness: 0.4, metalness: 0.15 });
+    const matShelfEmpty = new THREE.MeshStandardMaterial({ map: shelfEmptyTex, roughness: 0.55, metalness: 0.1 });
+    const matFridgeGlass = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.32, roughness: 0.1, metalness: 0.2 });
+    const matSafeSteel = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.75 });
+    const matAsphalt = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.85 });
+    const matSidewalk = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+    const matGrass = new THREE.MeshStandardMaterial({ color: 0x1e462a, roughness: 0.9 });
+
+    // Zone groups
+    const zoneGroups = {
+      store1: new THREE.Group(),
+      street: new THREE.Group(),
+      store2: new THREE.Group()
+    };
+    scene.add(zoneGroups.store1);
+    scene.add(zoneGroups.street);
+    scene.add(zoneGroups.store2);
+    zoneGroups.street.visible = false;
+    zoneGroups.store2.visible = false;
+
+    const colliders = {
+      store1: [],
+      street: [],
+      store2: []
+    };
+
+    const interactables = [];
+    const shelfMeshes = { store1: [], store2: [] };
+
+    function addBox(group, colList, x, y, z, w, h, dBox, mat, castShadow = true, receiveShadow = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, dBox), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = receiveShadow;
+      group.add(mesh);
+      if (colList) {
+        colList.push({
+          minX: x - w / 2,
+          maxX: x + w / 2,
+          minZ: z - dBox / 2,
+          maxZ: z + dBox / 2
+        });
+      }
+      return mesh;
+    }
+
+    function addSign(group, x, y, z, ry, title, sub) {
+      const tex = makeSignTexture(title, sub);
+      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.1, 0.16), mat);
+      sign.position.set(x, y, z);
+      sign.rotation.y = ry;
+      group.add(sign);
+      return sign;
+    }
+
+    function addInteractable(zone, x, y, z, radius, label, onInteract) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.46, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, 0.03, z);
+      zoneGroups[zone].add(ring);
+
+      interactables.push({
+        zone,
+        x,
+        y,
+        z,
+        radius: radius || 2.1,
+        label,
+        onInteract,
+        ring
+      });
+    }
+
+    // --- BUILD STORE 1 & STORE 2 ---
+    function buildStore(zoneKey, storeNum, addressText) {
+      const g = zoneGroups[zoneKey];
+      const cols = colliders[zoneKey];
+
+      // Floor
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 20), matWhiteTile);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      g.add(floor);
+
+      // Red runner strip down aisle
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 16), matRedTile);
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(0, 0.01, 0);
+      strip.receiveShadow = true;
+      g.add(strip);
+
+      // Outer walls (leave front opening around x = 0, z = +9.5)
+      addBox(g, cols, 0, 1.8, -9.8, 18.4, 3.6, 0.4, matWallWhite); // Back wall
+      addBox(g, cols, -8.8, 1.8, 0, 0.4, 3.6, 20, matWallWhite);   // Left wall
+      addBox(g, cols, 8.8, 1.8, 0, 0.4, 3.6, 20, matWallWhite);    // Right wall
+      // Front wall with doorway gap [-1.6..1.6]
+      addBox(g, cols, -5.2, 1.8, 9.8, 7.2, 3.6, 0.4, matWallRed);
+      addBox(g, cols, 5.2, 1.8, 9.8, 7.2, 3.6, 0.4, matWallRed);
+      addBox(g, cols, 0, 3.15, 9.8, 3.4, 0.9, 0.4, matWallRed);
+
+      // Interior sign
+      addSign(g, 0, 2.55, -9.5, 0, `МАГАЗИН №${storeNum}`, addressText);
+
+      // Checkout counter (front-left area)
+      addBox(g, cols, -4.4, 0.55, 4.2, 4.2, 1.1, 1.2, matCounterDark);
+      addBox(g, null, -4.4, 1.13, 4.2, 4.3, 0.06, 1.3, matWallRed);
+      // Cash register & POS terminal
+      addBox(g, null, -3.5, 1.32, 4.2, 0.55, 0.34, 0.45, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 }));
+      addBox(g, null, -5.2, 1.25, 4.3, 0.32, 0.2, 0.28, new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
+
+      // Cigarette wall cabinet behind cashier
+      const cigMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.4 });
+      addBox(g, cols, -5.5, 1.45, 2.2, 2.8, 2.9, 0.55, cigMat);
+
+      // Fridges along right wall (x = 6.6)
+      const fridgeLightMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x7dd3fc, emissiveIntensity: 0.55 });
+      for (let i = 0; i < 3; i++) {
+        const zPos = -5.5 + i * 3.4;
+        addBox(g, cols, 6.8, 1.25, zPos, 1.3, 2.5, 2.8, matCounterDark);
+        addBox(g, null, 6.18, 1.25, zPos, 0.06, 2.2, 2.5, matFridgeGlass);
+        addBox(g, null, 6.75, 2.42, zPos, 1.1, 0.08, 2.6, fridgeLightMat);
+      }
+
+      // Main shelving racks in center-left aisle
+      for (let r = 0; r < 3; r++) {
+        const zPos = -5.8 + r * 3.1;
+        const isEmpty = (zoneKey === 'store1' && r === 1 && !state.shelvesFull.store1);
+        const rackMesh = addBox(
+          g,
+          cols,
+          -2.4,
+          1.15,
+          zPos,
+          3.4,
+          2.3,
+          0.95,
+          isEmpty ? matShelfEmpty : matShelfFull
+        );
+        shelfMeshes[zoneKey].push(rackMesh);
+      }
+
+      // Warehouse / Safe / DVR zone at back-left (x = -5.6, z = -7.2)
+      addBox(g, cols, -5.8, 0.65, -7.6, 1.25, 1.3, 1.1, matSafeSteel); // Safe (2 compartments: cashier & admin)
+      addBox(g, cols, -3.4, 0.5, -8.2, 1.8, 1.0, 0.9, matCounterDark); // Inspection & cash count table
+      // DVR monitor on table
+      const dvrScreen = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.42, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x22c55e, emissiveIntensity: 0.65 })
+      );
+      dvrScreen.position.set(-3.4, 1.22, -8.2);
+      g.add(dvrScreen);
+
+      // Exit / Street door interaction
+      addInteractable(zoneKey, 0, 1, 8.3, 2.2, 'Выйти на улицу (в город)', () => {
+        enterZone('street');
+      });
+
+      // Safe & DVR / 1C interaction at back table
+      addInteractable(zoneKey, -4.5, 1, -6.6, 2.4, 'Сейф, Стол пересчёта и 1С / DVR', () => {
+        state.safeChecked[zoneKey] = true;
+        addLog(`Проверен сейф и стол пересчёта в Магазине №${storeNum}.`);
+        openTerminalModal('1c');
+      });
+    }
+
+    buildStore('store1', 1, 'ул. Ленина, 14');
+    buildStore('store2', 2, 'пр. Мира, 48');
+
+    // --- BUILD STREET & CITY ---
+    function buildStreet() {
+      const g = zoneGroups.street;
+      const cols = colliders.street;
+
+      // Ground & sidewalks
+      const grass = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), matGrass);
+      grass.rotation.x = -Math.PI / 2;
+      grass.position.y = -0.05;
+      grass.receiveShadow = true;
+      g.add(grass);
+
+      const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(90, 26), matSidewalk);
+      sidewalk.rotation.x = -Math.PI / 2;
+      sidewalk.position.set(0, 0.0, 7);
+      sidewalk.receiveShadow = true;
+      g.add(sidewalk);
+
+      // Roadway in front of shops (z = 23)
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(110, 12), matAsphalt);
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(0, 0.01, 24);
+      road.receiveShadow = true;
+      g.add(road);
+
+      // Store 1 facade on left-back (x = -14, z = 0)
+      addBox(g, cols, -14, 2.2, -3.5, 13, 4.4, 8, matWallWhite);
+      addBox(g, null, -14, 4.5, -3.5, 13.4, 0.35, 8.4, matWallRed);
+      addSign(g, -14, 3.5, 0.6, 0, 'МАГАЗИН №1', 'ул. Ленина, 14');
+      addInteractable('street', -14, 1, 2.4, 2.4, 'Войти в Магазин №1 «Красное & Белое»', () => {
+        enterZone('store1');
+      });
+
+      // Store 2 facade on right-back (x = 14, z = 0)
+      addBox(g, cols, 14, 2.2, -3.5, 13, 4.4, 8, matWallWhite);
+      addBox(g, null, 14, 4.5, -3.5, 13.4, 0.35, 8.4, matWallRed);
+      addSign(g, 14, 3.5, 0.6, 0, 'МАГАЗИН №2', 'пр. Мира, 48');
+      addInteractable('street', 14, 1, 2.4, 2.4, 'Войти в Магазин №2 «Красное & Белое»', () => {
+        enterZone('store2');
+      });
+
+      // Competitor shop across / down sidewalk (x = 0, z = -3.5)
+      const compMat = new THREE.MeshStandardMaterial({ color: 0x3b2f2f, roughness: 0.7 });
+      addBox(g, cols, 0, 2.0, -4.0, 9.5, 4.0, 6.5, compMat);
+      addBox(g, null, 0, 3.3, -0.65, 4.2, 0.9, 0.15, new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      addInteractable('street', 0, 1, 1.5, 2.5, 'Проверить точку конкурента (МРЦ / 23:00 / Лицензия)', () => {
+        openCompetitorModal();
+      });
+
+      // City buildings along background & far side of road
+      const bldgColors = [0x273043, 0x334155, 0x1e293b, 0x3f2e3e, 0x2b3a4a];
+      const bldgCoords = [
+        [-28, -12, 10, 11, 10],
+        [0, -14, 12, 14, 10],
+        [28, -12, 10, 12, 10],
+        [-24, 36, 12, 13, 10],
+        [-6, 37, 13, 10, 10],
+        [14, 36, 12, 15, 10],
+        [30, 36, 11, 12, 10]
+      ];
+      bldgCoords.forEach((b, idx) => {
+        const m = new THREE.MeshStandardMaterial({ color: bldgColors[idx % bldgColors.length], roughness: 0.75 });
+        addBox(g, cols, b[0], b[3] / 2, b[1], b[2], b[3], b[4], m);
+      });
+
+      // Street lamps & trash bins
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 });
+      [-21, -7, 7, 21].forEach((lx) => {
+        addBox(g, cols, lx, 2.1, 13.5, 0.18, 4.2, 0.18, poleMat);
+        addBox(g, null, lx, 4.25, 13.5, 0.5, 0.16, 0.5, new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 0.8 }));
+      });
+    }
+
+    buildStreet();
+
+    // --- CHARACTER BUILDER (DETAILED FACES, CLOTHING, BADGES) ---
+    function createCharacterMesh(cfg) {
+      const root = new THREE.Group();
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skin || 0xf1c27d, roughness: 0.55 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hair || 0x271b14, roughness: 0.7 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: cfg.shirt || 0xdc2626, roughness: 0.55 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: cfg.pants || 0x1e293b, roughness: 0.7 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const lipMat = new THREE.MeshBasicMaterial({ color: 0x9f1239 });
+
+      // Legs
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), pantsMat);
+      leftLeg.position.set(-0.11, 0.36, 0);
+      leftLeg.castShadow = true;
+      root.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), pantsMat);
+      rightLeg.position.set(0.11, 0.36, 0);
+      rightLeg.castShadow = true;
+      root.add(rightLeg);
+
+      addBox(root, null, -0.11, 0.04, 0.04, 0.18, 0.08, 0.26, shoeMat);
+      addBox(root, null, 0.11, 0.04, 0.04, 0.18, 0.08, 0.26, shoeMat);
+
+      // Torso
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.64, 0.26), shirtMat);
+      torso.position.set(0, 1.04, 0);
+      torso.castShadow = true;
+      root.add(torso);
+
+      // Vest or badge for staff/player
+      if (cfg.roleBadge) {
+        const badgeColor = cfg.isPlayer ? 0x111827 : 0xfbbf24;
+        const badge = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.09, 0.02),
+          new THREE.MeshBasicMaterial({ color: badgeColor })
+        );
+        badge.position.set(0.11, 1.16, 0.14);
+        root.add(badge);
+      }
+
+      // Arms
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.14), shirtMat);
+      leftArm.position.set(-0.31, 1.06, 0);
+      leftArm.castShadow = true;
+      root.add(leftArm);
+
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.14), shirtMat);
+      rightArm.position.set(0.31, 1.06, 0);
+      rightArm.castShadow = true;
+      root.add(rightArm);
+
+      // Head + detailed face
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.56, 0);
+      root.add(headGroup);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.34), skinMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      // Hair cap
+      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.36), hairMat);
+      hair.position.set(0, 0.16, -0.01);
+      headGroup.add(hair);
+
+      // Eyes + brows + nose + mouth
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.02), eyeMat);
+      eyeL.position.set(-0.08, 0.03, 0.175);
+      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.02), eyeMat);
+      eyeR.position.set(0.08, 0.03, 0.175);
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.05), skinMat);
+      nose.position.set(0, -0.02, 0.185);
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.02), lipMat);
+      mouth.position.set(0, -0.09, 0.175);
+
+      headGroup.add(eyeL, eyeR, nose, mouth);
+
+      // Optional phone in hand
+      let phoneMesh = null;
+      if (cfg.hasPhone) {
+        phoneMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 0.14, 0.015),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        );
+        phoneMesh.position.set(0.31, 1.15, 0.22);
+        root.add(phoneMesh);
+      }
+
+      // Optional baseball bat in right hand (for player)
+      let batPivot = null;
+      if (cfg.isPlayer) {
+        batPivot = new THREE.Group();
+        batPivot.position.set(0.33, 1.05, 0.12);
+        const batMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.2 });
+        const batMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.85, 10), batMat);
+        batMesh.rotation.x = Math.PI / 2.6;
+        batMesh.position.set(0, 0.06, 0.35);
+        batMesh.castShadow = true;
+        batPivot.add(batMesh);
+        root.add(batPivot);
+      }
+
+      return { root, headGroup, leftLeg, rightLeg, leftArm, rightArm, phoneMesh, batPivot };
+    }
+
+    // --- PLAYER ---
+    const playerRig = createCharacterMesh({
+      skin: 0xeac086,
+      hair: 0x1f2937,
+      shirt: 0x111827,
+      pants: 0x1e293b,
+      roleBadge: true,
+      isPlayer: true
+    });
+    scene.add(playerRig.root);
+
+    const player = {
+      x: 0,
+      y: 0,
+      z: 6.5,
+      yaw: Math.PI, // facing -Z into store
+      pitch: 0.06,
+      speed: 5.4,
+      radius: 0.45,
+      walkPhase: 0
+    };
+    playerRig.root.position.set(player.x, player.y, player.z);
+    playerRig.root.rotation.y = player.yaw;
+
+    // --- NPCS (3 STAFF PER STORE + CUSTOMERS + PEDESTRIANS) ---
+    const npcs = [];
+
+    function createNpc(data) {
+      const rig = createCharacterMesh(data);
+      scene.add(rig.root);
+      rig.root.position.set(data.x, 0, data.z);
+      rig.root.rotation.y = data.yaw || 0;
+      rig.root.visible = (data.zone === state.zone);
+
+      const npc = Object.assign({
+        rig,
+        resolved: false,
+        knockedOut: false,
+        knockTimer: 0,
+        targetX: data.x,
+        targetZ: data.z,
+        phase: Math.random() * 6
+      }, data);
+      npcs.push(npc);
+      return npc;
+    }
+
+    // Store 1 Staff (3 people)
+    createNpc({
+      id: 's1_cashier',
+      name: 'Алина (Кассир)',
+      role: 'Кассир • Очередь и телефон',
+      zone: 'store1',
+      isStaff: true,
+      violationKey: 'phone_queue',
+      violationTitle: 'Играет в телефон в торговом зале при очереди (Приказ №18 / Очередь >2)',
+      fineAmount: 2000,
+      x: -4.4,
+      z: 3.1,
+      yaw: 0,
+      skin: 0xf5cba7,
+      hair: 0x7c2d12,
+      shirt: 0xdc2626,
+      pants: 0x1e293b,
+      roleBadge: true,
+      hasPhone: true
+    });
+
+    createNpc({
+      id: 's1_admin',
+      name: 'Марина (Администратор)',
+      role: 'Администратор • Касса и сейф',
+      zone: 'store1',
+      isStaff: true,
+      violationKey: 'safe_limit',
+      violationTitle: 'Нарушение кассовой дисциплины / лимита 8000₽ и несвоевременный контроль сейфа',
+      fineAmount: 1500,
+      x: -2.2,
+      z: 0.5,
+      yaw: Math.PI / 2,
+      skin: 0xf1c27d,
+      hair: 0x451a03,
+      shirt: 0xb91c1c,
+      pants: 0x0f172a,
+      roleBadge: true,
+      hasPhone: false
+    });
+
+    createNpc({
+      id: 's1_opp',
+      name: 'Артём (Спец. ОПП)',
+      role: 'Спец. ОПП • Пустые полки и выкладка',
+      zone: 'store1',
+      isStaff: true,
+      violationKey: 'empty_shelves',
+      violationTitle: 'Стоит без дела при пустых полках («шторки» / невыставленные SKU / контроль зала)',
+      fineAmount: 1000,
+      x: 2.2,
+      z: -2.2,
+      yaw: -Math.PI / 2,
+      skin: 0xe0ac69,
+      hair: 0x1c1917,
+      shirt: 0xdc2626,
+      pants: 0x1e293b,
+      roleBadge: true,
+      hasPhone: false
+    });
+
+    // Store 2 Staff (3 people)
+    createNpc({
+      id: 's2_cashier',
+      name: 'Кристина (Кассир №2)',
+      role: 'Кассир • Купюры и сдача',
+      zone: 'store2',
+      isStaff: true,
+      violationKey: 'cash_discipline',
+      violationTitle: 'Не занесла купюру 5000₽ в реестр / пересчёт без контроля',
+      fineAmount: 2000,
+      x: -4.4,
+      z: 3.1,
+      yaw: 0,
+      skin: 0xf5cba7,
+      hair: 0x5c2d12,
+      shirt: 0xdc2626,
+      pants: 0x1e293b,
+      roleBadge: true,
+      hasPhone: false
+    });
+
+    createNpc({
+      id: 's2_admin',
+      name: 'Олег (Администратор №2)',
+      role: 'Администратор • Удалёнки и ЛР',
+      zone: 'store2',
+      isStaff: true,
+      violationKey: 'lr_del',
+      violationTitle: 'Просрочка проверки удалёнок / отсутствие подписи в журнале ЛР',
+      fineAmount: 2000,
+      x: 1.5,
+      z: 1.2,
+      yaw: Math.PI,
+      skin: 0xeac086,
+      hair: 0x271b14,
+      shirt: 0x991b1b,
+      pants: 0x0f172a,
+      roleBadge: true,
+      hasPhone: true
+    });
+
+    createNpc({
+      id: 's2_opp',
+      name: 'Денис (Спец. ОПП №2)',
+      role: 'Спец. ОПП • Зона входной группы',
+      zone: 'store2',
+      isStaff: true,
+      violationKey: 'opp_watch',
+      violationTitle: 'Не следит за предкассовой зоной и выкладкой в час-пик',
+      fineAmount: 1000,
+      x: 3.4,
+      z: -3.2,
+      yaw: -Math.PI / 2,
+      skin: 0xd8a368,
+      hair: 0x111827,
+      shirt: 0xdc2626,
+      pants: 0x1e293b,
+      roleBadge: true,
+      hasPhone: false
+    });
+
+    // Customers inside Store 1 & Store 2
+    createNpc({
+      id: 'cust1',
+      name: 'Покупатель (в очереди)',
+      role: 'Покупатель • Ждёт на кассе',
+      zone: 'store1',
+      isStaff: false,
+      x: -3.6,
+      z: 5.4,
+      yaw: Math.PI,
+      skin: 0xf1c27d,
+      hair: 0x3b2f2f,
+      shirt: 0x2563eb,
+      pants: 0x334155
+    });
+
+    createNpc({
+      id: 'cust2',
+      name: 'Покупатель у витрин',
+      role: 'Покупатель • Выбирает товар',
+      zone: 'store1',
+      isStaff: false,
+      x: 2.8,
+      z: 2.6,
+      yaw: 0.5,
+      skin: 0xe0ac69,
+      hair: 0x111827,
+      shirt: 0x059669,
+      pants: 0x1e293b
+    });
+
+    createNpc({
+      id: 'cust3',
+      name: 'Покупатель №2',
+      role: 'Покупатель • Магазин №2',
+      zone: 'store2',
+      isStaff: false,
+      x: -3.6,
+      z: 5.3,
+      yaw: Math.PI,
+      skin: 0xf5cba7,
+      hair: 0x7c2d12,
+      shirt: 0xd97706,
+      pants: 0x1e293b
+    });
+
+    // Street pedestrians
+    for (let i = 0; i < 5; i++) {
+      createNpc({
+        id: 'ped_' + i,
+        name: 'Прохожий',
+        role: 'Житель района',
+        zone: 'street',
+        isStaff: false,
+        isPedestrian: true,
+        x: -22 + i * 11,
+        z: 10.5 + (i % 2) * 2.2,
+        yaw: Math.PI / 2,
+        skin: [0xf1c27d, 0xe0ac69, 0xf5cba7, 0xd8a368, 0xeac086][i],
+        hair: [0x1f2937, 0x451a03, 0x7c2d12, 0x111827, 0x374151][i],
+        shirt: [0x3b82f6, 0x10b981, 0xf97316, 0x8b5cf6, 0xec4899][i],
+        pants: 0x1e293b
+      });
+    }
+
+    // --- TRAFFIC CARS ON STREET ---
+    const cars = [];
+    function createCar(x, z, dir, colorHex) {
+      const carGroup = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.28, metalness: 0.55 });
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.7 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.8 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.78, 4.3), bodyMat);
+      body.position.y = 0.56;
+      body.castShadow = true;
+      carGroup.add(body);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 2.1), cabinMat);
+      cabin.position.set(0, 1.18, -0.2);
+      cabin.castShadow = true;
+      carGroup.add(cabin);
+
+      const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 14);
+      wheelGeo.rotateZ(Math.PI / 2);
+      const wOffsets = [[-1.02, 0.36, 1.3], [1.02, 0.36, 1.3], [-1.02, 0.36, -1.3], [1.02, 0.36, -1.3]];
+      wOffsets.forEach(o => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.position.set(o[0], o[1], o[2]);
+        carGroup.add(w);
+      });
+
+      carGroup.position.set(x, 0, z);
+      carGroup.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      carGroup.visible = (state.zone === 'street');
+      zoneGroups.street.add(carGroup);
+
+      cars.push({
+        mesh: carGroup,
+        x,
+        z,
+        dir,
+        speed: 8.5 + Math.random() * 3.5
+      });
+    }
+
+    createCar(-18, 21.6, 1, 0xdc2626);
+    createCar(18, 26.4, -1, 0x2563eb);
+    createCar(6, 21.6, 1, 0xf8fafc);
+
+    // --- ZONE SWITCHING ---
+    function enterZone(newZone) {
+      state.zone = newZone;
+      zoneGroups.store1.visible = (newZone === 'store1');
+      zoneGroups.street.visible = (newZone === 'street');
+      zoneGroups.store2.visible = (newZone === 'store2');
+
+      npcs.forEach(n => {
+        n.rig.root.visible = (n.zone === newZone);
+      });
+      cars.forEach(c => {
+        c.mesh.visible = (newZone === 'street');
+      });
+
+      if (newZone === 'street') {
+        player.x = 0;
+        player.z = 5.5;
+        player.yaw = Math.PI;
+        showToast('Вы вышли на улицу: трафик, прохожие, Магазины №1 и №2, точка конкурента.');
+        addLog('Выход на прилегающую территорию и улицу.');
+      } else if (newZone === 'store1') {
+        player.x = 0;
+        player.z = 7.2;
+        player.yaw = Math.PI;
+        showToast('Магазин №1 «Красное & Белое» • Смена под контролем СБ.');
+        addLog('Вход в Магазин №1 (ул. Ленина, 14).');
+      } else if (newZone === 'store2') {
+        player.x = 0;
+        player.z = 7.2;
+        player.yaw = Math.PI;
+        showToast('Магазин №2 «Красное & Белое» • Проверка второй точки.');
+        addLog('Вход в Магазин №2 (пр. Мира, 48).');
+      }
+
+      playerRig.root.position.set(player.x, player.y, player.z);
+      playerRig.root.rotation.y = player.yaw;
+      updateHud();
+    }
+
+    // --- COLLISION DETECTION ---
+    function canMoveTo(nx, nz) {
+      if (state.zone === 'store1' || state.zone === 'store2') {
+        if (nx < -8.2 || nx > 8.2 || nz < -9.2 || nz > 9.2) return false;
+      } else {
+        if (nx < -42 || nx > 42 || nz < -16 || nz > 44) return false;
+      }
+      const list = colliders[state.zone] || [];
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i];
+        const cx = Math.max(b.minX, Math.min(nx, b.maxX));
+        const cz = Math.max(b.minZ, Math.min(nz, b.maxZ));
+        const dx = nx - cx;
+        const dz = nz - cz;
+        if (dx * dx + dz * dz < player.radius * player.radius) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // --- ACTION & INTERACTION MODALS ---
+    const actionModal = document.getElementById('action-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalSub = document.getElementById('modal-sub');
+    const modalBody = document.getElementById('modal-body');
+
+    document.getElementById('close-action-modal').addEventListener('click', () => {
+      actionModal.classList.remove('open');
+    });
+
+    function openStaffModal(npc) {
+      modalTitle.textContent = npc.name;
+      modalSub.textContent = `${npc.role} • Статус: ${npc.knockedOut ? 'Вынесен битой' : npc.resolved ? 'Отработан' : 'Требует внимания СБ'}`;
+      modalBody.innerHTML = '';
+
+      if (!npc.knockedOut) {
+        const vCard = document.createElement('div');
+        vCard.className = 'info-card';
+        vCard.innerHTML = `<b>Выявленный косяк:</b><br/>${npc.violationTitle}<br/><span style="color:#fbbf24">Регламентный ННП / штраф: ${npc.fineAmount.toLocaleString('ru-RU')}₽</span>`;
+        modalBody.appendChild(vCard);
+      }
+
+      const actions = [];
+
+      if (npc.isStaff && !npc.knockedOut) {
+        actions.push({
+          title: 'Жёсткий выговор + взять объяснительную',
+          desc: 'Сотрудник собственноручно пишет объяснение и устраняет нарушение.',
+          tag: '+8 АВТ • Устранено',
+          cls: 'ok',
+          fn: () => {
+            npc.resolved = true;
+            if (npc.phoneMesh) npc.phoneMesh.visible = false;
+            if (npc.violationKey === 'empty_shelves') {
+              state.shelvesFull[npc.zone] = true;
+              shelfMeshes[npc.zone].forEach(m => { m.material = matShelfFull; });
+            }
+            state.authority += 8;
+            addLog(`Взята объяснительная и проведён инструктаж с ${npc.name}.`);
+            showToast(`Объяснительная взята, нарушение устранено.`);
+          }
+        });
+
+        actions.push({
+          title: `Оформить ННП (депремирование ${npc.fineAmount.toLocaleString('ru-RU')}₽)`,
+          desc: 'Служебная записка на не начисление премии по приказу ДПП.',
+          tag: `+${npc.fineAmount}₽ В БЮДЖЕТ • +12 АВТ`,
+          cls: 'ok',
+          fn: () => {
+            npc.resolved = true;
+            if (npc.phoneMesh) npc.phoneMesh.visible = false;
+            state.budget += npc.fineAmount;
+            state.authority += 12;
+            addLog(`Выписан ННП (${npc.fineAmount}₽) сотруднику ${npc.name}.`);
+            showToast(`ННП ${npc.fineAmount}₽ оформлен.`);
+          }
+        });
+
+        actions.push({
+          title: 'Увольнение по МРОТ + занесение в ЧС',
+          desc: 'Грубое нарушение регламента: расчёт без премии и чёрный список сети.',
+          tag: 'МРОТ / ЧС • +15 АВТ',
+          cls: 'danger',
+          fn: () => {
+            npc.resolved = true;
+            if (npc.phoneMesh) npc.phoneMesh.visible = false;
+            state.authority += 15;
+            state.budget += 3000;
+            addLog(`Увольнение по МРОТ и внесение в ЧС: ${npc.name}.`);
+            showToast(`${npc.name}: уволен по МРОТ и внесён в ЧС.`);
+          }
+        });
+      }
+
+      actions.push({
+        title: 'Взбодрить битой (всё остаётся в магазине)',
+        desc: 'Жёсткий метод руководителя СБ. Никакой полиции — всё внутри магазина.',
+        tag: 'БИТА • +6 АВТ',
+        cls: 'danger',
+        fn: () => {
+          triggerBatOnNpc(npc);
+        }
+      });
+
+      if (!npc.isStaff) {
+        actions.push({
+          title: 'Проверить документы / возраст (18+) и поведение',
+          desc: 'Контроль продажи алкоголя/табака, антифрод по купюрам и рюкзакам.',
+          tag: 'КОНТРОЛЬ ТЗ • +4 АВТ',
+          cls: 'ok',
+          fn: () => {
+            state.authority += 4;
+            addLog(`Проведён визуальный контроль посетителя: ${npc.name}.`);
+            showToast('Нарушений со стороны посетителя не выявлено.');
+          }
+        });
+      }
+
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-title">${a.title}</span><span class="choice-desc">${a.desc}</span><span class="choice-tag ${a.cls}">${a.tag}</span>`;
+        btn.onclick = () => {
+          a.fn();
+          actionModal.classList.remove('open');
+          updateHud();
+        };
+        modalBody.appendChild(btn);
+      });
+
+      actionModal.classList.add('open');
+    }
+
+    function openCompetitorModal() {
+      modalTitle.textContent = 'Точка конкурента (рядом с К&Б)';
+      modalSub.textContent = 'Мониторинг МРЦ, лицензии, времени продажи и дистанции';
+      modalBody.innerHTML = '';
+
+      const info = document.createElement('div');
+      info.className = 'info-card';
+      info.innerHTML = '<b>Выявлено при осмотре точки:</b><br/>• Водка 0,5 л продаётся по 245₽ (ниже МРЦ 299₽).<br/>• Открытая выкладка табака и продажа разливного пива в таре >1,5 л.';
+      modalBody.appendChild(info);
+
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = '<span class="choice-title">Зафиксировать нарушения и направить жалобу в РАР / Роспотребнадзор / МВД</span><span class="choice-desc">Покупательский поток переходит в магазины «Красное & Белое»</span><span class="choice-tag ok">+10 АВТ • +4 500₽ ВЫРУЧКА/БЮДЖЕТ</span>';
+      btn.onclick = () => {
+        state.competitorChecked = true;
+        state.authority += 10;
+        state.budget += 4500;
+        addLog('Зафиксированы нарушения конкурента (МРЦ, выкладка табака) — направлена жалоба.');
+        showToast('Жалоба по конкуренту оформлена! +10 АВТ.');
+        actionModal.classList.remove('open');
+        updateHud();
+      };
+      modalBody.appendChild(btn);
+
+      actionModal.classList.add('open');
+    }
+
+    // --- BAT ACTION ---
+    function swingBat() {
+      if (state.batCooldown > 0) return;
+      state.batCooldown = 0.55;
+      state.batSwing = 1.0;
+      playTone(150, 0.14, 'sawtooth', 0.18);
+
+      const fx = Math.sin(player.yaw);
+      const fz = Math.cos(player.yaw);
+
+      let hitTarget = null;
+      let bestDist = 2.6;
+      for (const npc of npcs) {
+        if (npc.zone !== state.zone) continue;
+        const dx = npc.x - player.x;
+        const dz = npc.z - player.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < bestDist) {
+          const dot = (dx / (dist || 1)) * fx + (dz / (dist || 1)) * fz;
+          if (dot > 0.25) {
+            bestDist = dist;
+            hitTarget = npc;
+          }
+        }
+      }
+
+      if (hitTarget) {
+        triggerBatOnNpc(hitTarget);
+      } else {
+        showToast('Удар битой вхолостую.');
+      }
+    }
+
+    function triggerBatOnNpc(npc) {
+      npc.knockedOut = true;
+      npc.resolved = true;
+      npc.knockTimer = 10.0;
+      if (npc.phoneMesh) npc.phoneMesh.visible = false;
+      npc.rig.root.rotation.x = -Math.PI / 2.2;
+      npc.rig.root.position.y = 0.25;
+      state.authority += 6;
+      playTone(88, 0.25, 'square', 0.22);
+      addLog(`Применена бита к ${npc.name} (всё остаётся в магазине).`);
+      showToast(`${npc.name} вынесен битой! Всё остаётся в магазине.`);
+      updateHud();
+    }
+
+    // --- TERMINAL 1C / DVR / ORDERS / MROT ---
+    const termModal = document.getElementById('terminal-modal');
+    const termBody = document.getElementById('term-body');
+    let currentTab = 'dvr';
+
+    document.getElementById('btn-open-1c').addEventListener('click', () => openTerminalModal(currentTab));
+    document.getElementById('btn-open-log').addEventListener('click', () => {
+      openTerminalModal('log');
+    });
+    document.getElementById('close-term-modal').addEventListener('click', () => {
+      termModal.classList.remove('open');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTerminalTab(btn.dataset.tab);
+      });
+    });
+
+    function openTerminalModal(tab) {
+      currentTab = tab || 'dvr';
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === currentTab);
+      });
+      renderTerminalTab(currentTab);
+      termModal.classList.add('open');
+    }
+
+    function renderTerminalTab(tab) {
+      currentTab = tab;
+      termBody.innerHTML = '';
+
+      if (tab === 'dvr') {
+        const cams = [
+          { idx: 0, title: 'КАМ-02 • Касса №1 (звук/видео)', desc: 'Кассир пробила товар без оплаты знакомому и не внесла купюру 5000₽ в реестр.', fine: 2000 },
+          { idx: 1, title: 'КАМ-07 • Склад и стол инкассации', desc: 'Пересчёт денег без администратора и открытая пачка товара с ПТВ на столе.', fine: 1500 },
+          { idx: 2, title: 'КАМ-14 • Вход и прилегающая зона', desc: 'Нарушение регламента приёмки/выкладки и посторонние предметы у выхода.', fine: 1000 }
+        ];
+        cams.forEach(c => {
+          const box = document.createElement('div');
+          box.className = 'dvr-screen';
+          box.innerHTML = `<b>${c.title}</b><br/><span style="color:#e2e8f0">${c.desc}</span><br/><span style="color:#fbbf24">Статус: ${state.dvrChecked[c.idx] ? 'ЗАФИКСИРОВАНО' : 'НЕ ПРОВЕРЕНО'}</span>`;
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.style.marginTop = '8px';
+          btn.innerHTML = `<span class="choice-title">Зафиксировать нарушение по DVR (+${c.fine}₽ / +7 АВТ)</span>`;
+          btn.onclick = () => {
+            if (!state.dvrChecked[c.idx]) {
+              state.dvrChecked[c.idx] = true;
+              state.budget += c.fine;
+              state.authority += 7;
+              addLog(`DVR: зафиксировано нарушение на ${c.title}.`);
+              showToast(`Нарушение по ${c.title} зафиксировано.`);
+              updateHud();
+              renderTerminalTab('dvr');
+            }
+          };
+          box.appendChild(btn);
+          termBody.appendChild(box);
+        });
+      } else if (tab === '1c') {
+        const items = [
+          {
+            title: 'Снять Х-отчёт (без гашения) и проверить лимит кассы (≤ 8000₽)',
+            desc: 'Контроль остатка наличности и своевременного изъятия купюр 2000/5000₽.',
+            done: state.xReportTaken[state.zone] || state.xReportTaken.store1,
+            run: () => {
+              state.xReportTaken[state.zone] = true;
+              state.authority += 5;
+              state.budget += 1000;
+              addLog('1С: снят Х-отчёт, проверен лимит кассы (8000₽) и реестр купюр.');
+              showToast('Х-отчёт снят, лимит 8000₽ проверен.');
+            }
+          },
+          {
+            title: 'Проверить ТБД (Товары без движения) и коробки под МБО',
+            desc: 'Поиск скрытого товара и кратных коробок за период.',
+            done: state.tbdChecked[state.zone],
+            run: () => {
+              state.tbdChecked[state.zone] = true;
+              state.authority += 6;
+              state.budget += 1500;
+              addLog('1С: сформирован отчёт ТБД, проверены остатки и коробки.');
+              showToast('Отчёт ТБД проверен.');
+            }
+          },
+          {
+            title: 'Анализ удаления товаров и сверка журнала ЛР',
+            desc: 'Проверка удалений по сотрудникам, ДК и подписей в журнале локальных ревизий.',
+            done: state.delChecked[state.zone],
+            run: () => {
+              state.delChecked[state.zone] = true;
+              state.authority += 6;
+              state.budget += 1500;
+              addLog('1С: проведён анализ удалений и сверка локальных ревизий.');
+              showToast('Удаления и ЛР сверены в 1С.');
+            }
+          }
+        ];
+        items.forEach(it => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.innerHTML = `<span class="choice-title">${it.title}</span><span class="choice-desc">${it.desc}</span><span class="choice-tag ${it.done ? 'ok' : ''}">${it.done ? 'ПРОВЕРЕНО' : 'ВЫПОЛНИТЬ ПРОВЕРКУ'}</span>`;
+          btn.onclick = () => {
+            it.run();
+            updateHud();
+            renderTerminalTab('1c');
+          };
+          termBody.appendChild(btn);
+        });
+      } else if (tab === 'orders') {
+        const ordersList = [
+          ['Очередь >2 при закрытых кассах / невыдача сдачи', '1000–2000₽ ННП'],
+          ['Использование телефона в ТЗ / курение без формы и бейджа', '1000–3000₽ ННП'],
+          ['ЛР / Удалёнки: непросчёт 1000₽, фальсификация 3000₽, нет контроля 1000₽', '1000–3000₽ ННП'],
+          ['Вмешательство в регистратор / заклеивание датчиков ОПС', '3000₽ ННП'],
+          ['Картон / захламление территории и запасного выхода / скоропорт >20 мин', '500–1000₽ ННП']
+        ];
+        ordersList.forEach(o => {
+          const card = document.createElement('div');
+          card.className = 'info-card';
+          card.innerHTML = `<b>${o[0]}</b><br/><span style="color:#fbbf24">${o[1]}</span>`;
+          termBody.appendChild(card);
+        });
+      } else if (tab === 'mrot') {
+        const mrotCard = document.createElement('div');
+        mrotCard.className = 'info-card';
+        mrotCard.innerHTML = `<b>Резонансные нарушения (Увольнение по МРОТ + ЧС):</b><br/>• Хищение денег или ТМЦ, употребление товара без оплаты<br/>• Товар в долг, незаконное удаление, обман покупателя<br/>• Алкогольное/наркотическое опьянение, продажа алкоголя в запрет<br/>• Разглашение инфо, посторонние на складе, фото/видеосъёмка<br/><br/><span style="color:#86efac">Вся власть у начальника СБ — полицию не вызываем, всё остаётся в сети.</span>`;
+        termBody.appendChild(mrotCard);
+      } else if (tab === 'log') {
+        state.logs.forEach(entry => {
+          const card = document.createElement('div');
+          card.className = 'info-card';
+          card.textContent = entry;
+          termBody.appendChild(card);
+        });
+      }
+    }
+
+    // --- TOUCH JOYSTICK & CAMERA SWIPE ---
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyTouchId = null;
+    let joyCenter = { x: 0, y: 0 };
+    const joyVec = { x: 0, y: 0 };
+
+    joyZone.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      const rect = joyZone.getBoundingClientRect();
+      joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === joyTouchId) {
+          e.preventDefault();
+          updateJoystick(t.clientX, t.clientY);
+        } else if (t.identifier === lookTouchId) {
+          const dx = t.clientX - lastLook.x;
+          const dy = t.clientY - lastLook.y;
+          lastLook = { x: t.clientX, y: t.clientY };
+          player.yaw -= dx * 0.0065;
+          player.pitch = Math.max(-0.55, Math.min(0.65, player.pitch + dy * 0.0045));
+        }
+      }
+    }, { passive: false });
+
+    function updateJoystick(cx, cy) {
+      const maxR = 42;
+      let dx = cx - joyCenter.x;
+      let dy = cy - joyCenter.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+    }
+
+    let lookTouchId = null;
+    let lastLook = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('touchstart', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.clientX > window.innerWidth * 0.36 && lookTouchId === null) {
+          lookTouchId = t.identifier;
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: true });
+
+    function releaseTouch(e) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === joyTouchId) {
+          joyTouchId = null;
+          joyVec.x = 0;
+          joyVec.y = 0;
+          joyKnob.style.transform = 'translate(0px, 0px)';
+        }
+        if (t.identifier === lookTouchId) {
+          lookTouchId = null;
+        }
+      }
+    }
+    window.addEventListener('touchend', releaseTouch);
+    window.addEventListener('touchcancel', releaseTouch);
+
+    // Keyboard fallback for desktop testing
+    const keys = {};
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // Action buttons
+    document.getElementById('btn-hit').addEventListener('click', swingBat);
+    document.getElementById('btn-cam').addEventListener('click', () => {
+      state.thirdPerson = !state.thirdPerson;
+      showToast(state.thirdPerson ? 'Камера: вид от 3-го лица' : 'Камера: вид от 1-го лица');
+    });
+    document.getElementById('btn-door').addEventListener('click', () => {
+      if (state.zone === 'store1') enterZone('street');
+      else if (state.zone === 'street') enterZone('store2');
+      else enterZone('store1');
+    });
+    document.getElementById('btn-interact').addEventListener('click', () => {
+      const target = findNearestTarget();
+      if (!target) {
+        showToast('Подойдите ближе к сотруднику, покупателю, сейфу или двери.');
+        return;
+      }
+      if (target.kind === 'npc') openStaffModal(target.npc);
+      else if (target.kind === 'obj') target.obj.onInteract();
+    });
+
+    // --- NEAREST TARGET DETECTION ---
+    const targetBanner = document.getElementById('target-banner');
+    function findNearestTarget() {
+      let best = null;
+      let bestD = 2.5;
+
+      for (const npc of npcs) {
+        if (npc.zone !== state.zone) continue;
+        const d = Math.hypot(npc.x - player.x, npc.z - player.z);
+        if (d < bestD) {
+          bestD = d;
+          best = { kind: 'npc', npc, label: `${npc.name} — ${npc.role}` };
+        }
+      }
+      for (const obj of interactables) {
+        if (obj.zone !== state.zone) continue;
+        const d = Math.hypot(obj.x - player.x, obj.z - player.z);
+        if (d < Math.min(bestD, obj.radius)) {
+          bestD = d;
+          best = { kind: 'obj', obj, label: obj.label };
+        }
+      }
+      return best;
+    }
+
+    // --- MINIMAP RENDERER ---
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+    function drawMinimap() {
+      miniCtx.clearRect(0, 0, 96, 96);
+      miniCtx.fillStyle = '#0f172a';
+      miniCtx.fillRect(0, 0, 96, 96);
+
+      const cx = 48;
+      const cy = 48;
+      const scale = state.zone === 'street' ? 1.4 : 4.2;
+
+      // Draw NPCs
+      npcs.forEach(n => {
+        if (n.zone !== state.zone) return;
+        const mx = cx + (n.x - player.x) * scale;
+        const my = cy + (n.z - player.z) * scale;
+        if (mx < 4 || mx > 92 || my < 4 || my > 92) return;
+        miniCtx.fillStyle = n.knockedOut ? '#64748b' : (n.isStaff ? (n.resolved ? '#4ade80' : '#ef4444') : '#38bdf8');
+        miniCtx.beginPath();
+        miniCtx.arc(mx, my, 3.2, 0, Math.PI * 2);
+        miniCtx.fill();
+      });
+
+      // Draw player arrow
+      miniCtx.save();
+      miniCtx.translate(cx, cy);
+      miniCtx.rotate(-player.yaw + Math.PI);
+      miniCtx.fillStyle = '#fbbf24';
+      miniCtx.beginPath();
+      miniCtx.moveTo(0, -6);
+      miniCtx.lineTo(4.5, 5);
+      miniCtx.lineTo(-4.5, 5);
+      miniCtx.closePath();
+      miniCtx.fill();
+      miniCtx.restore();
+    }
+
+    // --- MAIN ANIMATION LOOP ---
+    let lastTime = performance.now();
+    let hudTimer = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!state.started) {
+        renderer.render(scene, camera);
+        return;
+      }
+
+      // Advance shift clock
+      state.minutes += dt * 1.2;
+      hudTimer += dt;
+      if (hudTimer >= 0.45) {
+        hudTimer = 0;
+        updateHud();
+      }
+
+      // Movement vector
+      let mx = joyVec.x;
+      let mz = joyVec.y;
+      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+      if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+      if (keys['KeyQ']) player.yaw += 2.1 * dt;
+      if (keys['KeyE']) player.yaw -= 2.1 * dt;
+
+      const len = Math.hypot(mx, mz);
+      if (len > 0.05) {
+        const nxNorm = mx / Math.max(1, len);
+        const nzNorm = mz / Math.max(1, len);
+        // Move relative to camera yaw
+        const forwardX = -Math.sin(player.yaw);
+        const forwardZ = -Math.cos(player.yaw);
+        const rightX = Math.cos(player.yaw);
+        const rightZ = -Math.sin(player.yaw);
+
+        const moveX = (forwardX * (-nzNorm) + rightX * nxNorm) * player.speed * dt;
+        const moveZ = (forwardZ * (-nzNorm) + rightZ * nxNorm) * player.speed * dt;
+
+        if (canMoveTo(player.x + moveX, player.z)) player.x += moveX;
+        if (canMoveTo(player.x, player.z + moveZ)) player.z += moveZ;
+
+        player.walkPhase += dt * 11;
+        playerRig.leftLeg.rotation.x = Math.sin(player.walkPhase) * 0.65;
+        playerRig.rightLeg.rotation.x = -Math.sin(player.walkPhase) * 0.65;
+        playerRig.leftArm.rotation.x = -Math.sin(player.walkPhase) * 0.45;
+        playerRig.rightArm.rotation.x = Math.sin(player.walkPhase) * 0.45;
+      } else {
+        playerRig.leftLeg.rotation.x *= 0.8;
+        playerRig.rightLeg.rotation.x *= 0.8;
+        playerRig.leftArm.rotation.x *= 0.8;
+        playerRig.rightArm.rotation.x *= 0.8;
+      }
+
+      playerRig.root.position.set(player.x, player.y, player.z);
+      playerRig.root.rotation.y = player.yaw;
+
+      // Bat cooldown & swing animation
+      if (state.batCooldown > 0) state.batCooldown = Math.max(0, state.batCooldown - dt);
+      if (state.batSwing > 0) {
+        state.batSwing = Math.max(0, state.batSwing - dt * 3.8);
+        if (playerRig.batPivot) {
+          playerRig.batPivot.rotation.x = -Math.sin(state.batSwing * Math.PI) * 1.4;
+        }
+      }
+
+      // Update NPCs & recovery after being knocked out
+      npcs.forEach(npc => {
+        if (npc.knockedOut) {
+          npc.knockTimer -= dt;
+          if (npc.knockTimer <= 0) {
+            npc.knockedOut = false;
+            npc.rig.root.rotation.x = 0;
+            npc.rig.root.position.y = 0;
+          }
+          return;
+        }
+        npc.phase += dt * 2.5;
+        if (npc.phoneMesh && npc.phoneMesh.visible && !npc.resolved) {
+          npc.rig.headGroup.rotation.x = 0.28 + Math.sin(npc.phase) * 0.05;
+        } else {
+          npc.rig.headGroup.rotation.x = Math.sin(npc.phase * 0.5) * 0.06;
+        }
+        if (npc.isPedestrian && npc.zone === 'street') {
+          npc.x += Math.sin(npc.phase * 0.35) * 0.45 * dt;
+          npc.rig.root.position.x = npc.x;
+          npc.rig.leftLeg.rotation.x = Math.sin(npc.phase * 2.2) * 0.45;
+          npc.rig.rightLeg.rotation.x = -Math.sin(npc.phase * 2.2) * 0.45;
+        }
+      });
+
+      // Update street traffic cars
+      if (state.zone === 'street') {
+        cars.forEach(c => {
+          c.x += c.dir * c.speed * dt;
+          if (c.dir > 0 && c.x > 46) c.x = -46;
+          if (c.dir < 0 && c.x < -46) c.x = 46;
+          c.mesh.position.x = c.x;
+        });
+      }
+
+      // Camera positioning (1st person or 3rd person)
+      if (state.thirdPerson) {
+        playerRig.root.visible = true;
+        const backDist = 3.2;
+        const camX = player.x + Math.sin(player.yaw) * backDist;
+        const camZ = player.z + Math.cos(player.yaw) * backDist;
+        const camY = 2.15 + Math.sin(player.pitch) * 1.2;
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(player.x - Math.sin(player.yaw) * 4, 1.45 - player.pitch * 1.8, player.z - Math.cos(player.yaw) * 4);
+      } else {
+        playerRig.root.visible = false;
+        camera.position.set(player.x, 1.62, player.z);
+        const lookX = player.x - Math.sin(player.yaw) * 10;
+        const lookY = 1.62 - Math.sin(player.pitch) * 6;
+        const lookZ = player.z - Math.cos(player.yaw) * 10;
+        camera.lookAt(lookX, lookY, lookZ);
+      }
+
+      // Target banner update
+      const near = findNearestTarget();
+      if (near) {
+        targetBanner.textContent = near.label;
+        targetBanner.classList.add('visible');
+      } else {
+        targetBanner.classList.remove('visible');
+      }
+
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    // Start button handler
+    document.getElementById('btn-start').addEventListener('click', () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !audioCtx) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+      state.started = true;
+      document.getElementById('start-overlay').style.display = 'none';
+      updateHud();
+      showToast('Смена началась! Подойдите к сотрудникам, сейфу/1С или выйдите на улицу.');
+      requestAnimationFrame(animate);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  });
+})();
+</script>
+</body>
+</html>
