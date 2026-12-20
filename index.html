@@ -2,26 +2,24 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINOSTREAM // Медиаплатформа, Видеохаб и Социальная Лента</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KINOSTREAM MOBILE // Видеохаб, Тренды и Соц-Лента</title>
   <style>
     :root {
-      --bg-app: #090b10;
+      --bg-app: #080a0f;
       --bg-surface: #111520;
-      --bg-elevated: #181e2e;
-      --bg-hover: #21293f;
+      --bg-elevated: #191f30;
+      --bg-hover: #232c44;
       --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(244, 63, 94, 0.45);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --accent: #f43f5e;
-      --accent-soft: rgba(244, 63, 94, 0.14);
+      --accent-soft: rgba(244, 63, 94, 0.16);
       --accent-blue: #3b82f6;
       --accent-emerald: #10b981;
-      --accent-amber: #f59e0b;
       --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 7px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -30,6 +28,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -38,78 +37,49 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       overflow-x: hidden;
+      padding-bottom: 74px; /* space for mobile bottom nav */
     }
 
-    /* App Shell */
-    .shell {
-      display: grid;
-      grid-template-rows: 60px 1fr;
-      grid-template-columns: 236px 1fr 310px;
-      grid-template-areas:
-        "header header header"
-        "sidebar main rightrail";
-      min-height: 100vh;
-    }
-
-    .shell.no-rightrail {
-      grid-template-columns: 236px 1fr 0px;
-    }
-    .shell.no-rightrail .rightrail {
-      display: none;
-    }
-
-    /* Header */
+    /* Sticky Top Header */
     header.topbar {
-      grid-area: header;
       position: sticky;
       top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 0 18px;
-      background: rgba(9, 11, 16, 0.88);
+      z-index: 60;
+      background: rgba(8, 10, 15, 0.9);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-    }
-
-    .logo {
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      cursor: pointer;
     }
 
-    .logo-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #f43f5e, #9333ea);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f43f5e, #7c3aed);
       display: grid;
       place-items: center;
-      font-size: 0.9rem;
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.4);
+      font-size: 0.85rem;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.4);
     }
 
-    .logo-tag {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: #fda4af;
-      background: var(--accent-soft);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-
-    .search-wrap {
+    .search-box {
       flex: 1;
-      max-width: 500px;
       position: relative;
+      min-width: 0;
     }
 
     .search-input {
@@ -117,33 +87,24 @@
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 16px 8px 38px;
+      padding: 7px 12px 7px 32px;
       color: var(--text-primary);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       outline: none;
-      transition: all 0.18s;
     }
-
     .search-input:focus {
       border-color: var(--accent);
       background: var(--bg-elevated);
-      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14);
     }
 
-    .search-icon {
+    .search-glyph {
       position: absolute;
-      left: 14px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
+      font-size: 0.78rem;
       color: var(--text-secondary);
-      font-size: 0.85rem;
       pointer-events: none;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .btn {
@@ -151,192 +112,114 @@
       color: var(--text-primary);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 7px 11px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.14s;
       white-space: nowrap;
     }
-
-    .btn:hover {
-      background: var(--bg-hover);
-      border-color: rgba(148, 163, 184, 0.32);
+    .btn:active {
+      transform: scale(0.97);
     }
-
     .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
-
-    .btn.primary:hover {
-      filter: brightness(1.08);
-    }
-
-    .btn.subscribed {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.45);
+    .btn.active-state {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
       color: #6ee7b7;
     }
 
-    /* Left Sidebar */
-    aside.sidebar {
-      grid-area: sidebar;
-      background: var(--bg-surface);
-      border-right: 1px solid var(--border);
-      padding: 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      position: sticky;
-      top: 60px;
-      height: calc(100vh - 60px);
-      overflow-y: auto;
+    /* Main Container */
+    main.container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
     }
 
-    .nav-group-title {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
-      padding: 0 10px 6px;
-    }
-
-    .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.14s;
-      text-align: left;
-    }
-
-    .nav-item:hover {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-
-    .nav-item.active {
-      background: var(--accent-soft);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .nav-badge {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-    }
-
-    .creator-mini {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background 0.14s;
-    }
-
-    .creator-mini:hover {
-      background: var(--bg-elevated);
-    }
-
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 0.8rem;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .avatar.sm {
-      width: 26px;
-      height: 26px;
-      font-size: 0.68rem;
-    }
-
-    .avatar.lg {
-      width: 48px;
-      height: 48px;
-      font-size: 1.05rem;
-    }
-
-    /* Main Content Area */
-    main.main-col {
-      grid-area: main;
-      padding: 18px 22px 48px;
-      min-width: 0;
-    }
-
-    /* Category Pills */
-    .chips-bar {
+    /* Trending Strip */
+    .trending-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
     }
-    .chips-bar::-webkit-scrollbar {
-      height: 4px;
-    }
-    .chips-bar::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
+    .trending-strip::-webkit-scrollbar {
+      display: none;
     }
 
-    .chip {
+    .trend-pill {
+      flex-shrink: 0;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 500;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
       cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-
-    .chip:hover {
-      background: var(--bg-elevated);
+    .trend-pill:hover {
+      border-color: var(--accent);
       color: var(--text-primary);
     }
-
-    .chip.active {
+    .trend-pill.active {
       background: var(--text-primary);
       color: var(--bg-app);
       border-color: var(--text-primary);
-      font-weight: 700;
     }
 
-    /* Video Grid */
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 12px;
+    }
+    .sec-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sec-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Video Grid (1 col on narrow phone, 2-3 cols on larger screens) */
     .video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 18px;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 600px) {
+      .video-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 960px) {
+      .video-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .video-card {
@@ -345,354 +228,153 @@
       border-radius: var(--radius-lg);
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-      display: flex;
-      flex-direction: column;
+      transition: transform 0.14s, border-color 0.14s;
     }
-
     .video-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(244, 63, 94, 0.42);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      border-color: rgba(244, 63, 94, 0.45);
+      transform: translateY(-2px);
     }
 
-    .thumb {
+    .thumb-wrap {
       position: relative;
       aspect-ratio: 16 / 9;
+      background: #05070d;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
-
-    .thumb-art {
+    .thumb-wrap img {
       width: 100%;
       height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      text-align: center;
-      position: relative;
+      object-fit: cover;
+      display: block;
     }
-
-    .thumb-badge-live {
+    .badge-trend {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: #e11d48;
+      top: 8px;
+      left: 8px;
+      background: rgba(244, 63, 94, 0.92);
       color: #fff;
       font-family: var(--font-mono);
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 5px;
-      letter-spacing: 0.06em;
     }
-
-    .thumb-duration {
+    .badge-dur {
       position: absolute;
       bottom: 8px;
       right: 8px;
-      background: rgba(5, 7, 12, 0.85);
+      background: rgba(4, 6, 11, 0.86);
       color: #fff;
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       padding: 2px 6px;
       border-radius: 5px;
     }
 
-    .video-meta {
-      padding: 12px;
+    .card-body {
+      padding: 11px 12px 13px;
       display: flex;
       gap: 10px;
       align-items: flex-start;
     }
 
-    .video-title {
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .v-title {
       font-size: 0.88rem;
       font-weight: 700;
-      line-height: 1.35;
-      margin-bottom: 4px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      line-height: 1.32;
+      margin-bottom: 3px;
     }
-
-    .video-sub {
-      font-size: 0.75rem;
+    .v-meta {
+      font-size: 0.74rem;
       color: var(--text-secondary);
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
-    /* Watch Stage */
-    .watch-stage {
+    /* Watch Player View */
+    .watch-view {
       display: none;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
-    .watch-stage.active {
+    .watch-view.active {
       display: flex;
     }
 
-    .player-box {
-      position: relative;
-      aspect-ratio: 16 / 9;
+    .player-shell {
+      background: #000;
       border-radius: var(--radius-lg);
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #05070d;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .player-canvas-layer {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      text-align: center;
-    }
-
-    .play-pulse {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: rgba(244, 63, 94, 0.9);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 1.5rem;
-      cursor: pointer;
-      box-shadow: 0 0 35px rgba(244, 63, 94, 0.6);
-      border: none;
-      transition: transform 0.16s;
-      margin-bottom: 12px;
-      z-index: 4;
-    }
-    .play-pulse:hover {
-      transform: scale(1.07);
-    }
-
-    .player-bar {
+      aspect-ratio: 16 / 9;
       position: relative;
-      z-index: 5;
-      background: linear-gradient(to top, rgba(5, 7, 13, 0.95), rgba(5, 7, 13, 0.55));
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
-
-    .scrubber {
+    .player-shell video {
       width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-      height: 5px;
+      height: 100%;
+      display: block;
+      background: #000;
     }
 
-    .player-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.78rem;
-      font-family: var(--font-mono);
-    }
-
-    .card {
+    .panel-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      padding: 13px 14px;
     }
 
-    .action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .action-group {
+    .action-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
-    /* Social Feed Posts */
-    .post-composer {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .textarea {
-      width: 100%;
-      min-height: 76px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.86rem;
-      resize: vertical;
-      outline: none;
-    }
-    .textarea:focus {
-      border-color: var(--accent-blue);
-    }
-
+    /* Social Posts */
     .post-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .post-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .post-body {
-      font-size: 0.88rem;
-      line-height: 1.5;
-      color: #e2e8f0;
+      padding: 13px 14px;
       margin-bottom: 12px;
     }
-
-    .post-attach {
+    .post-video-attach {
+      margin: 10px 0;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
       cursor: pointer;
     }
-    .post-attach:hover {
-      border-color: var(--accent-blue);
+    .post-video-attach:hover {
+      border-color: var(--accent);
+    }
+    .post-video-attach img {
+      width: 84px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
     }
 
-    .post-footer {
-      display: flex;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-
-    /* Right Rail (Live Chat / Trending / Queue) */
-    aside.rightrail {
-      grid-area: rightrail;
-      background: var(--bg-surface);
-      border-left: 1px solid var(--border);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: sticky;
-      top: 60px;
-      height: calc(100vh - 60px);
-      overflow-y: auto;
-    }
-
-    .rail-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .chat-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 290px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .chat-msg {
-      background: var(--bg-elevated);
-      border-radius: var(--radius-sm);
-      padding: 7px 10px;
-      font-size: 0.78rem;
-      line-height: 1.38;
-    }
-
-    .chat-user {
-      font-weight: 700;
-      color: #93c5fd;
-      margin-right: 5px;
-    }
-
-    .comment-item {
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-    .comment-item:last-child {
-      border-bottom: none;
-    }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 5, 10, 0.78);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 120;
-      padding: 18px;
-    }
-    .modal-bg.open {
-      display: flex;
-    }
-    .modal-box {
-      width: min(520px, 100%);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
-    .input, select.input {
+    .input, .textarea, select.input {
       width: 100%;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -700,233 +382,215 @@
       padding: 8px 11px;
       color: var(--text-primary);
       font-size: 0.84rem;
+      font-family: inherit;
       outline: none;
     }
-    .input:focus, select.input:focus {
+    .input:focus, .textarea:focus, select.input:focus {
       border-color: var(--accent);
     }
+    .textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
 
-    /* Toast */
+    /* Mobile Bottom Navigation Bar */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(11, 14, 23, 0.94);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 80;
+    }
+
+    .b-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .b-nav-btn .ico {
+      font-size: 1.05rem;
+    }
+    .b-nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 10, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 16px;
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    .modal-card {
+      width: min(480px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 72px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%) translateY(14px);
       background: var(--bg-elevated);
       border: 1px solid var(--accent);
-      color: var(--text-primary);
-      padding: 9px 16px;
+      color: #fff;
+      padding: 8px 15px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
       z-index: 200;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
     }
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    @media (max-width: 1120px) {
-      .shell {
-        grid-template-columns: 200px 1fr 260px;
-      }
-    }
-
-    @media (max-width: 860px) {
-      .shell {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-          "header"
-          "main";
-      }
-      aside.sidebar, aside.rightrail {
-        display: none;
-      }
-    }
   </style>
 </head>
 <body>
-  <div class="shell" id="app-shell">
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="logo" id="logo-home">
-        <div class="logo-mark">▶</div>
-        <span>KINOSTREAM</span>
-        <span class="logo-tag">HUB + SOCIAL</span>
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand" id="btn-logo">
+      <div class="brand-icon">▶</div>
+      <span>KINOSTREAM</span>
+    </div>
+    <div class="search-box">
+      <span class="search-glyph">🔍</span>
+      <input type="text" id="search-input" class="search-input" placeholder="Поиск видео, трендов и постов..." />
+    </div>
+    <button class="btn primary" id="btn-open-modal">＋</button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <!-- Category & Trend Chips -->
+    <div class="trending-strip" id="chips-strip"></div>
+
+    <!-- Dynamic Feed Container -->
+    <div id="feed-area"></div>
+
+    <!-- Real Video Player View -->
+    <section class="watch-view" id="watch-view">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn" id="btn-back">← Назад</button>
+        <span id="watch-badge" class="sec-count">ТРЕНД</span>
       </div>
 
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="global-search" class="search-input" placeholder="Поиск шоу, стримов, авторов и постов..." />
+      <div class="player-shell">
+        <video id="main-video" controls playsinline preload="metadata"></video>
       </div>
 
-      <div class="header-actions">
-        <button class="btn primary" id="btn-open-publish">＋ Опубликовать</button>
-        <button class="btn" id="btn-toggle-rail" title="Скрыть/показать правую панель">💬 Чат и Тренды</button>
-      </div>
-    </header>
-
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
-      <div>
-        <div class="nav-group-title">Навигация</div>
-        <button class="nav-item active" data-view="home">
-          <span>🏠 Главная лента</span>
-        </button>
-        <button class="nav-item" data-view="shorts">
-          <span>⚡ Моменты / Клипы</span>
-          <span class="nav-badge" id="badge-clips">4</span>
-        </button>
-        <button class="nav-item" data-view="social">
-          <span>🌐 Соц-лента (Посты)</span>
-          <span class="nav-badge" id="badge-posts">3</span>
-        </button>
-        <button class="nav-item" data-view="subscriptions">
-          <span>🔔 Подписки</span>
-          <span class="nav-badge" id="badge-subs">0</span>
-        </button>
-        <button class="nav-item" data-view="library">
-          <span>📚 Избранное и История</span>
-          <span class="nav-badge" id="badge-saved">0</span>
-        </button>
-      </div>
-
-      <div>
-        <div class="nav-group-title">Популярные каналы</div>
-        <div id="sidebar-creators"></div>
-      </div>
-    </aside>
-
-    <!-- MAIN COLUMN -->
-    <main class="main-col">
-      <!-- Category Filter Chips (for video feed) -->
-      <div class="chips-bar" id="category-chips"></div>
-
-      <!-- Feed Container -->
-      <div id="feed-container"></div>
-
-      <!-- Watch Stage (Video Player + Comments) -->
-      <section class="watch-stage" id="watch-stage">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <button class="btn" id="btn-back-feed">← Назад в ленту</button>
-          <span id="watch-category-pill" class="chip active" style="cursor:default;">Категория</span>
-        </div>
-
-        <div class="player-box" id="player-box">
-          <div class="player-canvas-layer" id="player-visual">
-            <button class="play-pulse" id="btn-player-play">▶</button>
-            <div id="player-overlay-title" style="font-size:1.25rem; font-weight:800; text-shadow:0 2px 14px rgba(0,0,0,0.8);"></div>
-            <div id="player-overlay-sub" style="font-size:0.82rem; color:#e2e8f0; margin-top:4px; opacity:0.9;"></div>
-          </div>
-          <div class="player-bar">
-            <input type="range" id="player-scrubber" class="scrubber" min="0" max="100" value="0" />
-            <div class="player-controls-row">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <button class="btn" id="btn-mini-play" style="padding:4px 9px; font-size:0.74rem;">▶ Играть</button>
-                <span id="player-time">00:00 / 04:20</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span id="player-status-badge" style="color:#34d399;">● HD 60FPS</span>
-              </div>
+      <div class="panel-card">
+        <h1 id="watch-title" style="font-size:1.02rem; font-weight:800; line-height:1.35;"></h1>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <div class="avatar" id="watch-avatar">KS</div>
+            <div>
+              <div id="watch-channel" style="font-size:0.86rem; font-weight:700;"></div>
+              <div id="watch-views" style="font-size:0.72rem; color:var(--text-secondary);"></div>
             </div>
           </div>
+          <button class="btn primary" id="btn-sub">Подписаться</button>
         </div>
 
-        <div class="card">
-          <h1 id="watch-title" style="font-size:1.18rem; font-weight:800; line-height:1.35;"></h1>
-          <div class="action-bar">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="avatar" id="watch-avatar">KS</div>
-              <div>
-                <div id="watch-channel" style="font-size:0.9rem; font-weight:700;"></div>
-                <div id="watch-stats" style="font-size:0.75rem; color:var(--text-secondary);"></div>
-              </div>
-              <button class="btn primary" id="btn-watch-sub" style="margin-left:8px;">Подписаться</button>
-            </div>
-
-            <div class="action-group">
-              <button class="btn" id="btn-watch-like">👍 <span id="watch-likes-count">0</span></button>
-              <button class="btn" id="btn-watch-save">🔖 В избранное</button>
-              <button class="btn" id="btn-watch-share">🔗 Поделиться</button>
-            </div>
-          </div>
-          <p id="watch-desc" style="margin-top:12px; font-size:0.84rem; color:#cbd5e1; line-height:1.55;"></p>
+        <div class="action-row">
+          <button class="btn" id="btn-like">👍 <span id="watch-likes">0</span></button>
+          <button class="btn" id="btn-save">🔖 Сохранить</button>
+          <button class="btn" id="btn-share">🔗 Поделиться</button>
         </div>
 
-        <div class="card">
-          <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:10px;">
-            Комментарии (<span id="watch-comments-count">0</span>)
-          </h3>
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="text" id="comment-input" class="input" placeholder="Напишите комментарий к выпуску..." />
-            <button class="btn primary" id="btn-send-comment">Отправить</button>
-          </div>
-          <div id="watch-comments-list"></div>
-        </div>
-      </section>
-    </main>
-
-    <!-- RIGHT RAIL (LIVE CHAT + TRENDING) -->
-    <aside class="rightrail" id="rightrail">
-      <div>
-        <div class="rail-title">
-          <span>🔴 Живой чат премьеры</span>
-          <span style="color:#34d399; font-family:var(--font-mono); font-size:0.68rem;">1 428 онлайн</span>
-        </div>
-        <div class="chat-box" id="live-chat-box" style="margin-top:8px;"></div>
-        <div style="display:flex; gap:6px; margin-top:8px;">
-          <input type="text" id="chat-input" class="input" placeholder="Сообщение в чат..." />
-          <button class="btn primary" id="btn-send-chat" style="padding:7px 10px;">➤</button>
-        </div>
+        <p id="watch-desc" style="margin-top:10px; font-size:0.82rem; color:#cbd5e1; line-height:1.5;"></p>
       </div>
 
-      <div class="card" style="padding:12px;">
-        <div class="rail-title" style="margin-bottom:8px;">
-          <span>🔥 В тренде сейчас</span>
+      <div class="panel-card">
+        <div style="font-size:0.88rem; font-weight:700; margin-bottom:8px;">
+          Комментарии (<span id="comments-num">0</span>)
         </div>
-        <div id="trending-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="comment-inp" class="input" placeholder="Написать комментарий..." />
+          <button class="btn primary" id="btn-comment-send">➤</button>
+        </div>
+        <div id="comments-list"></div>
       </div>
-    </aside>
-  </div>
+    </section>
+  </main>
 
-  <!-- PUBLISH MODAL -->
-  <div class="modal-bg" id="publish-modal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="font-size:1rem; font-weight:800;">Создать новый релиз или пост</h3>
-        <button class="btn" id="btn-close-publish">✕</button>
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="b-nav-btn active" data-tab="trends">
+      <span class="ico">🔥</span>
+      <span>Тренды</span>
+    </button>
+    <button class="b-nav-btn" data-tab="feed">
+      <span class="ico">🎬</span>
+      <span>Видео</span>
+    </button>
+    <button class="b-nav-btn" data-tab="social">
+      <span class="ico">🌐</span>
+      <span>Лента</span>
+    </button>
+    <button class="b-nav-btn" data-tab="saved">
+      <span class="ico">🔖</span>
+      <span>Избранное</span>
+    </button>
+  </nav>
+
+  <!-- ADD VIDEO / POST MODAL -->
+  <div class="modal-bg" id="add-modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:0.96rem; font-weight:800;">Добавить видео по ссылке или пост</h3>
+        <button class="btn" id="btn-close-modal">✕</button>
       </div>
-      <form id="publish-form">
-        <div class="field">
-          <label>Формат публикации</label>
-          <select id="pub-format" class="input">
-            <option value="video">🎬 Видео / Шоу в медиахаб</option>
-            <option value="post">🌐 Пост в социальную ленту</option>
+      <form id="add-form">
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:4px;">Тип публикации</label>
+          <select id="add-type" class="input">
+            <option value="video">🎬 Видео (реальная ссылка .mp4)</option>
+            <option value="post">🌐 Пост в ленту с прикреплённым трендовым видео</option>
           </select>
         </div>
-        <div class="field">
-          <label>Заголовок / Тема</label>
-          <input type="text" id="pub-title" class="input" placeholder="Например: Разбор финального сезона Кибер-Рейда" required />
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:4px;">Название / Заголовок</label>
+          <input type="text" id="add-title" class="input" placeholder="Например: Ночной драйв и экшн-нарезка" required />
         </div>
-        <div class="field">
-          <label>Категория</label>
-          <select id="pub-category" class="input">
-            <option value="Кино и Сериалы">Кино и Сериалы</option>
-            <option value="Гейминг и Киберспорт">Гейминг и Киберспорт</option>
-            <option value="Музыка и Шоу">Музыка и Шоу</option>
-            <option value="Технологии и Наука">Технологии и Наука</option>
-          </select>
+        <div id="video-url-field" style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:4px;">Прямая ссылка на видео (.mp4)</label>
+          <input type="url" id="add-url" class="input" value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" />
         </div>
-        <div class="field">
-          <label>Описание или текст поста</label>
-          <textarea id="pub-desc" class="textarea" placeholder="Расскажите зрителям о чём этот материал..."></textarea>
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:4px;">Описание или текст поста</label>
+          <textarea id="add-desc" class="textarea" placeholder="Коротко опишите видео или мысль для ленты..."></textarea>
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-          <button type="button" class="btn" id="btn-cancel-publish">Отмена</button>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-modal">Отмена</button>
           <button type="submit" class="btn primary">Опубликовать</button>
         </div>
       </form>
@@ -939,203 +603,172 @@
     (() => {
       "use strict";
 
-      const CATEGORIES = [
-        "Все",
-        "Кино и Сериалы",
-        "Гейминг и Киберспорт",
-        "Музыка и Шоу",
-        "Технологии и Наука"
+      // Real publicly hosted sample MP4 videos & thumbnails from Google GTV bucket
+      const REAL_VIDEOS = [
+        {
+          id: "vid_bbb",
+          title: "Big Buck Bunny — Топ-1 в трендах анимации и комедии",
+          channel: "Blender Studio",
+          avatar: "BB",
+          color: "#f43f5e",
+          category: "Анимация и Шоу",
+          duration: "09:56",
+          views: "2.4 млн",
+          likes: 184000,
+          isTrend: true,
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+          poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+          desc: "Культовая комедийная короткометражка о большом добром кролике и лесных проказниках. Полное видео доступно для просмотра прямо в плеере.",
+          comments: [
+            { author: "Макс", text: "Классика! Смотрится на одном дыхании даже на телефоне." },
+            { author: "Алина", text: "Качество картинки отличное, плеер грузит без проблем." }
+          ]
+        },
+        {
+          id: "vid_sintel",
+          title: "Sintel — Фэнтези-эпос о девушке и драконе (Хит просмотров)",
+          channel: "Cinema Pulse",
+          avatar: "SP",
+          color: "#8b5cf6",
+          category: "Кино и Сериалы",
+          duration: "14:48",
+          views: "1.9 млн",
+          likes: 149000,
+          isTrend: true,
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+          poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
+          desc: "Драматическое фэнтези с яркой режиссурой, постановкой боёв и саундтреком.",
+          comments: [
+            { author: "Роман", text: "Финал как всегда берет за душу." }
+          ]
+        },
+        {
+          id: "vid_tos",
+          title: "Tears of Steel — Научная фантастика и спецэффекты",
+          channel: "Sci-Fi Hub",
+          avatar: "SF",
+          color: "#06b6d4",
+          category: "Кино и Сериалы",
+          duration: "12:14",
+          views: "890 тыс.",
+          likes: 76400,
+          isTrend: true,
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+          poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg",
+          desc: "Фантастический короткометражный фильм о группе людей в постапокалиптическом городе.",
+          comments: []
+        },
+        {
+          id: "vid_joyrides",
+          title: "For Bigger Joyrides — Драйв, дороги и скорость",
+          channel: "Turbo Feed",
+          avatar: "TF",
+          color: "#f59e0b",
+          category: "Авто и Драйв",
+          duration: "01:00",
+          views: "1.1 млн",
+          likes: 92300,
+          isTrend: true,
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+          poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
+          desc: "Динамичный ролик в трендах про скорость, движение и большие поездки.",
+          comments: []
+        },
+        {
+          id: "vid_escapes",
+          title: "For Bigger Escapes — Приключения и побег из рутины",
+          channel: "Adventure Club",
+          avatar: "AC",
+          color: "#10b981",
+          category: "Авто и Драйв",
+          duration: "01:15",
+          views: "640 тыс.",
+          likes: 54100,
+          isTrend: false,
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+          poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg",
+          desc: "Яркий приключенческий ролик для тех, кому не хватает движения.",
+          comments: []
+        },
+        {
+          id: "vid_elephants",
+          title: "Elephants Dream — Сюрреалистичный арт-фильм",
+          channel: "Art & Vision",
+          avatar: "AV",
+          color: "#ec4899",
+          category: "Анимация и Шоу",
+          duration: "10:53",
+          views: "520 тыс.",
+          likes: 43800,
+          isTrend: false,
+          url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+          poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg",
+          desc: "Необычный визуальный эксперимент внутри гигантской механической машины.",
+          comments: []
+        }
       ];
 
-      const CREATORS = [
-        { id: "neon_stage", name: "NEON STAGE", handle: "@neonstage", color: "#e11d48", subs: "420K" },
-        { id: "pixel_arena", name: "PIXEL ARENA", handle: "@pixelarena", color: "#2563eb", subs: "890K" },
-        { id: "synth_wave", name: "SYNTHWAVE FM", handle: "@synthwavefm", color: "#9333ea", subs: "315K" },
-        { id: "future_lab", name: "FUTURE LAB", handle: "@futurelab", color: "#059669", subs: "540K" }
-      ];
+      const CHIPS = ["Все тренды", "Анимация и Шоу", "Кино и Сериалы", "Авто и Драйв"];
 
       const state = {
-        view: "home", // home | shorts | social | subscriptions | library | watch
-        prevView: "home",
-        category: "Все",
+        tab: "trends", // trends | feed | social | saved | watch
+        prevTab: "trends",
+        chip: "Все тренды",
         search: "",
         activeVideoId: null,
-        isPlaying: false,
-        progress: 0, // 0..100
-        subscribedIds: new Set(["neon_stage"]),
-        likedVideoIds: new Set(),
-        savedVideoIds: new Set(),
-        historyIds: [],
-        likedPostIds: new Set(),
-        videos: [
-          {
-            id: "v1",
-            title: "Большой Ночной Шоу-Марафон: Премьеры года и закулисье",
-            channelId: "neon_stage",
-            category: "Музыка и Шоу",
-            duration: "14:28",
-            views: "184 тыс.",
-            likes: 14200,
-            isLive: true,
-            isShort: false,
-            gradient: "linear-gradient(135deg, #4c0519 0%, #881337 45%, #312e81 100%)",
-            desc: "Прямой эфир с гостями, живым звуком, разбором громких релизов и интерактивным голосованием зрителей.",
-            comments: [
-              { author: "Артём К.", text: "Звук просто пушка, ждём следующий гостевой блок!" },
-              { author: "Мария В.", text: "Смотрю с самого начала стрима, атмосфера топ." }
-            ]
-          },
-          {
-            id: "v2",
-            title: "Финал Турнира APEX: Невероятный камбэк на последнем раунде",
-            channelId: "pixel_arena",
-            category: "Гейминг и Киберспорт",
-            duration: "22:10",
-            views: "512 тыс.",
-            likes: 38900,
-            isLive: false,
-            isShort: false,
-            gradient: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #06b6d4 100%)",
-            desc: "Полный разбор решающей карты гранд-финала, тактические замены и эмоции команд в студии.",
-            comments: [
-              { author: "Данил_Pro", text: "Момент на 18-й минуте — это просто история киберспорта." }
-            ]
-          },
-          {
-            id: "v3",
-            title: "Ночной Синт-Сет над Мегаполисом (4K Visual Loop)",
-            channelId: "synth_wave",
-            category: "Музыка и Шоу",
-            duration: "08:45",
-            views: "96 тыс.",
-            likes: 8740,
-            isLive: false,
-            isShort: false,
-            gradient: "linear-gradient(135deg, #2e1065 0%, #701a75 50%, #f43f5e 100%)",
-            desc: "Атмосферный электронный микс для работы, вечерних поездок и отдыха.",
-            comments: []
-          },
-          {
-            id: "v4",
-            title: "Как устроены современные киностудии и виртуальные павильоны",
-            channelId: "future_lab",
-            category: "Технологии и Наука",
-            duration: "11:52",
-            views: "241 тыс.",
-            likes: 19300,
-            isLive: false,
-            isShort: false,
-            gradient: "linear-gradient(135deg, #064e3b 0%, #047857 50%, #0ea5e9 100%)",
-            desc: "Показываем, как гигантские LED-экраны, трекинг камер и рендер в реальном времени меняют съёмки кино.",
-            comments: []
-          },
-          {
-            id: "v5",
-            title: "Топ-5 пасхалок в культовых сериалах за 60 секунд",
-            channelId: "neon_stage",
-            category: "Кино и Сериалы",
-            duration: "00:59",
-            views: "730 тыс.",
-            likes: 64100,
-            isLive: false,
-            isShort: true,
-            gradient: "linear-gradient(135deg, #7c2d12 0%, #dc2626 55%, #f59e0b 100%)",
-            desc: "Короткий вертикальный разбор деталей, которые заметили только самые внимательные фанаты.",
-            comments: []
-          },
-          {
-            id: "v6",
-            title: "Секретный трюк скорости в новом патче — проверь прямо сейчас!",
-            channelId: "pixel_arena",
-            category: "Гейминг и Киберспорт",
-            duration: "00:47",
-            views: "418 тыс.",
-            likes: 31200,
-            isLive: false,
-            isShort: true,
-            gradient: "linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #ec4899 100%)",
-            desc: "Быстрый гайд на 45 секунд с замедленным повтором и таймингами.",
-            comments: []
-          },
-          {
-            id: "v7",
-            title: "Аналоговый синтезатор против нейросети: слепой тест звука",
-            channelId: "synth_wave",
-            category: "Музыка и Шоу",
-            duration: "00:54",
-            views: "153 тыс.",
-            likes: 12050,
-            isLive: false,
-            isShort: true,
-            gradient: "linear-gradient(135deg, #3b0764 0%, #9333ea 55%, #38bdf8 100%)",
-            desc: "Угадаешь ли ты, где звучит живое железо, а где алгоритмы?",
-            comments: []
-          },
-          {
-            id: "v8",
-            title: "Микро-эксперимент с катушкой Тесла в замедленной съёмке",
-            channelId: "future_lab",
-            category: "Технологии и Наука",
-            duration: "00:51",
-            views: "289 тыс.",
-            likes: 22400,
-            isLive: false,
-            isShort: true,
-            gradient: "linear-gradient(135deg, #083344 0%, #0284c7 55%, #34d399 100%)",
-            desc: "Высоковольтные разряды на 1000 кадров в секунду.",
-            comments: []
-          }
-        ],
+        videos: [...REAL_VIDEOS],
         posts: [
           {
-            id: "p1",
-            authorId: "neon_stage",
-            time: "25 мин назад",
-            text: "Готовим специальный новогодний выпуск нашего шоу! Какой фильм или сериал года обязательно нужно разобрать в эфире?",
-            attachedVideoId: "v1",
-            likes: 342,
-            comments: ["Однозначно разбор финальных эпизодов и саундтрека!"]
+            id: "post_1",
+            author: "Blender Studio",
+            avatar: "BB",
+            color: "#f43f5e",
+            time: "18 мин назад",
+            text: "Big Buck Bunny снова в топе просмотров! Нажимайте на ролик ниже, чтобы включить воспроизведение прямо в ленте или открыть полный экран.",
+            videoId: "vid_bbb",
+            likes: 412,
+            liked: false
           },
           {
-            id: "p2",
-            authorId: "pixel_arena",
-            time: "2 часа назад",
-            text: "Обновили турнирную сетку и открыли голосование за MVP сезона. Делитесь прогнозами в комментариях!",
-            attachedVideoId: "v2",
-            likes: 618,
-            comments: ["MVP забирает капитан после того клатча!"]
+            id: "post_2",
+            author: "Cinema Pulse",
+            avatar: "SP",
+            color: "#8b5cf6",
+            time: "1 час назад",
+            text: "Советуем к просмотру Sintel — мощная история в жанре фэнтези. Кто уже пересматривал этот выпуск?",
+            videoId: "vid_sintel",
+            likes: 289,
+            liked: false
           },
           {
-            id: "p3",
-            authorId: "future_lab",
-            time: "5 часов назад",
-            text: "Собрали подборку лучших технологических решений в кино и играх за этот год. Смотрите новый выпуск и сохраняйте в избранное.",
-            attachedVideoId: "v4",
-            likes: 495,
-            comments: []
+            id: "post_3",
+            author: "Turbo Feed",
+            avatar: "TF",
+            color: "#f59e0b",
+            time: "3 часа назад",
+            text: "Короткий трендовый ролик про скорость и дороги — идеально заходит на выходных.",
+            videoId: "vid_joyrides",
+            likes: 530,
+            liked: false
           }
         ],
-        chatMessages: [
-          { user: "Макс_Лайв", text: "Всем привет из чата! Какой трек сейчас играет?" },
-          { user: "София", text: "Визуал просто космос, залипла на весь эфир ✨" },
-          { user: "Игорь_99", text: "Голосую за разбор киноновинок в следующем блоке!" }
-        ]
+        likedVideos: new Set(),
+        savedVideos: new Set(["vid_bbb"]),
+        subscribedChannels: new Set(["Blender Studio"])
       };
 
-      // ==================== HELPERS ====================
-      const getCreator = (id) => CREATORS.find((c) => c.id === id) || CREATORS[0];
-      const getVideo = (id) => state.videos.find((v) => v.id === id);
+      const videoEl = document.getElementById("main-video");
 
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, (m) => ({
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
           "&": "&amp;",
           "<": "&lt;",
           ">": "&gt;",
@@ -1144,560 +777,399 @@
         }[m]));
       }
 
-      function updateBadges() {
-        const clipsCount = state.videos.filter((v) => v.isShort).length;
-        document.getElementById("badge-clips").textContent = String(clipsCount);
-        document.getElementById("badge-posts").textContent = String(state.posts.length);
-        document.getElementById("badge-subs").textContent = String(state.subscribedIds.size);
-        document.getElementById("badge-saved").textContent = String(state.savedVideoIds.size);
+      function getVideoById(id) {
+        return state.videos.find((v) => v.id === id);
       }
 
-      // ==================== RENDERERS ====================
-      function renderSidebarCreators() {
-        const wrap = document.getElementById("sidebar-creators");
-        wrap.innerHTML = CREATORS.map((c) => {
-          const isSub = state.subscribedIds.has(c.id);
-          return `
-            <div class="creator-mini" data-creator="${c.id}">
-              <div class="avatar sm" style="background:${c.color};">${c.name.slice(0, 2)}</div>
-              <div style="min-width:0; flex:1;">
-                <div style="font-size:0.8rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.name)}</div>
-                <div style="font-size:0.68rem; color:var(--text-secondary);">${c.subs} • ${isSub ? "✓ Вы подписаны" : "Канал"}</div>
-              </div>
-            </div>
-          `;
+      function renderChips() {
+        const strip = document.getElementById("chips-strip");
+        const visible = state.tab === "trends" || state.tab === "feed";
+        strip.style.display = visible ? "flex" : "none";
+        if (!visible) return;
+
+        strip.innerHTML = CHIPS.map((c) => {
+          const act = state.chip === c ? "active" : "";
+          return `<button class="trend-pill ${act}" data-chip="${esc(c)}">${esc(c)}</button>`;
         }).join("");
 
-        wrap.querySelectorAll(".creator-mini").forEach((el) => {
-          el.addEventListener("click", () => {
-            const cid = el.dataset.creator;
-            if (state.subscribedIds.has(cid)) {
-              state.subscribedIds.delete(cid);
-              showToast("Вы отписались от канала");
-            } else {
-              state.subscribedIds.add(cid);
-              showToast("Вы подписались на канал!");
-            }
-            updateBadges();
-            renderSidebarCreators();
-            if (state.activeVideoId) updateWatchActionButtons(getVideo(state.activeVideoId));
-          });
-        });
-      }
-
-      function renderCategoryChips() {
-        const bar = document.getElementById("category-chips");
-        const showChips = state.view === "home" || state.view === "shorts" || state.view === "subscriptions";
-        bar.style.display = showChips ? "flex" : "none";
-        if (!showChips) return;
-
-        bar.innerHTML = CATEGORIES.map((cat) => {
-          const active = state.category === cat ? "active" : "";
-          return `<button class="chip ${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
-        }).join("");
-
-        bar.querySelectorAll(".chip").forEach((btn) => {
+        strip.querySelectorAll(".trend-pill").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.category = btn.dataset.cat;
-            renderCategoryChips();
-            renderMainView();
+            state.chip = btn.dataset.chip;
+            renderChips();
+            renderContent();
           });
         });
       }
 
-      function renderVideoCard(v) {
-        const creator = getCreator(v.channelId);
+      function videoCardHtml(v, idx) {
         return `
           <article class="video-card" data-vid="${v.id}">
-            <div class="thumb">
-              <div class="thumb-art" style="background:${v.gradient};">
-                ${v.isLive ? `<span class="thumb-badge-live">● ЭФИР</span>` : ""}
-                <div style="font-size:1.5rem; margin-bottom:6px;">${v.isShort ? "⚡" : "🎬"}</div>
-                <div style="font-size:0.74rem; font-weight:700; opacity:0.92; max-width:90%;">${escapeHtml(v.category)}</div>
-                <span class="thumb-duration">${escapeHtml(v.duration)}</span>
-              </div>
+            <div class="thumb-wrap">
+              <img src="${esc(v.poster)}" alt="${esc(v.title)}" loading="lazy" />
+              ${v.isTrend ? `<span class="badge-trend">🔥 ТРЕНД #${idx + 1}</span>` : ""}
+              <span class="badge-dur">${esc(v.duration)}</span>
             </div>
-            <div class="video-meta">
-              <div class="avatar" style="background:${creator.color};">${creator.name.slice(0, 2)}</div>
+            <div class="card-body">
+              <div class="avatar" style="background:${v.color};">${esc(v.avatar)}</div>
               <div style="min-width:0; flex:1;">
-                <div class="video-title">${escapeHtml(v.title)}</div>
-                <div class="video-sub">${escapeHtml(creator.name)}</div>
-                <div class="video-sub">${escapeHtml(v.views)} просмотров • 👍 ${v.likes.toLocaleString("ru-RU")}</div>
+                <div class="v-title">${esc(v.title)}</div>
+                <div class="v-meta">${esc(v.channel)} • ${esc(v.views)} просмотров</div>
+                <div class="v-meta">👍 ${(v.likes + (state.likedVideos.has(v.id) ? 1 : 0)).toLocaleString("ru-RU")} • ${esc(v.category)}</div>
               </div>
             </div>
           </article>
         `;
       }
 
-      function attachVideoCardHandlers(container) {
-        container.querySelectorAll(".video-card").forEach((card) => {
-          card.addEventListener("click", () => openVideo(card.dataset.vid));
-        });
-      }
-
-      function renderSocialFeed() {
+      function renderSocialTab() {
         const q = state.search.trim().toLowerCase();
-        const filteredPosts = state.posts.filter(
-          (p) => !q || p.text.toLowerCase().includes(q) || getCreator(p.authorId).name.toLowerCase().includes(q)
+        const list = state.posts.filter(
+          (p) => !q || p.text.toLowerCase().includes(q) || p.author.toLowerCase().includes(q)
         );
 
-        const composerHtml = `
-          <div class="card post-composer">
-            <div style="font-size:0.86rem; font-weight:700;">Новый пост в ленту сообщества</div>
-            <textarea id="quick-post-text" class="textarea" placeholder="Поделитесь мыслями, обзором фильма или ссылкой на видео..."></textarea>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.74rem; color:var(--text-secondary);">Публикация появится в ленте мгновенно</span>
-              <button class="btn primary" id="btn-quick-post">Опубликовать пост</button>
+        const composer = `
+          <div class="panel-card" style="margin-bottom:14px;">
+            <div style="font-size:0.86rem; font-weight:700; margin-bottom:8px;">Новый пост в ленту</div>
+            <textarea id="post-composer-text" class="textarea" placeholder="Напишите пост или поделитесь впечатлением о видео..."></textarea>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button class="btn primary" id="btn-publish-post">Опубликовать</button>
             </div>
           </div>
         `;
 
-        const postsHtml = filteredPosts.map((p) => {
-          const author = getCreator(p.authorId);
-          const att = p.attachedVideoId ? getVideo(p.attachedVideoId) : null;
-          const liked = state.likedPostIds.has(p.id);
+        const cards = list.map((p) => {
+          const attached = p.videoId ? getVideoById(p.videoId) : null;
           return `
-            <div class="post-card" data-pid="${p.id}">
-              <div class="post-header">
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <div class="avatar" style="background:${author.color};">${author.name.slice(0, 2)}</div>
-                  <div>
-                    <div style="font-size:0.86rem; font-weight:700;">${escapeHtml(author.name)} <span style="font-weight:400; color:var(--text-secondary); font-size:0.76rem;">${escapeHtml(author.handle)}</span></div>
-                    <div style="font-size:0.7rem; color:var(--text-secondary);">${escapeHtml(p.time)}</div>
-                  </div>
+            <div class="post-card">
+              <div style="display:flex; align-items:center; gap:9px; margin-bottom:8px;">
+                <div class="avatar" style="background:${p.color};">${esc(p.avatar)}</div>
+                <div>
+                  <div style="font-size:0.85rem; font-weight:700;">${esc(p.author)}</div>
+                  <div style="font-size:0.7rem; color:var(--text-secondary);">${esc(p.time)}</div>
                 </div>
               </div>
-              <div class="post-body">${escapeHtml(p.text)}</div>
-              ${att ? `
-                <div class="post-attach" data-open-vid="${att.id}">
-                  <div>
-                    <div style="font-size:0.68rem; color:var(--accent); font-weight:700; text-transform:uppercase;">Прикреплённый ролик</div>
-                    <div style="font-size:0.84rem; font-weight:700; margin-top:2px;">${escapeHtml(att.title)}</div>
+              <p style="font-size:0.85rem; line-height:1.48; color:#e2e8f0;">${esc(p.text)}</p>
+              ${attached ? `
+                <div class="post-video-attach" data-play-vid="${attached.id}">
+                  <img src="${esc(attached.poster)}" alt="${esc(attached.title)}" />
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-size:0.66rem; color:var(--accent); font-weight:700;">▶ ПРИКРЕПЛЁННОЕ ВИДЕО</div>
+                    <div style="font-size:0.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(attached.title)}</div>
                   </div>
-                  <span class="btn" style="padding:5px 10px;">▶ Смотреть</span>
                 </div>
               ` : ""}
-              <div class="post-footer">
-                <button class="btn btn-post-like ${liked ? "subscribed" : ""}" data-pid="${p.id}">
-                  ♥ Нравится (${p.likes + (liked ? 1 : 0)})
+              <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); display:flex; gap:8px;">
+                <button class="btn post-like-btn ${p.liked ? "active-state" : ""}" data-pid="${p.id}">
+                  ♥ Нравится (${p.likes + (p.liked ? 1 : 0)})
                 </button>
-                <button class="btn btn-post-comment-toggle" data-pid="${p.id}">
-                  💬 Комментарии (${p.comments.length})
-                </button>
-              </div>
-              <div class="post-comments-area" id="post-comments-${p.id}" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-                ${p.comments.map((c) => `<div style="font-size:0.78rem; margin-bottom:6px; color:#cbd5e1;">• ${escapeHtml(c)}</div>`).join("")}
-                <div style="display:flex; gap:6px; margin-top:8px;">
-                  <input type="text" class="input post-c-input" data-pid="${p.id}" placeholder="Написать ответ..." />
-                  <button class="btn btn-post-c-send" data-pid="${p.id}">➤</button>
-                </div>
               </div>
             </div>
           `;
         }).join("");
 
-        const container = document.getElementById("feed-container");
-        container.innerHTML = composerHtml + (postsHtml || `<div class="card">Постов по запросу не найдено.</div>`);
+        const area = document.getElementById("feed-area");
+        area.innerHTML = composer + (cards || `<div class="panel-card">Постов не найдено.</div>`);
 
-        document.getElementById("btn-quick-post")?.addEventListener("click", () => {
-          const ta = document.getElementById("quick-post-text");
+        document.getElementById("btn-publish-post")?.addEventListener("click", () => {
+          const ta = document.getElementById("post-composer-text");
           const txt = ta.value.trim();
           if (!txt) return;
           state.posts.unshift({
-            id: "p_" + Date.now(),
-            authorId: "neon_stage",
+            id: "post_" + Date.now(),
+            author: "Вы",
+            avatar: "ВЫ",
+            color: "#3b82f6",
             time: "Только что",
             text: txt,
-            attachedVideoId: null,
+            videoId: "vid_bbb",
             likes: 1,
-            comments: []
+            liked: false
           });
           ta.value = "";
-          updateBadges();
-          renderSocialFeed();
+          renderSocialTab();
           showToast("Пост опубликован!");
         });
 
-        container.querySelectorAll(".post-attach").forEach((el) => {
-          el.addEventListener("click", () => openVideo(el.dataset.openVid));
+        area.querySelectorAll(".post-video-attach").forEach((el) => {
+          el.addEventListener("click", () => openWatch(el.dataset.playVid));
         });
 
-        container.querySelectorAll(".btn-post-like").forEach((btn) => {
+        area.querySelectorAll(".post-like-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const pid = btn.dataset.pid;
-            if (state.likedPostIds.has(pid)) state.likedPostIds.delete(pid);
-            else state.likedPostIds.add(pid);
-            renderSocialFeed();
-          });
-        });
-
-        container.querySelectorAll(".btn-post-comment-toggle").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const area = document.getElementById(`post-comments-${btn.dataset.pid}`);
-            if (area) area.style.display = area.style.display === "none" ? "block" : "none";
-          });
-        });
-
-        container.querySelectorAll(".btn-post-c-send").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const pid = btn.dataset.pid;
-            const inp = container.querySelector(`.post-c-input[data-pid="${pid}"]`);
-            const val = inp?.value.trim();
-            if (!val) return;
-            const post = state.posts.find((x) => x.id === pid);
-            if (post) {
-              post.comments.push(val);
-              renderSocialFeed();
-              document.getElementById(`post-comments-${pid}`).style.display = "block";
-              showToast("Комментарий добавлен");
+            const p = state.posts.find((x) => x.id === btn.dataset.pid);
+            if (p) {
+              p.liked = !p.liked;
+              renderSocialTab();
             }
           });
         });
       }
 
-      function renderMainView() {
-        const container = document.getElementById("feed-container");
-        const watchStage = document.getElementById("watch-stage");
+      function renderContent() {
+        const area = document.getElementById("feed-area");
+        const watchView = document.getElementById("watch-view");
 
-        if (state.view === "watch") {
-          container.style.display = "none";
-          watchStage.classList.add("active");
+        if (state.tab === "watch") {
+          area.style.display = "none";
+          watchView.classList.add("active");
           return;
         }
 
-        watchStage.classList.remove("active");
-        container.style.display = "block";
-        state.isPlaying = false;
+        watchView.classList.remove("active");
+        area.style.display = "block";
+        videoEl.pause();
 
-        if (state.view === "social") {
-          renderSocialFeed();
+        if (state.tab === "social") {
+          renderSocialTab();
           return;
         }
 
         const q = state.search.trim().toLowerCase();
         let list = state.videos.filter((v) => {
-          const catOk = state.category === "Все" || v.category === state.category;
-          const qOk = !q || v.title.toLowerCase().includes(q) || getCreator(v.channelId).name.toLowerCase().includes(q);
-          return catOk && qOk;
+          const chipMatch = state.chip === "Все тренды" || v.category === state.chip;
+          const qMatch = !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q);
+          return chipMatch && qMatch;
         });
 
-        if (state.view === "shorts") {
-          list = list.filter((v) => v.isShort);
-        } else if (state.view === "subscriptions") {
-          list = list.filter((v) => state.subscribedIds.has(v.channelId));
-        } else if (state.view === "library") {
-          const libSet = new Set([...state.savedVideoIds, ...state.historyIds]);
-          list = list.filter((v) => libSet.has(v.id));
+        let headingText = "🔥 В тренде сейчас";
+        if (state.tab === "feed") {
+          headingText = "🎬 Все видео каталога";
+        } else if (state.tab === "trends") {
+          list = list.filter((v) => v.isTrend);
+          headingText = "🔥 Тренды недели";
+        } else if (state.tab === "saved") {
+          list = state.videos.filter((v) => state.savedVideos.has(v.id));
+          headingText = "🔖 Избранные видео";
         }
 
         if (!list.length) {
-          container.innerHTML = `
-            <div class="card" style="text-align:center; padding:32px;">
-              <div style="font-size:1.4rem; margin-bottom:8px;">🎬</div>
-              <div style="font-weight:700; margin-bottom:4px;">Здесь пока пусто</div>
-              <div style="font-size:0.82rem; color:var(--text-secondary);">Попробуйте сменить категорию, подписаться на каналы или добавить видео в избранное.</div>
+          area.innerHTML = `
+            <div class="panel-card" style="text-align:center; padding:28px;">
+              <div style="font-size:1.3rem; margin-bottom:6px;">🎬</div>
+              <div style="font-weight:700;">Видео не найдены</div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">Попробуйте выбрать другой фильтр или очистить поиск.</div>
             </div>
           `;
           return;
         }
 
-        container.innerHTML = `<div class="video-grid">${list.map(renderVideoCard).join("")}</div>`;
-        attachVideoCardHandlers(container);
+        area.innerHTML = `
+          <div class="sec-head">
+            <div class="sec-title">${headingText}</div>
+            <span class="sec-count">${list.length}</span>
+          </div>
+          <div class="video-grid">
+            ${list.map((v, i) => videoCardHtml(v, i)).join("")}
+          </div>
+        `;
+
+        area.querySelectorAll(".video-card").forEach((card) => {
+          card.addEventListener("click", () => openWatch(card.dataset.vid));
+        });
       }
 
-      // ==================== WATCH PLAYER ====================
-      function openVideo(vidId) {
-        const v = getVideo(vidId);
+      function openWatch(vidId) {
+        const v = getVideoById(vidId);
         if (!v) return;
-        if (state.view !== "watch") state.prevView = state.view;
-        state.view = "watch";
+        if (state.tab !== "watch") state.prevTab = state.tab;
+        state.tab = "watch";
         state.activeVideoId = v.id;
-        state.progress = 0;
-        state.isPlaying = true;
-        document.getElementById("player-scrubber").value = "0";
-        document.getElementById("btn-player-play").textContent = "❚❚";
-        document.getElementById("btn-mini-play").textContent = "❚❚ Пауза";
 
-        if (!state.historyIds.includes(v.id)) {
-          state.historyIds.unshift(v.id);
-          updateBadges();
-        }
+        document.getElementById("chips-strip").style.display = "none";
+        document.getElementById("feed-area").style.display = "none";
+        document.getElementById("watch-view").classList.add("active");
 
-        const creator = getCreator(v.channelId);
-        document.getElementById("watch-category-pill").textContent = v.category;
-        document.getElementById("player-visual").style.background = v.gradient;
-        document.getElementById("player-overlay-title").textContent = v.title;
-        document.getElementById("player-overlay-sub").textContent = `${creator.name} • ${v.isLive ? "ПРЯМОЙ ЭФИР" : "ВОСПРОИЗВЕДЕНИЕ"}`;
+        videoEl.src = v.url;
+        videoEl.poster = v.poster;
+        videoEl.load();
+        videoEl.play().catch(() => {});
+
+        document.getElementById("watch-badge").textContent = v.isTrend ? "🔥 В ТРЕНДЕ" : v.category;
         document.getElementById("watch-title").textContent = v.title;
-        document.getElementById("watch-avatar").textContent = creator.name.slice(0, 2);
-        document.getElementById("watch-avatar").style.background = creator.color;
-        document.getElementById("watch-channel").textContent = creator.name;
-        document.getElementById("watch-stats").textContent = `${creator.subs} подписчиков • ${v.views} просмотров`;
+        document.getElementById("watch-avatar").textContent = v.avatar;
+        document.getElementById("watch-avatar").style.background = v.color;
+        document.getElementById("watch-channel").textContent = v.channel;
+        document.getElementById("watch-views").textContent = `${v.views} просмотров • ${v.category}`;
         document.getElementById("watch-desc").textContent = v.desc;
-        document.getElementById("player-time").textContent = `00:00 / ${v.duration}`;
 
-        updateWatchActionButtons(v);
-        renderWatchComments(v);
-        renderCategoryChips();
-        renderMainView();
+        refreshWatchButtons(v);
+        refreshComments(v);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      function updateWatchActionButtons(v) {
-        const subBtn = document.getElementById("btn-watch-sub");
-        const isSub = state.subscribedIds.has(v.channelId);
-        subBtn.textContent = isSub ? "✓ Вы подписаны" : "Подписаться";
-        subBtn.classList.toggle("subscribed", isSub);
-        subBtn.classList.toggle("primary", !isSub);
+      function refreshWatchButtons(v) {
+        const liked = state.likedVideos.has(v.id);
+        const saved = state.savedVideos.has(v.id);
+        const subbed = state.subscribedChannels.has(v.channel);
 
-        const likeBtn = document.getElementById("btn-watch-like");
-        const isLiked = state.likedVideoIds.has(v.id);
-        likeBtn.classList.toggle("subscribed", isLiked);
-        document.getElementById("watch-likes-count").textContent = String(v.likes + (isLiked ? 1 : 0));
+        const likeBtn = document.getElementById("btn-like");
+        likeBtn.classList.toggle("active-state", liked);
+        document.getElementById("watch-likes").textContent = String(v.likes + (liked ? 1 : 0));
 
-        const saveBtn = document.getElementById("btn-watch-save");
-        const isSaved = state.savedVideoIds.has(v.id);
-        saveBtn.classList.toggle("subscribed", isSaved);
-        saveBtn.textContent = isSaved ? "✓ В избранном" : "🔖 В избранное";
+        const saveBtn = document.getElementById("btn-save");
+        saveBtn.classList.toggle("active-state", saved);
+        saveBtn.textContent = saved ? "✓ В избранном" : "🔖 Сохранить";
+
+        const subBtn = document.getElementById("btn-sub");
+        subBtn.classList.toggle("active-state", subbed);
+        subBtn.classList.toggle("primary", !subbed);
+        subBtn.textContent = subbed ? "✓ Вы подписаны" : "Подписаться";
       }
 
-      function renderWatchComments(v) {
-        document.getElementById("watch-comments-count").textContent = String(v.comments.length);
-        const list = document.getElementById("watch-comments-list");
+      function refreshComments(v) {
+        document.getElementById("comments-num").textContent = String(v.comments.length);
+        const box = document.getElementById("comments-list");
         if (!v.comments.length) {
-          list.innerHTML = `<div style="font-size:0.8rem; color:var(--text-secondary);">Пока нет комментариев. Будьте первым!</div>`;
+          box.innerHTML = `<div style="font-size:0.78rem; color:var(--text-secondary);">Комментариев пока нет.</div>`;
           return;
         }
-        list.innerHTML = v.comments.map((c) => `
-          <div class="comment-item">
-            <strong style="color:#e2e8f0;">${escapeHtml(c.author)}</strong>
-            <div style="color:#cbd5e1; margin-top:3px;">${escapeHtml(c.text)}</div>
+        box.innerHTML = v.comments.map((c) => `
+          <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <strong>${esc(c.author)}:</strong> <span style="color:#cbd5e1;">${esc(c.text)}</span>
           </div>
         `).join("");
       }
 
-      function togglePlayState() {
-        state.isPlaying = !state.isPlaying;
-        document.getElementById("btn-player-play").textContent = state.isPlaying ? "❚❚" : "▶";
-        document.getElementById("btn-mini-play").textContent = state.isPlaying ? "❚❚ Пауза" : "▶ Играть";
-      }
-
-      // ==================== RIGHT RAIL (LIVE CHAT & TRENDING) ====================
-      function renderLiveChat() {
-        const box = document.getElementById("live-chat-box");
-        box.innerHTML = state.chatMessages.map((m) => `
-          <div class="chat-msg">
-            <span class="chat-user">${escapeHtml(m.user)}:</span>
-            <span>${escapeHtml(m.text)}</span>
-          </div>
-        `).join("");
-        box.scrollTop = box.scrollHeight;
-      }
-
-      function renderTrending() {
-        const top = [...state.videos].sort((a, b) => b.likes - a.likes).slice(0, 4);
-        const box = document.getElementById("trending-list");
-        box.innerHTML = top.map((v, idx) => `
-          <div style="display:flex; gap:8px; align-items:center; cursor:pointer; padding:4px; border-radius:7px;" data-vid="${v.id}" class="trend-row">
-            <span style="font-family:var(--font-mono); font-size:0.75rem; font-weight:700; color:var(--accent);">#${idx + 1}</span>
-            <div style="min-width:0; flex:1;">
-              <div style="font-size:0.78rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(v.title)}</div>
-              <div style="font-size:0.68rem; color:var(--text-secondary);">${escapeHtml(v.views)}</div>
-            </div>
-          </div>
-        `).join("");
-        box.querySelectorAll(".trend-row").forEach((row) => {
-          row.addEventListener("click", () => openVideo(row.dataset.vid));
-        });
-      }
-
-      // ==================== EVENT LISTENERS ====================
-      document.querySelectorAll(".nav-item").forEach((btn) => {
+      // Bottom Nav & Top Controls
+      document.querySelectorAll(".b-nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".b-nav-btn").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          state.view = btn.dataset.view;
-          renderCategoryChips();
-          renderMainView();
+          state.tab = btn.dataset.tab;
+          renderChips();
+          renderContent();
         });
       });
 
-      document.getElementById("logo-home").addEventListener("click", () => {
-        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-        document.querySelector('.nav-item[data-view="home"]')?.classList.add("active");
-        state.view = "home";
-        state.category = "Все";
-        renderCategoryChips();
-        renderMainView();
+      document.getElementById("btn-logo").addEventListener("click", () => {
+        document.querySelectorAll(".b-nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelector('.b-nav-btn[data-tab="trends"]')?.classList.add("active");
+        state.tab = "trends";
+        state.chip = "Все тренды";
+        renderChips();
+        renderContent();
       });
 
-      document.getElementById("global-search").addEventListener("input", (e) => {
+      document.getElementById("btn-back").addEventListener("click", () => {
+        videoEl.pause();
+        state.tab = state.prevTab || "trends";
+        renderChips();
+        renderContent();
+      });
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
         state.search = e.target.value;
-        if (state.view === "watch") state.view = state.prevView || "home";
-        renderMainView();
+        if (state.tab === "watch") state.tab = state.prevTab || "trends";
+        renderContent();
       });
 
-      document.getElementById("btn-toggle-rail").addEventListener("click", () => {
-        document.getElementById("app-shell").classList.toggle("no-rightrail");
-      });
-
-      document.getElementById("btn-back-feed").addEventListener("click", () => {
-        state.view = state.prevView || "home";
-        state.isPlaying = false;
-        renderCategoryChips();
-        renderMainView();
-      });
-
-      document.getElementById("btn-player-play").addEventListener("click", togglePlayState);
-      document.getElementById("btn-mini-play").addEventListener("click", togglePlayState);
-
-      document.getElementById("player-scrubber").addEventListener("input", (e) => {
-        state.progress = Number(e.target.value);
-      });
-
-      document.getElementById("btn-watch-sub").addEventListener("click", () => {
-        const v = getVideo(state.activeVideoId);
+      document.getElementById("btn-like").addEventListener("click", () => {
+        const v = getVideoById(state.activeVideoId);
         if (!v) return;
-        if (state.subscribedIds.has(v.channelId)) {
-          state.subscribedIds.delete(v.channelId);
-          showToast("Подписка отменена");
-        } else {
-          state.subscribedIds.add(v.channelId);
-          showToast("Вы подписались на канал!");
-        }
-        updateBadges();
-        renderSidebarCreators();
-        updateWatchActionButtons(v);
+        if (state.likedVideos.has(v.id)) state.likedVideos.delete(v.id);
+        else state.likedVideos.add(v.id);
+        refreshWatchButtons(v);
       });
 
-      document.getElementById("btn-watch-like").addEventListener("click", () => {
-        const v = getVideo(state.activeVideoId);
+      document.getElementById("btn-save").addEventListener("click", () => {
+        const v = getVideoById(state.activeVideoId);
         if (!v) return;
-        if (state.likedVideoIds.has(v.id)) state.likedVideoIds.delete(v.id);
-        else {
-          state.likedVideoIds.add(v.id);
-          showToast("Понравилось!");
-        }
-        updateWatchActionButtons(v);
-        renderTrending();
-      });
-
-      document.getElementById("btn-watch-save").addEventListener("click", () => {
-        const v = getVideo(state.activeVideoId);
-        if (!v) return;
-        if (state.savedVideoIds.has(v.id)) {
-          state.savedVideoIds.delete(v.id);
+        if (state.savedVideos.has(v.id)) {
+          state.savedVideos.delete(v.id);
           showToast("Удалено из избранного");
         } else {
-          state.savedVideoIds.add(v.id);
-          showToast("Сохранено в избранное");
+          state.savedVideos.add(v.id);
+          showToast("Добавлено в избранное");
         }
-        updateBadges();
-        updateWatchActionButtons(v);
+        refreshWatchButtons(v);
       });
 
-      document.getElementById("btn-watch-share").addEventListener("click", () => {
-        showToast("Ссылка на выпуск скопирована в буфер обмена");
+      document.getElementById("btn-sub").addEventListener("click", () => {
+        const v = getVideoById(state.activeVideoId);
+        if (!v) return;
+        if (state.subscribedChannels.has(v.channel)) {
+          state.subscribedChannels.delete(v.channel);
+          showToast("Подписка отменена");
+        } else {
+          state.subscribedChannels.add(v.channel);
+          showToast("Вы подписались на канал");
+        }
+        refreshWatchButtons(v);
       });
 
-      document.getElementById("btn-send-comment").addEventListener("click", () => {
-        const v = getVideo(state.activeVideoId);
-        const inp = document.getElementById("comment-input");
+      document.getElementById("btn-share").addEventListener("click", () => {
+        showToast("Ссылка на видео готова к отправке");
+      });
+
+      document.getElementById("btn-comment-send").addEventListener("click", () => {
+        const v = getVideoById(state.activeVideoId);
+        const inp = document.getElementById("comment-inp");
         const txt = inp.value.trim();
         if (!v || !txt) return;
         v.comments.unshift({ author: "Вы", text: txt });
         inp.value = "";
-        renderWatchComments(v);
-        showToast("Комментарий опубликован");
+        refreshComments(v);
+        showToast("Комментарий добавлен");
       });
 
-      // Chat
-      function sendChatMsg() {
-        const inp = document.getElementById("chat-input");
-        const txt = inp.value.trim();
-        if (!txt) return;
-        state.chatMessages.push({ user: "Вы", text: txt });
-        inp.value = "";
-        renderLiveChat();
-      }
-      document.getElementById("btn-send-chat").addEventListener("click", sendChatMsg);
-      document.getElementById("chat-input").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") sendChatMsg();
+      // Modal
+      const addModal = document.getElementById("add-modal");
+      document.getElementById("btn-open-modal").addEventListener("click", () => addModal.classList.add("open"));
+      document.getElementById("btn-close-modal").addEventListener("click", () => addModal.classList.remove("open"));
+      document.getElementById("btn-cancel-modal").addEventListener("click", () => addModal.classList.remove("open"));
+      document.getElementById("add-type").addEventListener("change", (e) => {
+        document.getElementById("video-url-field").style.display = e.target.value === "video" ? "block" : "none";
       });
 
-      // Publish Modal
-      const pubModal = document.getElementById("publish-modal");
-      document.getElementById("btn-open-publish").addEventListener("click", () => pubModal.classList.add("open"));
-      document.getElementById("btn-close-publish").addEventListener("click", () => pubModal.classList.remove("open"));
-      document.getElementById("btn-cancel-publish").addEventListener("click", () => pubModal.classList.remove("open"));
-      pubModal.addEventListener("click", (e) => {
-        if (e.target === pubModal) pubModal.classList.remove("open");
-      });
-
-      document.getElementById("publish-form").addEventListener("submit", (e) => {
+      document.getElementById("add-form").addEventListener("submit", (e) => {
         e.preventDefault();
-        const fmt = document.getElementById("pub-format").value;
-        const title = document.getElementById("pub-title").value.trim();
-        const cat = document.getElementById("pub-category").value;
-        const desc = document.getElementById("pub-desc").value.trim() || "Новый материал сообщества KINOSTREAM.";
+        const type = document.getElementById("add-type").value;
+        const title = document.getElementById("add-title").value.trim();
+        const url = document.getElementById("add-url").value.trim();
+        const desc = document.getElementById("add-desc").value.trim() || "Новый материал в KINOSTREAM.";
         if (!title) return;
 
-        if (fmt === "video") {
+        if (type === "video") {
           state.videos.unshift({
-            id: "v_" + Date.now(),
+            id: "vid_" + Date.now(),
             title,
-            channelId: "neon_stage",
-            category: cat,
-            duration: "06:15",
-            views: "1 тыс.",
+            channel: "Мой Канал",
+            avatar: "МК",
+            color: "#f43f5e",
+            category: "Кино и Сериалы",
+            duration: "HD",
+            views: "1.2 тыс.",
             likes: 1,
-            isLive: false,
-            isShort: false,
-            gradient: "linear-gradient(135deg, #1e293b 0%, #be123c 55%, #4338ca 100%)",
+            isTrend: true,
+            url: url || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+            poster: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
             desc,
             comments: []
           });
-          showToast("Видео добавлено в медиахаб!");
+          showToast("Видео добавлено!");
         } else {
           state.posts.unshift({
-            id: "p_" + Date.now(),
-            authorId: "neon_stage",
+            id: "post_" + Date.now(),
+            author: "Мой Канал",
+            avatar: "МК",
+            color: "#8b5cf6",
             time: "Только что",
             text: `${title} — ${desc}`,
-            attachedVideoId: null,
+            videoId: state.videos[0]?.id || null,
             likes: 1,
-            comments: []
+            liked: false
           });
-          showToast("Пост опубликован в соц-ленте!");
+          showToast("Пост добавлен в ленту!");
         }
 
         e.target.reset();
-        pubModal.classList.remove("open");
-        updateBadges();
-        renderTrending();
-        renderMainView();
+        addModal.classList.remove("open");
+        renderContent();
       });
 
-      // Playback progress tick
-      setInterval(() => {
-        if (state.view === "watch" && state.isPlaying) {
-          state.progress = (state.progress + 0.5) % 100;
-          document.getElementById("player-scrubber").value = String(state.progress);
-          const totalSec = 260;
-          const curSec = Math.floor((state.progress / 100) * totalSec);
-          const mm = String(Math.floor(curSec / 60)).padStart(2, "0");
-          const ss = String(curSec % 60).padStart(2, "0");
-          document.getElementById("player-time").textContent = `${mm}:${ss} / 04:20`;
-        }
-      }, 250);
-
-      // Boot
-      updateBadges();
-      renderSidebarCreators();
-      renderCategoryChips();
-      renderLiveChat();
-      renderTrending();
-      renderMainView();
+      // Init
+      renderChips();
+      renderContent();
     })();
   </script>
 </body>
