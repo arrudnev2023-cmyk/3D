@@ -1,791 +1,1704 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ГЕНЕЗИС: ВСЕЛЕННАЯ</title>
-<style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #040611;
-    color: #f0f5ff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  #worldCanvas {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    touch-action: none;
-  }
-  #topHud {
-    position: fixed;
-    left: 10px;
-    top: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    z-index: 10;
-    pointer-events: none;
-  }
-  .hudBox {
-    background: rgba(10, 15, 34, 0.88);
-    border: 1px solid rgba(120, 180, 255, 0.28);
-    border-radius: 14px;
-    padding: 8px 12px;
-  }
-  .hudTitle {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1.1px;
-    color: #93a8d8;
-    font-weight: 800;
-  }
-  .hudVal {
-    font-size: 18px;
-    font-weight: 900;
-    color: #ffffff;
-    line-height: 1.15;
-  }
-  .hudSub {
-    font-size: 11px;
-    color: #ffd166;
-    font-weight: 700;
-    margin-top: 2px;
-  }
-  .topBtns {
-    display: flex;
-    gap: 6px;
-    pointer-events: auto;
-  }
-  .smallBtn {
-    height: 40px;
-    padding: 0 11px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(10, 15, 34, 0.9);
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  #hintBar {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: 84px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #cfe0ff;
-    background: rgba(8, 12, 28, 0.78);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 999px;
-    padding: 6px 12px;
-    pointer-events: none;
-    z-index: 10;
-  }
-  #dock {
-    position: fixed;
-    left: 8px;
-    right: 8px;
-    bottom: 10px;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    z-index: 10;
-  }
-  .toolBtn {
-    border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(12, 18, 40, 0.92);
-    color: #dce7ff;
-    border-radius: 14px;
-    padding: 8px 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .toolBtn.active {
-    border-color: #00f5d4;
-    background: rgba(0, 245, 212, 0.18);
-    color: #ffffff;
-  }
-  .toolIcon {
-    font-size: 18px;
-    line-height: 1.1;
-  }
-  .toolName {
-    font-size: 10px;
-    font-weight: 800;
-    line-height: 1.1;
-    text-align: center;
-  }
-  .toolCost {
-    font-size: 9px;
-    color: #ffd166;
-    font-weight: 700;
-  }
-  #introScreen {
-    position: fixed;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(4, 6, 17, 0.88);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 30;
-  }
-  #introScreen.hide {
-    display: none;
-  }
-  .introCard {
-    width: 100%;
-    max-width: 380px;
-    background: #101836;
-    border: 1px solid rgba(0, 245, 212, 0.35);
-    border-radius: 22px;
-    padding: 22px 18px;
-    text-align: center;
-  }
-  .introTitle {
-    margin: 0 0 8px;
-    font-size: 28px;
-    font-weight: 900;
-    color: #ffffff;
-  }
-  .introText {
-    margin: 0 0 16px;
-    font-size: 13px;
-    line-height: 1.45;
-    color: #c7d5f5;
-  }
-  .bigBangBtn {
-    width: 100%;
-    height: 52px;
-    border: none;
-    border-radius: 16px;
-    background: linear-gradient(90deg, #ff9f1c, #ff2a85, #00f5d4);
-    color: #070a16;
-    font-size: 15px;
-    font-weight: 950;
-    cursor: pointer;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINOSTREAM // Медиаплатформа, Видеохаб и Социальная Лента</title>
+  <style>
+    :root {
+      --bg-app: #090b10;
+      --bg-surface: #111520;
+      --bg-elevated: #181e2e;
+      --bg-hover: #21293f;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(244, 63, 94, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.14);
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-rows: 60px 1fr;
+      grid-template-columns: 236px 1fr 310px;
+      grid-template-areas:
+        "header header header"
+        "sidebar main rightrail";
+      min-height: 100vh;
+    }
+
+    .shell.no-rightrail {
+      grid-template-columns: 236px 1fr 0px;
+    }
+    .shell.no-rightrail .rightrail {
+      display: none;
+    }
+
+    /* Header */
+    header.topbar {
+      grid-area: header;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      background: rgba(9, 11, 16, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f43f5e, #9333ea);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.4);
+    }
+
+    .logo-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #fda4af;
+      background: var(--accent-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 500px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px 8px 38px;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      outline: none;
+      transition: all 0.18s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: rgba(148, 163, 184, 0.32);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn.subscribed {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Left Sidebar */
+    aside.sidebar {
+      grid-area: sidebar;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    .nav-group-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      padding: 0 10px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .creator-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+
+    .creator-mini:hover {
+      background: var(--bg-elevated);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .avatar.sm {
+      width: 26px;
+      height: 26px;
+      font-size: 0.68rem;
+    }
+
+    .avatar.lg {
+      width: 48px;
+      height: 48px;
+      font-size: 1.05rem;
+    }
+
+    /* Main Content Area */
+    main.main-col {
+      grid-area: main;
+      padding: 18px 22px 48px;
+      min-width: 0;
+    }
+
+    /* Category Pills */
+    .chips-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chips-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+    .chips-bar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+
+    .chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .chip:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Video Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .video-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244, 63, 94, 0.42);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .thumb-badge-live {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #e11d48;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.06em;
+    }
+
+    .thumb-duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(5, 7, 12, 0.85);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .video-meta {
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .video-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Watch Stage */
+    .watch-stage {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .watch-stage.active {
+      display: flex;
+    }
+
+    .player-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #05070d;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .player-canvas-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .play-pulse {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(244, 63, 94, 0.9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 0 35px rgba(244, 63, 94, 0.6);
+      border: none;
+      transition: transform 0.16s;
+      margin-bottom: 12px;
+      z-index: 4;
+    }
+    .play-pulse:hover {
+      transform: scale(1.07);
+    }
+
+    .player-bar {
+      position: relative;
+      z-index: 5;
+      background: linear-gradient(to top, rgba(5, 7, 13, 0.95), rgba(5, 7, 13, 0.55));
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .player-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Social Feed Posts */
+    .post-composer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 76px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      resize: vertical;
+      outline: none;
+    }
+    .textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .post-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .post-body {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .post-attach {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .post-attach:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .post-footer {
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Right Rail (Live Chat / Trending / Queue) */
+    aside.rightrail {
+      grid-area: rightrail;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    .rail-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chat-msg {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      line-height: 1.38;
+    }
+
+    .chat-user {
+      font-weight: 700;
+      color: #93c5fd;
+      margin-right: 5px;
+    }
+
+    .comment-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .comment-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 18px;
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    .modal-box {
+      width: min(520px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .input, select.input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .input:focus, select.input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .shell {
+        grid-template-columns: 200px 1fr 260px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "header"
+          "main";
+      }
+      aside.sidebar, aside.rightrail {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body>
-<canvas id="worldCanvas"></canvas>
+  <div class="shell" id="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="logo" id="logo-home">
+        <div class="logo-mark">▶</div>
+        <span>KINOSTREAM</span>
+        <span class="logo-tag">HUB + SOCIAL</span>
+      </div>
 
-<div id="topHud">
-  <div class="hudBox">
-    <div class="hudTitle">Энергия созидания</div>
-    <div class="hudVal">✨ <span id="energyVal">250</span></div>
-    <div class="hudSub">🪐 <span id="planetCount">0</span> • 🌱 <span id="lifeCount">0</span></div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search" class="search-input" placeholder="Поиск шоу, стримов, авторов и постов..." />
+      </div>
+
+      <div class="header-actions">
+        <button class="btn primary" id="btn-open-publish">＋ Опубликовать</button>
+        <button class="btn" id="btn-toggle-rail" title="Скрыть/показать правую панель">💬 Чат и Тренды</button>
+      </div>
+    </header>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="nav-group-title">Навигация</div>
+        <button class="nav-item active" data-view="home">
+          <span>🏠 Главная лента</span>
+        </button>
+        <button class="nav-item" data-view="shorts">
+          <span>⚡ Моменты / Клипы</span>
+          <span class="nav-badge" id="badge-clips">4</span>
+        </button>
+        <button class="nav-item" data-view="social">
+          <span>🌐 Соц-лента (Посты)</span>
+          <span class="nav-badge" id="badge-posts">3</span>
+        </button>
+        <button class="nav-item" data-view="subscriptions">
+          <span>🔔 Подписки</span>
+          <span class="nav-badge" id="badge-subs">0</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <span>📚 Избранное и История</span>
+          <span class="nav-badge" id="badge-saved">0</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="nav-group-title">Популярные каналы</div>
+        <div id="sidebar-creators"></div>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <main class="main-col">
+      <!-- Category Filter Chips (for video feed) -->
+      <div class="chips-bar" id="category-chips"></div>
+
+      <!-- Feed Container -->
+      <div id="feed-container"></div>
+
+      <!-- Watch Stage (Video Player + Comments) -->
+      <section class="watch-stage" id="watch-stage">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="btn" id="btn-back-feed">← Назад в ленту</button>
+          <span id="watch-category-pill" class="chip active" style="cursor:default;">Категория</span>
+        </div>
+
+        <div class="player-box" id="player-box">
+          <div class="player-canvas-layer" id="player-visual">
+            <button class="play-pulse" id="btn-player-play">▶</button>
+            <div id="player-overlay-title" style="font-size:1.25rem; font-weight:800; text-shadow:0 2px 14px rgba(0,0,0,0.8);"></div>
+            <div id="player-overlay-sub" style="font-size:0.82rem; color:#e2e8f0; margin-top:4px; opacity:0.9;"></div>
+          </div>
+          <div class="player-bar">
+            <input type="range" id="player-scrubber" class="scrubber" min="0" max="100" value="0" />
+            <div class="player-controls-row">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button class="btn" id="btn-mini-play" style="padding:4px 9px; font-size:0.74rem;">▶ Играть</button>
+                <span id="player-time">00:00 / 04:20</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="player-status-badge" style="color:#34d399;">● HD 60FPS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h1 id="watch-title" style="font-size:1.18rem; font-weight:800; line-height:1.35;"></h1>
+          <div class="action-bar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="avatar" id="watch-avatar">KS</div>
+              <div>
+                <div id="watch-channel" style="font-size:0.9rem; font-weight:700;"></div>
+                <div id="watch-stats" style="font-size:0.75rem; color:var(--text-secondary);"></div>
+              </div>
+              <button class="btn primary" id="btn-watch-sub" style="margin-left:8px;">Подписаться</button>
+            </div>
+
+            <div class="action-group">
+              <button class="btn" id="btn-watch-like">👍 <span id="watch-likes-count">0</span></button>
+              <button class="btn" id="btn-watch-save">🔖 В избранное</button>
+              <button class="btn" id="btn-watch-share">🔗 Поделиться</button>
+            </div>
+          </div>
+          <p id="watch-desc" style="margin-top:12px; font-size:0.84rem; color:#cbd5e1; line-height:1.55;"></p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:10px;">
+            Комментарии (<span id="watch-comments-count">0</span>)
+          </h3>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input type="text" id="comment-input" class="input" placeholder="Напишите комментарий к выпуску..." />
+            <button class="btn primary" id="btn-send-comment">Отправить</button>
+          </div>
+          <div id="watch-comments-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT RAIL (LIVE CHAT + TRENDING) -->
+    <aside class="rightrail" id="rightrail">
+      <div>
+        <div class="rail-title">
+          <span>🔴 Живой чат премьеры</span>
+          <span style="color:#34d399; font-family:var(--font-mono); font-size:0.68rem;">1 428 онлайн</span>
+        </div>
+        <div class="chat-box" id="live-chat-box" style="margin-top:8px;"></div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="chat-input" class="input" placeholder="Сообщение в чат..." />
+          <button class="btn primary" id="btn-send-chat" style="padding:7px 10px;">➤</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px;">
+        <div class="rail-title" style="margin-bottom:8px;">
+          <span>🔥 В тренде сейчас</span>
+        </div>
+        <div id="trending-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </aside>
   </div>
-  <div class="topBtns">
-    <button id="bangAgainBtn" class="smallBtn" type="button">💥 Взрыв</button>
-    <button id="soundToggle" class="smallBtn" type="button">🔊</button>
+
+  <!-- PUBLISH MODAL -->
+  <div class="modal-bg" id="publish-modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:1rem; font-weight:800;">Создать новый релиз или пост</h3>
+        <button class="btn" id="btn-close-publish">✕</button>
+      </div>
+      <form id="publish-form">
+        <div class="field">
+          <label>Формат публикации</label>
+          <select id="pub-format" class="input">
+            <option value="video">🎬 Видео / Шоу в медиахаб</option>
+            <option value="post">🌐 Пост в социальную ленту</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Заголовок / Тема</label>
+          <input type="text" id="pub-title" class="input" placeholder="Например: Разбор финального сезона Кибер-Рейда" required />
+        </div>
+        <div class="field">
+          <label>Категория</label>
+          <select id="pub-category" class="input">
+            <option value="Кино и Сериалы">Кино и Сериалы</option>
+            <option value="Гейминг и Киберспорт">Гейминг и Киберспорт</option>
+            <option value="Музыка и Шоу">Музыка и Шоу</option>
+            <option value="Технологии и Наука">Технологии и Наука</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Описание или текст поста</label>
+          <textarea id="pub-desc" class="textarea" placeholder="Расскажите зрителям о чём этот материал..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" id="btn-cancel-publish">Отмена</button>
+          <button type="submit" class="btn primary">Опубликовать</button>
+        </div>
+      </form>
+    </div>
   </div>
-</div>
 
-<div id="hintBar">Тапни по космосу, чтобы создать планету или заселить её</div>
+  <div class="toast" id="toast"></div>
 
-<div id="dock">
-  <button class="toolBtn active" data-tool="planet" type="button">
-    <span class="toolIcon">🪐</span>
-    <span class="toolName">Планета</span>
-    <span class="toolCost">40 ✨</span>
-  </button>
-  <button class="toolBtn" data-tool="ocean" type="button">
-    <span class="toolIcon">🌊</span>
-    <span class="toolName">Океаны</span>
-    <span class="toolCost">30 ✨</span>
-  </button>
-  <button class="toolBtn" data-tool="life" type="button">
-    <span class="toolIcon">🌿</span>
-    <span class="toolName">Жизнь</span>
-    <span class="toolCost">45 ✨</span>
-  </button>
-  <button class="toolBtn" data-tool="civ" type="button">
-    <span class="toolIcon">🏙️</span>
-    <span class="toolName">Города</span>
-    <span class="toolCost">70 ✨</span>
-  </button>
-  <button class="toolBtn" data-tool="meteor" type="button">
-    <span class="toolIcon">☄️</span>
-    <span class="toolName">Метеор</span>
-    <span class="toolCost">+25 ✨</span>
-  </button>
-</div>
+  <script>
+    (() => {
+      "use strict";
 
-<div id="introScreen">
-  <div class="introCard">
-    <h1 class="introTitle">ГЕНЕЗИС</h1>
-    <p class="introText">Запусти Большой взрыв, разбросай спиральные галактики, лепи планеты, наполняй их водой, лесами и городами — и наблюдай, как оживает твоя Вселенная.</p>
-    <button id="startBangBtn" class="bigBangBtn" type="button">💥 БОЛЬШОЙ ВЗРЫВ</button>
-  </div>
-</div>
+      const CATEGORIES = [
+        "Все",
+        "Кино и Сериалы",
+        "Гейминг и Киберспорт",
+        "Музыка и Шоу",
+        "Технологии и Наука"
+      ];
 
-<script>
-(function() {
-  var canvas = document.getElementById("worldCanvas");
-  var ctx = canvas ? canvas.getContext("2d") : null;
+      const CREATORS = [
+        { id: "neon_stage", name: "NEON STAGE", handle: "@neonstage", color: "#e11d48", subs: "420K" },
+        { id: "pixel_arena", name: "PIXEL ARENA", handle: "@pixelarena", color: "#2563eb", subs: "890K" },
+        { id: "synth_wave", name: "SYNTHWAVE FM", handle: "@synthwavefm", color: "#9333ea", subs: "315K" },
+        { id: "future_lab", name: "FUTURE LAB", handle: "@futurelab", color: "#059669", subs: "540K" }
+      ];
 
-  var energyEl = document.getElementById("energyVal");
-  var planetEl = document.getElementById("planetCount");
-  var lifeEl = document.getElementById("lifeCount");
-  var hintBar = document.getElementById("hintBar");
-  var introScreen = document.getElementById("introScreen");
-  var startBangBtn = document.getElementById("startBangBtn");
-  var bangAgainBtn = document.getElementById("bangAgainBtn");
-  var soundToggle = document.getElementById("soundToggle");
-  var toolButtons = document.querySelectorAll(".toolBtn");
-
-  var W = 360;
-  var H = 640;
-  function resizeAll() {
-    W = window.innerWidth || document.documentElement.clientWidth || 360;
-    H = window.innerHeight || document.documentElement.clientHeight || 640;
-    if (W < 220) W = 360;
-    if (H < 260) H = 640;
-    var dpr = window.devicePixelRatio || 1;
-    if (dpr > 2) dpr = 2;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    if (ctx && ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resizeAll();
-  window.addEventListener("resize", resizeAll);
-
-  var soundOn = true;
-  var actx = null;
-  function playFX(f1, f2, dur, vol) {
-    if (!soundOn) return;
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!actx) actx = new AC();
-      if (actx.state === "suspended" && actx.resume) actx.resume();
-      var now = actx.currentTime;
-      var osc = actx.createOscillator();
-      var g = actx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(f1 || 300, now);
-      if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(35, f2), now + (dur || 0.14));
-      g.gain.setValueAtTime(vol || 0.05, now);
-      g.gain.exponentialRampToValueAtTime(0.0005, now + (dur || 0.14));
-      osc.connect(g);
-      g.connect(actx.destination);
-      osc.start(now);
-      osc.stop(now + (dur || 0.14));
-    } catch (e) {}
-  }
-
-  var selectedTool = "planet";
-  var costs = { planet: 40, ocean: 30, life: 45, civ: 70, meteor: 0 };
-  var hints = {
-    planet: "Тапни в пустом месте, чтобы родилась новая планета",
-    ocean: "Тапни по планете, чтобы наполнить её океанами",
-    life: "Тапни по планете с водой, чтобы появились леса и жизнь",
-    civ: "Тапни по живой планете, чтобы зажглись города и спутники",
-    meteor: "Тапни куда угодно — метеорит принесёт энергию или встряхнёт мир"
-  };
-
-  for (var b = 0; b < toolButtons.length; b++) {
-    (function(btn) {
-      btn.onclick = function(e) {
-        e.stopPropagation();
-        selectedTool = btn.getAttribute("data-tool") || "planet";
-        for (var k = 0; k < toolButtons.length; k++) {
-          toolButtons[k].className = (toolButtons[k].getAttribute("data-tool") === selectedTool)
-            ? "toolBtn active"
-            : "toolBtn";
-        }
-        hintBar.textContent = hints[selectedTool] || "";
-        playFX(480, 640, 0.08, 0.04);
+      const state = {
+        view: "home", // home | shorts | social | subscriptions | library | watch
+        prevView: "home",
+        category: "Все",
+        search: "",
+        activeVideoId: null,
+        isPlaying: false,
+        progress: 0, // 0..100
+        subscribedIds: new Set(["neon_stage"]),
+        likedVideoIds: new Set(),
+        savedVideoIds: new Set(),
+        historyIds: [],
+        likedPostIds: new Set(),
+        videos: [
+          {
+            id: "v1",
+            title: "Большой Ночной Шоу-Марафон: Премьеры года и закулисье",
+            channelId: "neon_stage",
+            category: "Музыка и Шоу",
+            duration: "14:28",
+            views: "184 тыс.",
+            likes: 14200,
+            isLive: true,
+            isShort: false,
+            gradient: "linear-gradient(135deg, #4c0519 0%, #881337 45%, #312e81 100%)",
+            desc: "Прямой эфир с гостями, живым звуком, разбором громких релизов и интерактивным голосованием зрителей.",
+            comments: [
+              { author: "Артём К.", text: "Звук просто пушка, ждём следующий гостевой блок!" },
+              { author: "Мария В.", text: "Смотрю с самого начала стрима, атмосфера топ." }
+            ]
+          },
+          {
+            id: "v2",
+            title: "Финал Турнира APEX: Невероятный камбэк на последнем раунде",
+            channelId: "pixel_arena",
+            category: "Гейминг и Киберспорт",
+            duration: "22:10",
+            views: "512 тыс.",
+            likes: 38900,
+            isLive: false,
+            isShort: false,
+            gradient: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #06b6d4 100%)",
+            desc: "Полный разбор решающей карты гранд-финала, тактические замены и эмоции команд в студии.",
+            comments: [
+              { author: "Данил_Pro", text: "Момент на 18-й минуте — это просто история киберспорта." }
+            ]
+          },
+          {
+            id: "v3",
+            title: "Ночной Синт-Сет над Мегаполисом (4K Visual Loop)",
+            channelId: "synth_wave",
+            category: "Музыка и Шоу",
+            duration: "08:45",
+            views: "96 тыс.",
+            likes: 8740,
+            isLive: false,
+            isShort: false,
+            gradient: "linear-gradient(135deg, #2e1065 0%, #701a75 50%, #f43f5e 100%)",
+            desc: "Атмосферный электронный микс для работы, вечерних поездок и отдыха.",
+            comments: []
+          },
+          {
+            id: "v4",
+            title: "Как устроены современные киностудии и виртуальные павильоны",
+            channelId: "future_lab",
+            category: "Технологии и Наука",
+            duration: "11:52",
+            views: "241 тыс.",
+            likes: 19300,
+            isLive: false,
+            isShort: false,
+            gradient: "linear-gradient(135deg, #064e3b 0%, #047857 50%, #0ea5e9 100%)",
+            desc: "Показываем, как гигантские LED-экраны, трекинг камер и рендер в реальном времени меняют съёмки кино.",
+            comments: []
+          },
+          {
+            id: "v5",
+            title: "Топ-5 пасхалок в культовых сериалах за 60 секунд",
+            channelId: "neon_stage",
+            category: "Кино и Сериалы",
+            duration: "00:59",
+            views: "730 тыс.",
+            likes: 64100,
+            isLive: false,
+            isShort: true,
+            gradient: "linear-gradient(135deg, #7c2d12 0%, #dc2626 55%, #f59e0b 100%)",
+            desc: "Короткий вертикальный разбор деталей, которые заметили только самые внимательные фанаты.",
+            comments: []
+          },
+          {
+            id: "v6",
+            title: "Секретный трюк скорости в новом патче — проверь прямо сейчас!",
+            channelId: "pixel_arena",
+            category: "Гейминг и Киберспорт",
+            duration: "00:47",
+            views: "418 тыс.",
+            likes: 31200,
+            isLive: false,
+            isShort: true,
+            gradient: "linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #ec4899 100%)",
+            desc: "Быстрый гайд на 45 секунд с замедленным повтором и таймингами.",
+            comments: []
+          },
+          {
+            id: "v7",
+            title: "Аналоговый синтезатор против нейросети: слепой тест звука",
+            channelId: "synth_wave",
+            category: "Музыка и Шоу",
+            duration: "00:54",
+            views: "153 тыс.",
+            likes: 12050,
+            isLive: false,
+            isShort: true,
+            gradient: "linear-gradient(135deg, #3b0764 0%, #9333ea 55%, #38bdf8 100%)",
+            desc: "Угадаешь ли ты, где звучит живое железо, а где алгоритмы?",
+            comments: []
+          },
+          {
+            id: "v8",
+            title: "Микро-эксперимент с катушкой Тесла в замедленной съёмке",
+            channelId: "future_lab",
+            category: "Технологии и Наука",
+            duration: "00:51",
+            views: "289 тыс.",
+            likes: 22400,
+            isLive: false,
+            isShort: true,
+            gradient: "linear-gradient(135deg, #083344 0%, #0284c7 55%, #34d399 100%)",
+            desc: "Высоковольтные разряды на 1000 кадров в секунду.",
+            comments: []
+          }
+        ],
+        posts: [
+          {
+            id: "p1",
+            authorId: "neon_stage",
+            time: "25 мин назад",
+            text: "Готовим специальный новогодний выпуск нашего шоу! Какой фильм или сериал года обязательно нужно разобрать в эфире?",
+            attachedVideoId: "v1",
+            likes: 342,
+            comments: ["Однозначно разбор финальных эпизодов и саундтрека!"]
+          },
+          {
+            id: "p2",
+            authorId: "pixel_arena",
+            time: "2 часа назад",
+            text: "Обновили турнирную сетку и открыли голосование за MVP сезона. Делитесь прогнозами в комментариях!",
+            attachedVideoId: "v2",
+            likes: 618,
+            comments: ["MVP забирает капитан после того клатча!"]
+          },
+          {
+            id: "p3",
+            authorId: "future_lab",
+            time: "5 часов назад",
+            text: "Собрали подборку лучших технологических решений в кино и играх за этот год. Смотрите новый выпуск и сохраняйте в избранное.",
+            attachedVideoId: "v4",
+            likes: 495,
+            comments: []
+          }
+        ],
+        chatMessages: [
+          { user: "Макс_Лайв", text: "Всем привет из чата! Какой трек сейчас играет?" },
+          { user: "София", text: "Визуал просто космос, залипла на весь эфир ✨" },
+          { user: "Игорь_99", text: "Голосую за разбор киноновинок в следующем блоке!" }
+        ]
       };
-    })(toolButtons[b]);
-  }
 
-  var energy = 260;
-  var passiveAcc = 0;
-  var shake = 0;
-  var time = 0;
-  var bangWave = null;
+      // ==================== HELPERS ====================
+      const getCreator = (id) => CREATORS.find((c) => c.id === id) || CREATORS[0];
+      const getVideo = (id) => state.videos.find((v) => v.id === id);
 
-  var stars = [];
-  for (var s = 0; s < 80; s++) {
-    stars.push({
-      x: Math.random() * 1400,
-      y: Math.random() * 1400,
-      r: Math.random() * 1.6 + 0.4,
-      a: Math.random() * 0.6 + 0.15
-    });
-  }
-
-  var galaxies = [];
-  var planets = [];
-  var particles = [];
-  var popups = [];
-
-  var pal = [
-    ["#ff6b6b", "#c44569"],
-    ["#4ecdc4", "#1a535c"],
-    ["#ffd166", "#f77f00"],
-    ["#a29bfe", "#5f27cd"],
-    ["#48dbfb", "#0984e3"],
-    ["#ff9ff3", "#f368e0"]
-  ];
-
-  function addPopup(x, y, txt, col) {
-    popups.push({ x: x, y: y, txt: txt, col: col || "#ffd166", life: 1.0 });
-  }
-
-  function spawnBurst(x, y, col, count) {
-    var n = count || 16;
-    for (var i = 0; i < n; i++) {
-      var ang = Math.random() * Math.PI * 2;
-      var spd = 40 + Math.random() * 220;
-      particles.push({
-        x: x,
-        y: y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        r: Math.random() * 3.2 + 1.2,
-        col: col || "#00f5d4",
-        life: 0.55 + Math.random() * 0.45
-      });
-    }
-  }
-
-  function triggerBigBang() {
-    introScreen.className = "hide";
-    var cx = W * 0.5;
-    var cy = H * 0.46;
-    shake = 18;
-    bangWave = { x: cx, y: cy, r: 10, maxR: Math.max(W, H) * 1.2 };
-    galaxies = [];
-    planets = [];
-    particles = [];
-    popups = [];
-    energy = Math.max(energy, 260);
-
-    var gColors = ["#74b9ff", "#fd79a8", "#ffeaa7", "#81ecec", "#a29bfe", "#ff7675"];
-    for (var g = 0; g < 6; g++) {
-      var baseAng = (g * Math.PI * 2) / 6 + Math.random() * 0.4;
-      var dist = Math.min(W, H) * (0.2 + Math.random() * 0.22);
-      galaxies.push({
-        x: cx,
-        y: cy,
-        tx: cx + Math.cos(baseAng) * dist,
-        ty: cy + Math.sin(baseAng) * dist,
-        r: 26 + Math.random() * 18,
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.35),
-        col: gColors[g % gColors.length],
-        arms: 3
-      });
-    }
-
-    // Create 2 starter planets automatically so the user can immediately populate them
-    createPlanet(cx - Math.min(W, H) * 0.18, cy - 20, true);
-    createPlanet(cx + Math.min(W, H) * 0.19, cy + 25, true);
-
-    spawnBurst(cx, cy, "#ffd166", 36);
-    spawnBurst(cx, cy, "#00f5d4", 28);
-    addPopup(cx, cy - 30, "💥 БОЛЬШОЙ ВЗРЫВ!", "#ffd166");
-    playFX(90, 680, 0.45, 0.08);
-    updateCounters();
-  }
-
-  function createPlanet(x, y, freeStarter) {
-    if (!freeStarter) {
-      if (energy < costs.planet) {
-        addPopup(x, y - 14, "Нужно " + costs.planet + " ✨", "#ff6b6b");
-        return;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
       }
-      energy -= costs.planet;
-    }
-    var pair = pal[planets.length % pal.length];
-    var p = {
-      x: x,
-      y: y,
-      r: 20 + Math.random() * 10,
-      c1: pair[0],
-      c2: pair[1],
-      hasOcean: false,
-      hasLife: false,
-      hasCiv: false,
-      ring: Math.random() > 0.62,
-      spin: Math.random() * Math.PI * 2,
-      shipAng: Math.random() * Math.PI * 2,
-      pop: 0
-    };
-    planets.push(p);
-    spawnBurst(x, y, p.c1, 16);
-    addPopup(x, y - p.r - 8, "🪐 Новая планета", "#00f5d4");
-    playFX(240, 520, 0.16, 0.05);
-    updateCounters();
-  }
 
-  function findPlanetAt(x, y) {
-    for (var i = planets.length - 1; i >= 0; i--) {
-      var p = planets[i];
-      var d = Math.hypot(x - p.x, y - p.y);
-      if (d <= p.r + 18) return p;
-    }
-    return null;
-  }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[m]));
+      }
 
-  function applyToolAt(x, y) {
-    if (selectedTool === "planet") {
-      createPlanet(x, y, false);
-      return;
-    }
+      function updateBadges() {
+        const clipsCount = state.videos.filter((v) => v.isShort).length;
+        document.getElementById("badge-clips").textContent = String(clipsCount);
+        document.getElementById("badge-posts").textContent = String(state.posts.length);
+        document.getElementById("badge-subs").textContent = String(state.subscribedIds.size);
+        document.getElementById("badge-saved").textContent = String(state.savedVideoIds.size);
+      }
 
-    if (selectedTool === "meteor") {
-      energy += 25;
-      spawnBurst(x, y, "#ff9f1c", 18);
-      addPopup(x, y - 12, "☄️ +25 ✨", "#ffd166");
-      shake = 6;
-      playFX(520, 140, 0.15, 0.05);
-      var hit = findPlanetAt(x, y);
-      if (hit && hit.hasCiv) {
-        hit.hasCiv = false;
-        addPopup(hit.x, hit.y - hit.r - 12, "💥 Города задеты!", "#ff6b6b");
-      }
-      updateCounters();
-      return;
-    }
+      // ==================== RENDERERS ====================
+      function renderSidebarCreators() {
+        const wrap = document.getElementById("sidebar-creators");
+        wrap.innerHTML = CREATORS.map((c) => {
+          const isSub = state.subscribedIds.has(c.id);
+          return `
+            <div class="creator-mini" data-creator="${c.id}">
+              <div class="avatar sm" style="background:${c.color};">${c.name.slice(0, 2)}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:0.8rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.name)}</div>
+                <div style="font-size:0.68rem; color:var(--text-secondary);">${c.subs} • ${isSub ? "✓ Вы подписаны" : "Канал"}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
 
-    var target = findPlanetAt(x, y);
-    if (!target) {
-      addPopup(x, y - 10, "Нажми на планету!", "#93a8d8");
-      return;
-    }
+        wrap.querySelectorAll(".creator-mini").forEach((el) => {
+          el.addEventListener("click", () => {
+            const cid = el.dataset.creator;
+            if (state.subscribedIds.has(cid)) {
+              state.subscribedIds.delete(cid);
+              showToast("Вы отписались от канала");
+            } else {
+              state.subscribedIds.add(cid);
+              showToast("Вы подписались на канал!");
+            }
+            updateBadges();
+            renderSidebarCreators();
+            if (state.activeVideoId) updateWatchActionButtons(getVideo(state.activeVideoId));
+          });
+        });
+      }
 
-    if (selectedTool === "ocean") {
-      if (target.hasOcean) {
-        addPopup(target.x, target.y - target.r - 8, "Океан уже есть", "#48dbfb");
-        return;
+      function renderCategoryChips() {
+        const bar = document.getElementById("category-chips");
+        const showChips = state.view === "home" || state.view === "shorts" || state.view === "subscriptions";
+        bar.style.display = showChips ? "flex" : "none";
+        if (!showChips) return;
+
+        bar.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.category === cat ? "active" : "";
+          return `<button class="chip ${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+        }).join("");
+
+        bar.querySelectorAll(".chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.category = btn.dataset.cat;
+            renderCategoryChips();
+            renderMainView();
+          });
+        });
       }
-      if (energy < costs.ocean) {
-        addPopup(target.x, target.y - target.r - 8, "Нужно " + costs.ocean + " ✨", "#ff6b6b");
-        return;
+
+      function renderVideoCard(v) {
+        const creator = getCreator(v.channelId);
+        return `
+          <article class="video-card" data-vid="${v.id}">
+            <div class="thumb">
+              <div class="thumb-art" style="background:${v.gradient};">
+                ${v.isLive ? `<span class="thumb-badge-live">● ЭФИР</span>` : ""}
+                <div style="font-size:1.5rem; margin-bottom:6px;">${v.isShort ? "⚡" : "🎬"}</div>
+                <div style="font-size:0.74rem; font-weight:700; opacity:0.92; max-width:90%;">${escapeHtml(v.category)}</div>
+                <span class="thumb-duration">${escapeHtml(v.duration)}</span>
+              </div>
+            </div>
+            <div class="video-meta">
+              <div class="avatar" style="background:${creator.color};">${creator.name.slice(0, 2)}</div>
+              <div style="min-width:0; flex:1;">
+                <div class="video-title">${escapeHtml(v.title)}</div>
+                <div class="video-sub">${escapeHtml(creator.name)}</div>
+                <div class="video-sub">${escapeHtml(v.views)} просмотров • 👍 ${v.likes.toLocaleString("ru-RU")}</div>
+              </div>
+            </div>
+          </article>
+        `;
       }
-      energy -= costs.ocean;
-      target.hasOcean = true;
-      spawnBurst(target.x, target.y, "#48dbfb", 18);
-      addPopup(target.x, target.y - target.r - 10, "🌊 Океаны!", "#48dbfb");
-      playFX(320, 620, 0.16, 0.05);
-    } else if (selectedTool === "life") {
-      if (!target.hasOcean) {
-        addPopup(target.x, target.y - target.r - 10, "Сначала добавь 🌊 Океаны", "#48dbfb");
-        return;
+
+      function attachVideoCardHandlers(container) {
+        container.querySelectorAll(".video-card").forEach((card) => {
+          card.addEventListener("click", () => openVideo(card.dataset.vid));
+        });
       }
-      if (target.hasLife) {
-        addPopup(target.x, target.y - target.r - 8, "Жизнь уже кипит", "#2ecc71");
-        return;
+
+      function renderSocialFeed() {
+        const q = state.search.trim().toLowerCase();
+        const filteredPosts = state.posts.filter(
+          (p) => !q || p.text.toLowerCase().includes(q) || getCreator(p.authorId).name.toLowerCase().includes(q)
+        );
+
+        const composerHtml = `
+          <div class="card post-composer">
+            <div style="font-size:0.86rem; font-weight:700;">Новый пост в ленту сообщества</div>
+            <textarea id="quick-post-text" class="textarea" placeholder="Поделитесь мыслями, обзором фильма или ссылкой на видео..."></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.74rem; color:var(--text-secondary);">Публикация появится в ленте мгновенно</span>
+              <button class="btn primary" id="btn-quick-post">Опубликовать пост</button>
+            </div>
+          </div>
+        `;
+
+        const postsHtml = filteredPosts.map((p) => {
+          const author = getCreator(p.authorId);
+          const att = p.attachedVideoId ? getVideo(p.attachedVideoId) : null;
+          const liked = state.likedPostIds.has(p.id);
+          return `
+            <div class="post-card" data-pid="${p.id}">
+              <div class="post-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div class="avatar" style="background:${author.color};">${author.name.slice(0, 2)}</div>
+                  <div>
+                    <div style="font-size:0.86rem; font-weight:700;">${escapeHtml(author.name)} <span style="font-weight:400; color:var(--text-secondary); font-size:0.76rem;">${escapeHtml(author.handle)}</span></div>
+                    <div style="font-size:0.7rem; color:var(--text-secondary);">${escapeHtml(p.time)}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="post-body">${escapeHtml(p.text)}</div>
+              ${att ? `
+                <div class="post-attach" data-open-vid="${att.id}">
+                  <div>
+                    <div style="font-size:0.68rem; color:var(--accent); font-weight:700; text-transform:uppercase;">Прикреплённый ролик</div>
+                    <div style="font-size:0.84rem; font-weight:700; margin-top:2px;">${escapeHtml(att.title)}</div>
+                  </div>
+                  <span class="btn" style="padding:5px 10px;">▶ Смотреть</span>
+                </div>
+              ` : ""}
+              <div class="post-footer">
+                <button class="btn btn-post-like ${liked ? "subscribed" : ""}" data-pid="${p.id}">
+                  ♥ Нравится (${p.likes + (liked ? 1 : 0)})
+                </button>
+                <button class="btn btn-post-comment-toggle" data-pid="${p.id}">
+                  💬 Комментарии (${p.comments.length})
+                </button>
+              </div>
+              <div class="post-comments-area" id="post-comments-${p.id}" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+                ${p.comments.map((c) => `<div style="font-size:0.78rem; margin-bottom:6px; color:#cbd5e1;">• ${escapeHtml(c)}</div>`).join("")}
+                <div style="display:flex; gap:6px; margin-top:8px;">
+                  <input type="text" class="input post-c-input" data-pid="${p.id}" placeholder="Написать ответ..." />
+                  <button class="btn btn-post-c-send" data-pid="${p.id}">➤</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const container = document.getElementById("feed-container");
+        container.innerHTML = composerHtml + (postsHtml || `<div class="card">Постов по запросу не найдено.</div>`);
+
+        document.getElementById("btn-quick-post")?.addEventListener("click", () => {
+          const ta = document.getElementById("quick-post-text");
+          const txt = ta.value.trim();
+          if (!txt) return;
+          state.posts.unshift({
+            id: "p_" + Date.now(),
+            authorId: "neon_stage",
+            time: "Только что",
+            text: txt,
+            attachedVideoId: null,
+            likes: 1,
+            comments: []
+          });
+          ta.value = "";
+          updateBadges();
+          renderSocialFeed();
+          showToast("Пост опубликован!");
+        });
+
+        container.querySelectorAll(".post-attach").forEach((el) => {
+          el.addEventListener("click", () => openVideo(el.dataset.openVid));
+        });
+
+        container.querySelectorAll(".btn-post-like").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pid = btn.dataset.pid;
+            if (state.likedPostIds.has(pid)) state.likedPostIds.delete(pid);
+            else state.likedPostIds.add(pid);
+            renderSocialFeed();
+          });
+        });
+
+        container.querySelectorAll(".btn-post-comment-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const area = document.getElementById(`post-comments-${btn.dataset.pid}`);
+            if (area) area.style.display = area.style.display === "none" ? "block" : "none";
+          });
+        });
+
+        container.querySelectorAll(".btn-post-c-send").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pid = btn.dataset.pid;
+            const inp = container.querySelector(`.post-c-input[data-pid="${pid}"]`);
+            const val = inp?.value.trim();
+            if (!val) return;
+            const post = state.posts.find((x) => x.id === pid);
+            if (post) {
+              post.comments.push(val);
+              renderSocialFeed();
+              document.getElementById(`post-comments-${pid}`).style.display = "block";
+              showToast("Комментарий добавлен");
+            }
+          });
+        });
       }
-      if (energy < costs.life) {
-        addPopup(target.x, target.y - target.r - 8, "Нужно " + costs.life + " ✨", "#ff6b6b");
-        return;
-      }
-      energy -= costs.life;
-      target.hasLife = true;
-      target.pop += 120;
-      spawnBurst(target.x, target.y, "#2ecc71", 20);
-      addPopup(target.x, target.y - target.r - 10, "🌿 Жизнь зародилась!", "#2ecc71");
-      playFX(380, 740, 0.18, 0.05);
-    } else if (selectedTool === "civ") {
-      if (!target.hasLife) {
-        addPopup(target.x, target.y - target.r - 10, "Сначала нужна 🌿 Жизнь", "#2ecc71");
-        return;
-      }
-      if (target.hasCiv) {
-        energy += 20;
-        target.pop += 250;
-        addPopup(target.x, target.y - target.r - 10, "🏙️ Рост +250 • +20 ✨", "#ffd166");
-        playFX(500, 820, 0.14, 0.05);
-      } else {
-        if (energy < costs.civ) {
-          addPopup(target.x, target.y - target.r - 8, "Нужно " + costs.civ + " ✨", "#ff6b6b");
+
+      function renderMainView() {
+        const container = document.getElementById("feed-container");
+        const watchStage = document.getElementById("watch-stage");
+
+        if (state.view === "watch") {
+          container.style.display = "none";
+          watchStage.classList.add("active");
           return;
         }
-        energy -= costs.civ;
-        target.hasCiv = true;
-        target.pop += 500;
-        spawnBurst(target.x, target.y, "#ffd166", 22);
-        addPopup(target.x, target.y - target.r - 10, "🏙️ Цивилизация!", "#ffd166");
-        playFX(420, 880, 0.2, 0.06);
-      }
-    }
-    updateCounters();
-  }
 
-  function updateCounters() {
-    var totalLife = 0;
-    for (var i = 0; i < planets.length; i++) {
-      totalLife += Math.floor(planets[i].pop);
-    }
-    energyEl.textContent = String(Math.floor(energy));
-    planetEl.textContent = String(planets.length);
-    lifeEl.textContent = String(totalLife);
-  }
+        watchStage.classList.remove("active");
+        container.style.display = "block";
+        state.isPlaying = false;
 
-  startBangBtn.onclick = function() { triggerBigBang(); };
-  bangAgainBtn.onclick = function(e) {
-    e.stopPropagation();
-    triggerBigBang();
-  };
-  soundToggle.onclick = function(e) {
-    e.stopPropagation();
-    soundOn = !soundOn;
-    soundToggle.textContent = soundOn ? "🔊" : "🔇";
-    if (soundOn) playFX(520, 720, 0.1, 0.05);
-  };
-
-  canvas.addEventListener("touchstart", function(e) {
-    if (e.touches && e.touches[0]) {
-      e.preventDefault();
-      applyToolAt(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, { passive: false });
-
-  canvas.addEventListener("mousedown", function(e) {
-    applyToolAt(e.clientX, e.clientY);
-  });
-
-  var prev = Date.now();
-  function frame() {
-    var now = Date.now();
-    var dt = (now - prev) / 1000;
-    prev = now;
-    if (!isFinite(dt) || dt <= 0) dt = 0.016;
-    if (dt > 0.05) dt = 0.05;
-
-    time += dt;
-    if (shake > 0) shake = Math.max(0, shake - dt * 36);
-
-    if (bangWave) {
-      bangWave.r += 1100 * dt;
-      if (bangWave.r >= bangWave.maxR) bangWave = null;
-    }
-
-    for (var g = 0; g < galaxies.length; g++) {
-      var gal = galaxies[g];
-      gal.x += (gal.tx - gal.x) * Math.min(1, 3.2 * dt);
-      gal.y += (gal.ty - gal.y) * Math.min(1, 3.2 * dt);
-      gal.rot += gal.vRot * dt;
-    }
-
-    var income = 0;
-    for (var p = 0; p < planets.length; p++) {
-      var pl = planets[p];
-      pl.spin += dt * 0.8;
-      pl.shipAng += dt * 1.9;
-      if (pl.hasLife) {
-        pl.pop += dt * (pl.hasCiv ? 28 : 12);
-        income += pl.hasCiv ? 5.5 : 2.2;
-      }
-    }
-
-    if (income > 0) {
-      energy += income * dt;
-      passiveAcc += dt;
-      if (passiveAcc >= 0.4) {
-        passiveAcc = 0;
-        updateCounters();
-      }
-    }
-
-    for (var i = particles.length - 1; i >= 0; i--) {
-      var pt = particles[i];
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.vx *= 0.96;
-      pt.vy *= 0.96;
-      pt.life -= dt;
-      if (pt.life <= 0) particles.splice(i, 1);
-    }
-
-    for (var j = popups.length - 1; j >= 0; j--) {
-      var pop = popups[j];
-      pop.y -= 32 * dt;
-      pop.life -= dt;
-      if (pop.life <= 0) popups.splice(j, 1);
-    }
-
-    drawWorld();
-    window.requestAnimationFrame(frame);
-  }
-
-  function drawWorld() {
-    if (!ctx) return;
-    ctx.save();
-    if (shake > 0) {
-      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-    }
-
-    ctx.fillStyle = "#040611";
-    ctx.fillRect(-20, -20, W + 40, H + 40);
-
-    for (var s = 0; s < stars.length; s++) {
-      var st = stars[s];
-      ctx.fillStyle = "rgba(215, 232, 255, " + st.a + ")";
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Draw spiral galaxies
-    for (var g = 0; g < galaxies.length; g++) {
-      var gal = galaxies[g];
-      ctx.save();
-      ctx.translate(gal.x, gal.y);
-      ctx.rotate(gal.rot);
-      ctx.fillStyle = gal.col;
-      for (var arm = 0; arm < gal.arms; arm++) {
-        var armBase = (arm * Math.PI * 2) / gal.arms;
-        for (var k = 1; k <= 10; k++) {
-          var rad = k * (gal.r / 10);
-          var a = armBase + k * 0.45;
-          var gx = Math.cos(a) * rad;
-          var gy = Math.sin(a) * rad * 0.65;
-          ctx.globalAlpha = Math.max(0.15, 0.85 - k * 0.07);
-          ctx.beginPath();
-          ctx.arc(gx, gy, Math.max(1.2, 3.6 - k * 0.22), 0, Math.PI * 2);
-          ctx.fill();
+        if (state.view === "social") {
+          renderSocialFeed();
+          return;
         }
-      }
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(0, 0, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
 
-    // Draw shockwave from Big Bang
-    if (bangWave) {
-      var al = Math.max(0, 1 - bangWave.r / bangWave.maxR);
-      ctx.save();
-      ctx.globalAlpha = al;
-      ctx.strokeStyle = "#ffd166";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(bangWave.x, bangWave.y, bangWave.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+        const q = state.search.trim().toLowerCase();
+        let list = state.videos.filter((v) => {
+          const catOk = state.category === "Все" || v.category === state.category;
+          const qOk = !q || v.title.toLowerCase().includes(q) || getCreator(v.channelId).name.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
 
-    // Draw planets
-    for (var p = 0; p < planets.length; p++) {
-      var pl = planets[p];
-      ctx.save();
-      ctx.translate(pl.x, pl.y);
+        if (state.view === "shorts") {
+          list = list.filter((v) => v.isShort);
+        } else if (state.view === "subscriptions") {
+          list = list.filter((v) => state.subscribedIds.has(v.channelId));
+        } else if (state.view === "library") {
+          const libSet = new Set([...state.savedVideoIds, ...state.historyIds]);
+          list = list.filter((v) => libSet.has(v.id));
+        }
 
-      if (pl.ring) {
-        ctx.save();
-        ctx.rotate(-0.35);
-        ctx.strokeStyle = "rgba(255, 225, 160, 0.45)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, pl.r * 1.75, pl.r * 0.45, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+        if (!list.length) {
+          container.innerHTML = `
+            <div class="card" style="text-align:center; padding:32px;">
+              <div style="font-size:1.4rem; margin-bottom:8px;">🎬</div>
+              <div style="font-weight:700; margin-bottom:4px;">Здесь пока пусто</div>
+              <div style="font-size:0.82rem; color:var(--text-secondary);">Попробуйте сменить категорию, подписаться на каналы или добавить видео в избранное.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `<div class="video-grid">${list.map(renderVideoCard).join("")}</div>`;
+        attachVideoCardHandlers(container);
       }
 
-      // Base planet body
-      ctx.fillStyle = pl.hasOcean ? "#1e90ff" : pl.c1;
-      ctx.beginPath();
-      ctx.arc(0, 0, pl.r, 0, Math.PI * 2);
-      ctx.fill();
+      // ==================== WATCH PLAYER ====================
+      function openVideo(vidId) {
+        const v = getVideo(vidId);
+        if (!v) return;
+        if (state.view !== "watch") state.prevView = state.view;
+        state.view = "watch";
+        state.activeVideoId = v.id;
+        state.progress = 0;
+        state.isPlaying = true;
+        document.getElementById("player-scrubber").value = "0";
+        document.getElementById("btn-player-play").textContent = "❚❚";
+        document.getElementById("btn-mini-play").textContent = "❚❚ Пауза";
 
-      // Continents / forests
-      ctx.save();
-      ctx.rotate(pl.spin);
-      ctx.fillStyle = pl.hasLife ? "#2ecc71" : pl.c2;
-      ctx.beginPath();
-      ctx.arc(-pl.r * 0.28, -pl.r * 0.15, pl.r * 0.42, 0, Math.PI * 2);
-      ctx.arc(pl.r * 0.3, pl.r * 0.25, pl.r * 0.34, 0, Math.PI * 2);
-      ctx.fill();
+        if (!state.historyIds.includes(v.id)) {
+          state.historyIds.unshift(v.id);
+          updateBadges();
+        }
 
-      // City lights
-      if (pl.hasCiv) {
-        ctx.fillStyle = "#ffd166";
-        ctx.beginPath();
-        ctx.arc(-pl.r * 0.25, -pl.r * 0.15, 2.6, 0, Math.PI * 2);
-        ctx.arc(pl.r * 0.28, pl.r * 0.22, 2.4, 0, Math.PI * 2);
-        ctx.arc(0.1 * pl.r, -0.35 * pl.r, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
+        const creator = getCreator(v.channelId);
+        document.getElementById("watch-category-pill").textContent = v.category;
+        document.getElementById("player-visual").style.background = v.gradient;
+        document.getElementById("player-overlay-title").textContent = v.title;
+        document.getElementById("player-overlay-sub").textContent = `${creator.name} • ${v.isLive ? "ПРЯМОЙ ЭФИР" : "ВОСПРОИЗВЕДЕНИЕ"}`;
+        document.getElementById("watch-title").textContent = v.title;
+        document.getElementById("watch-avatar").textContent = creator.name.slice(0, 2);
+        document.getElementById("watch-avatar").style.background = creator.color;
+        document.getElementById("watch-channel").textContent = creator.name;
+        document.getElementById("watch-stats").textContent = `${creator.subs} подписчиков • ${v.views} просмотров`;
+        document.getElementById("watch-desc").textContent = v.desc;
+        document.getElementById("player-time").textContent = `00:00 / ${v.duration}`;
 
-      ctx.strokeStyle = "rgba(255,255,255,0.65)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, pl.r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Orbiting ship/moon when civilized
-      if (pl.hasCiv) {
-        var ox = Math.cos(pl.shipAng) * (pl.r + 12);
-        var oy = Math.sin(pl.shipAng) * (pl.r + 12);
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(ox, oy, 2.8, 0, Math.PI * 2);
-        ctx.fill();
+        updateWatchActionButtons(v);
+        renderWatchComments(v);
+        renderCategoryChips();
+        renderMainView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      ctx.restore();
-    }
+      function updateWatchActionButtons(v) {
+        const subBtn = document.getElementById("btn-watch-sub");
+        const isSub = state.subscribedIds.has(v.channelId);
+        subBtn.textContent = isSub ? "✓ Вы подписаны" : "Подписаться";
+        subBtn.classList.toggle("subscribed", isSub);
+        subBtn.classList.toggle("primary", !isSub);
 
-    for (var i = 0; i < particles.length; i++) {
-      var pt = particles[i];
-      ctx.globalAlpha = Math.max(0, pt.life);
-      ctx.fillStyle = pt.col;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
+        const likeBtn = document.getElementById("btn-watch-like");
+        const isLiked = state.likedVideoIds.has(v.id);
+        likeBtn.classList.toggle("subscribed", isLiked);
+        document.getElementById("watch-likes-count").textContent = String(v.likes + (isLiked ? 1 : 0));
 
-    ctx.font = "800 13px sans-serif";
-    ctx.textAlign = "center";
-    for (var j = 0; j < popups.length; j++) {
-      var pop = popups[j];
-      ctx.globalAlpha = Math.max(0, pop.life);
-      ctx.fillStyle = pop.col;
-      ctx.fillText(pop.txt, pop.x, pop.y);
-      ctx.globalAlpha = 1;
-    }
+        const saveBtn = document.getElementById("btn-watch-save");
+        const isSaved = state.savedVideoIds.has(v.id);
+        saveBtn.classList.toggle("subscribed", isSaved);
+        saveBtn.textContent = isSaved ? "✓ В избранном" : "🔖 В избранное";
+      }
 
-    ctx.restore();
-  }
+      function renderWatchComments(v) {
+        document.getElementById("watch-comments-count").textContent = String(v.comments.length);
+        const list = document.getElementById("watch-comments-list");
+        if (!v.comments.length) {
+          list.innerHTML = `<div style="font-size:0.8rem; color:var(--text-secondary);">Пока нет комментариев. Будьте первым!</div>`;
+          return;
+        }
+        list.innerHTML = v.comments.map((c) => `
+          <div class="comment-item">
+            <strong style="color:#e2e8f0;">${escapeHtml(c.author)}</strong>
+            <div style="color:#cbd5e1; margin-top:3px;">${escapeHtml(c.text)}</div>
+          </div>
+        `).join("");
+      }
 
-  window.requestAnimationFrame(frame);
-})();
-</script>
+      function togglePlayState() {
+        state.isPlaying = !state.isPlaying;
+        document.getElementById("btn-player-play").textContent = state.isPlaying ? "❚❚" : "▶";
+        document.getElementById("btn-mini-play").textContent = state.isPlaying ? "❚❚ Пауза" : "▶ Играть";
+      }
+
+      // ==================== RIGHT RAIL (LIVE CHAT & TRENDING) ====================
+      function renderLiveChat() {
+        const box = document.getElementById("live-chat-box");
+        box.innerHTML = state.chatMessages.map((m) => `
+          <div class="chat-msg">
+            <span class="chat-user">${escapeHtml(m.user)}:</span>
+            <span>${escapeHtml(m.text)}</span>
+          </div>
+        `).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderTrending() {
+        const top = [...state.videos].sort((a, b) => b.likes - a.likes).slice(0, 4);
+        const box = document.getElementById("trending-list");
+        box.innerHTML = top.map((v, idx) => `
+          <div style="display:flex; gap:8px; align-items:center; cursor:pointer; padding:4px; border-radius:7px;" data-vid="${v.id}" class="trend-row">
+            <span style="font-family:var(--font-mono); font-size:0.75rem; font-weight:700; color:var(--accent);">#${idx + 1}</span>
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:0.78rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(v.title)}</div>
+              <div style="font-size:0.68rem; color:var(--text-secondary);">${escapeHtml(v.views)}</div>
+            </div>
+          </div>
+        `).join("");
+        box.querySelectorAll(".trend-row").forEach((row) => {
+          row.addEventListener("click", () => openVideo(row.dataset.vid));
+        });
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.view = btn.dataset.view;
+          renderCategoryChips();
+          renderMainView();
+        });
+      });
+
+      document.getElementById("logo-home").addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        document.querySelector('.nav-item[data-view="home"]')?.classList.add("active");
+        state.view = "home";
+        state.category = "Все";
+        renderCategoryChips();
+        renderMainView();
+      });
+
+      document.getElementById("global-search").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        if (state.view === "watch") state.view = state.prevView || "home";
+        renderMainView();
+      });
+
+      document.getElementById("btn-toggle-rail").addEventListener("click", () => {
+        document.getElementById("app-shell").classList.toggle("no-rightrail");
+      });
+
+      document.getElementById("btn-back-feed").addEventListener("click", () => {
+        state.view = state.prevView || "home";
+        state.isPlaying = false;
+        renderCategoryChips();
+        renderMainView();
+      });
+
+      document.getElementById("btn-player-play").addEventListener("click", togglePlayState);
+      document.getElementById("btn-mini-play").addEventListener("click", togglePlayState);
+
+      document.getElementById("player-scrubber").addEventListener("input", (e) => {
+        state.progress = Number(e.target.value);
+      });
+
+      document.getElementById("btn-watch-sub").addEventListener("click", () => {
+        const v = getVideo(state.activeVideoId);
+        if (!v) return;
+        if (state.subscribedIds.has(v.channelId)) {
+          state.subscribedIds.delete(v.channelId);
+          showToast("Подписка отменена");
+        } else {
+          state.subscribedIds.add(v.channelId);
+          showToast("Вы подписались на канал!");
+        }
+        updateBadges();
+        renderSidebarCreators();
+        updateWatchActionButtons(v);
+      });
+
+      document.getElementById("btn-watch-like").addEventListener("click", () => {
+        const v = getVideo(state.activeVideoId);
+        if (!v) return;
+        if (state.likedVideoIds.has(v.id)) state.likedVideoIds.delete(v.id);
+        else {
+          state.likedVideoIds.add(v.id);
+          showToast("Понравилось!");
+        }
+        updateWatchActionButtons(v);
+        renderTrending();
+      });
+
+      document.getElementById("btn-watch-save").addEventListener("click", () => {
+        const v = getVideo(state.activeVideoId);
+        if (!v) return;
+        if (state.savedVideoIds.has(v.id)) {
+          state.savedVideoIds.delete(v.id);
+          showToast("Удалено из избранного");
+        } else {
+          state.savedVideoIds.add(v.id);
+          showToast("Сохранено в избранное");
+        }
+        updateBadges();
+        updateWatchActionButtons(v);
+      });
+
+      document.getElementById("btn-watch-share").addEventListener("click", () => {
+        showToast("Ссылка на выпуск скопирована в буфер обмена");
+      });
+
+      document.getElementById("btn-send-comment").addEventListener("click", () => {
+        const v = getVideo(state.activeVideoId);
+        const inp = document.getElementById("comment-input");
+        const txt = inp.value.trim();
+        if (!v || !txt) return;
+        v.comments.unshift({ author: "Вы", text: txt });
+        inp.value = "";
+        renderWatchComments(v);
+        showToast("Комментарий опубликован");
+      });
+
+      // Chat
+      function sendChatMsg() {
+        const inp = document.getElementById("chat-input");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        state.chatMessages.push({ user: "Вы", text: txt });
+        inp.value = "";
+        renderLiveChat();
+      }
+      document.getElementById("btn-send-chat").addEventListener("click", sendChatMsg);
+      document.getElementById("chat-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendChatMsg();
+      });
+
+      // Publish Modal
+      const pubModal = document.getElementById("publish-modal");
+      document.getElementById("btn-open-publish").addEventListener("click", () => pubModal.classList.add("open"));
+      document.getElementById("btn-close-publish").addEventListener("click", () => pubModal.classList.remove("open"));
+      document.getElementById("btn-cancel-publish").addEventListener("click", () => pubModal.classList.remove("open"));
+      pubModal.addEventListener("click", (e) => {
+        if (e.target === pubModal) pubModal.classList.remove("open");
+      });
+
+      document.getElementById("publish-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fmt = document.getElementById("pub-format").value;
+        const title = document.getElementById("pub-title").value.trim();
+        const cat = document.getElementById("pub-category").value;
+        const desc = document.getElementById("pub-desc").value.trim() || "Новый материал сообщества KINOSTREAM.";
+        if (!title) return;
+
+        if (fmt === "video") {
+          state.videos.unshift({
+            id: "v_" + Date.now(),
+            title,
+            channelId: "neon_stage",
+            category: cat,
+            duration: "06:15",
+            views: "1 тыс.",
+            likes: 1,
+            isLive: false,
+            isShort: false,
+            gradient: "linear-gradient(135deg, #1e293b 0%, #be123c 55%, #4338ca 100%)",
+            desc,
+            comments: []
+          });
+          showToast("Видео добавлено в медиахаб!");
+        } else {
+          state.posts.unshift({
+            id: "p_" + Date.now(),
+            authorId: "neon_stage",
+            time: "Только что",
+            text: `${title} — ${desc}`,
+            attachedVideoId: null,
+            likes: 1,
+            comments: []
+          });
+          showToast("Пост опубликован в соц-ленте!");
+        }
+
+        e.target.reset();
+        pubModal.classList.remove("open");
+        updateBadges();
+        renderTrending();
+        renderMainView();
+      });
+
+      // Playback progress tick
+      setInterval(() => {
+        if (state.view === "watch" && state.isPlaying) {
+          state.progress = (state.progress + 0.5) % 100;
+          document.getElementById("player-scrubber").value = String(state.progress);
+          const totalSec = 260;
+          const curSec = Math.floor((state.progress / 100) * totalSec);
+          const mm = String(Math.floor(curSec / 60)).padStart(2, "0");
+          const ss = String(curSec % 60).padStart(2, "0");
+          document.getElementById("player-time").textContent = `${mm}:${ss} / 04:20`;
+        }
+      }, 250);
+
+      // Boot
+      updateBadges();
+      renderSidebarCreators();
+      renderCategoryChips();
+      renderLiveChat();
+      renderTrending();
+      renderMainView();
+    })();
+  </script>
 </body>
 </html>
