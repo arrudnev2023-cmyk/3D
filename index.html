@@ -920,6 +920,13 @@
       .tab-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12.5px; }
     }
   </style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="УчетГостей">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%232563eb'/><path d='M35 142h110M48 142V55l42-22v109M132 142V82l-30-19' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='70' cy='72' r='4' fill='white'/><circle cx='70' cy='92' r='4' fill='white'/><circle cx='70' cy='112' r='4' fill='white'/></svg>">
 </head>
 <body>
 
@@ -1943,6 +1950,35 @@
       renderTable();
       switchTab('list');
       showToast('Добавлено 2 тестовых гостя', 'success');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        const swCode = `
+          const CACHE_NAME = 'uchet-gostei-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                return cached || fetch(event.request).then((resp) => {
+                  const copy = resp.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                  return resp;
+                }).catch(() => cached);
+              })
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      });
     }
   </script>
 </body>
