@@ -1,2616 +1,1965 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Экспресс: Идеальный Рейс</title>
-    <style>
-        /* Базовые стили и сброс без внешних зависимостей */
-        :root {
-            --hud-bg: rgba(9, 14, 26, 0.76);
-            --hud-border: rgba(148, 163, 184, 0.2);
-            --accent: #38bdf8;
-            --accent-warm: #fbbf24;
-            --success: #34d399;
-            --danger: #fb7185;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>УчетГостей — Регистрация гостей и экспорт XML / CSV для Контур.Отель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.12);
+    }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #050811;
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .mono {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-            font-variant-numeric: tabular-nums;
-        }
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
 
-        #sceneCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            z-index: 0;
-        }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-        .hud-glass {
-            background: var(--hud-bg);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid var(--hud-border);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
 
-        /* Верхний HUD */
-        #topHud {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
-            padding: 12px 14px;
-            pointer-events: none;
-            display: flex;
-            justify-content: center;
-            transition: opacity 0.28s ease, transform 0.28s ease;
-        }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
 
-        .top-hud-inner {
-            width: 100%;
-            max-width: 1180px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: stretch;
-            justify-content: space-between;
-            gap: 10px;
-        }
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
 
-        .stage-card {
-            pointer-events: auto;
-            border-radius: 18px;
-            padding: 10px 15px;
-            flex: 1 1 320px;
-            max-width: 620px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
 
-        .stage-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 3px;
-        }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        .status-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
-            transition: background-color 0.25s, box-shadow 0.25s;
-        }
+    .badge-local {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(5, 150, 105, 0.18);
+    }
 
-        .stage-title {
-            font-size: clamp(14px, 1.9vw, 17px);
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.25;
-        }
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
 
-        .stage-desc {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 3px;
-            line-height: 1.35;
-        }
+    .btn:active {
+      transform: translateY(1px);
+    }
 
-        .timer-card {
-            pointer-events: auto;
-            border-radius: 18px;
-            padding: 10px 15px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
 
-        .timer-label {
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
 
-        .timer-value {
-            font-size: clamp(24px, 3.4vw, 32px);
-            font-weight: 800;
-            line-height: 1.05;
-            letter-spacing: 0.04em;
-            color: #ffffff;
-            text-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
-        }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+    }
 
-        .timer-sub {
-            font-size: 11px;
-            color: var(--accent);
-            font-weight: 600;
-            margin-top: 2px;
-        }
+    .btn-success:hover {
+      background: #047857;
+    }
 
-        /* Кнопки и контролы */
-        .btn {
-            border: 1px solid rgba(148, 163, 184, 0.24);
-            background: rgba(30, 41, 59, 0.78);
-            color: var(--text-main);
-            border-radius: 11px;
-            padding: 7px 11px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            transition: transform 0.1s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-        }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
 
-        .btn:hover {
-            background: rgba(51, 65, 85, 0.9);
-            border-color: rgba(148, 163, 184, 0.42);
-        }
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
 
-        .btn:active {
-            transform: scale(0.95);
-        }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #0ea5e9, #2563eb);
-            border-color: rgba(125, 211, 252, 0.45);
-            color: #ffffff;
-            box-shadow: 0 0 16px rgba(14, 165, 233, 0.35);
-        }
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
 
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #38bdf8, #3b82f6);
-        }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.15);
+    }
 
-        .btn-sound.active {
-            background: rgba(52, 211, 153, 0.18);
-            border-color: rgba(52, 211, 153, 0.55);
-            color: #6ee7b7;
-        }
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
 
-        input[type="range"].vol-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 68px;
-            height: 4px;
-            border-radius: 999px;
-            background: rgba(51, 65, 85, 0.92);
-            outline: none;
-            cursor: pointer;
-        }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
 
-        input[type="range"].vol-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #6ee7b7;
-            cursor: pointer;
-        }
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px;
+    }
 
-        input[type="range"].vol-slider::-moz-range-thumb {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #6ee7b7;
-            border: none;
-            cursor: pointer;
-        }
+    /* Onboarding Stepper */
+    .guide-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
 
-        .speed-btn {
-            padding: 5px 9px;
-            font-size: 11px;
-            border-radius: 9px;
-        }
+    .guide-banner::after {
+      content: '';
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
 
-        .speed-btn.active {
-            background: rgba(56, 189, 248, 0.24);
-            border-color: rgba(56, 189, 248, 0.7);
-            color: #7dd3fc;
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
-        }
+    .guide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
 
-        /* Нижний HUD */
-        #bottomHud {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
-            padding: 12px 14px;
-            pointer-events: none;
-            display: flex;
-            justify-content: center;
-            transition: opacity 0.28s ease, transform 0.28s ease;
-        }
+    .guide-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
 
-        .bottom-hud-inner {
-            pointer-events: auto;
-            width: 100%;
-            max-width: 1080px;
-            border-radius: 20px;
-            overflow: hidden;
-        }
+    .guide-header p {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
 
-        .transport-row {
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+    .guide-toggle {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
 
-        .slider-wrap {
-            flex: 1 1 auto;
-            min-width: 120px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
+    .guide-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
 
-        .slider-labels {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 10px;
-            color: var(--text-muted);
-            gap: 8px;
-        }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
 
-        .slider-stage-name {
-            color: #e2e8f0;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+    .step-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 11px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      backdrop-filter: blur(4px);
+    }
 
-        input[type="range"].scrubber {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 6px;
-            border-radius: 999px;
-            background: rgba(30, 41, 59, 0.95);
-            outline: none;
-            cursor: pointer;
-        }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
 
-        input[type="range"].scrubber::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #38bdf8;
-            border: 2px solid #f0f9ff;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
-            cursor: pointer;
-            transition: transform 0.12s ease;
-        }
+    .step-content h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
 
-        input[type="range"].scrubber::-webkit-slider-thumb:hover {
-            transform: scale(1.18);
-        }
+    .step-content p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.4;
+    }
 
-        input[type="range"].scrubber::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #38bdf8;
-            border: 2px solid #f0f9ff;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
-            cursor: pointer;
-        }
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
 
-        .speed-group {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      flex-wrap: wrap;
+    }
 
-        .settings-drawer {
-            max-height: 260px;
-            opacity: 1;
-            border-top: 1px solid rgba(148, 163, 184, 0.14);
-            transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-            overflow: hidden;
-        }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
 
-        .settings-drawer.collapsed {
-            max-height: 0 !important;
-            opacity: 0;
-            border-top-color: transparent;
-            pointer-events: none;
-        }
+    .tab-btn:hover {
+      color: var(--text);
+    }
 
-        body.hud-hidden #topHud,
-        body.hud-hidden #bottomHud {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(8px);
-        }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
 
-        .hud-restore-btn {
-            position: fixed;
-            top: 12px;
-            right: 12px;
-            z-index: 25;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-        }
+    .tab-count {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
 
-        body.hud-hidden .hud-restore-btn {
-            opacity: 1;
-            pointer-events: auto;
-        }
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
 
-        .mini-countdown-badge {
-            position: fixed;
-            right: max(12px, env(safe-area-inset-right));
-            bottom: max(12px, env(safe-area-inset-bottom));
-            z-index: 24;
-            padding: 6px 11px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            color: rgba(248, 250, 252, 0.92);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(6px);
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
 
-        body.hud-hidden .mini-countdown-badge {
-            opacity: 0.88;
-            transform: translateY(0);
-        }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
 
-        .settings-inner {
-            padding: 10px 14px 12px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
 
-        .time-inputs {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(2, 6, 23, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            border-radius: 12px;
-            padding: 4px 8px;
-        }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
 
-        .time-input {
-            width: 40px;
-            background: transparent;
-            border: none;
-            color: #ffffff;
-            text-align: center;
-            font-size: 13px;
-            font-weight: 700;
-            outline: none;
-            padding: 2px 0;
-            border-radius: 6px;
-        }
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
-        .time-input:focus {
-            background: rgba(56, 189, 248, 0.16);
-        }
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
 
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
 
-        .presets-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
-        /* Баннер прибытия */
-        #arrivalBanner {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.96);
-            z-index: 30;
-            border-radius: 24px;
-            padding: 24px 28px;
-            max-width: 420px;
-            width: calc(100% - 28px);
-            text-align: center;
-            opacity: 0;
-            pointer-events: none;
-            border: 1px solid rgba(52, 211, 153, 0.35);
-            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+    .card-body {
+      padding: 22px;
+    }
 
-        #arrivalBanner.visible {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-            pointer-events: auto;
-        }
+    /* Form Grid */
+    .form-section {
+      margin-bottom: 24px;
+    }
 
-        .summary-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin: 12px 0 18px;
-            background: rgba(2, 6, 23, 0.58);
-            border: 1px solid rgba(148, 163, 184, 0.15);
-            border-radius: 16px;
-            padding: 10px;
-        }
+    .form-section:last-child {
+      margin-bottom: 0;
+    }
 
-        .summary-stat-val {
-            font-size: 14px;
-            font-weight: 800;
-            color: #f8fafc;
-        }
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-        .summary-stat-lbl {
-            font-size: 10px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
 
-        .arrival-badge {
-            display: inline-block;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: #6ee7b7;
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.3);
-            padding: 4px 10px;
-            border-radius: 999px;
-            margin-bottom: 10px;
-        }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
 
-        .arrival-title {
-            font-size: 22px;
-            font-weight: 800;
-            margin: 0 0 6px;
-            color: #ffffff;
-        }
+    .col-span-2 {
+      grid-column: span 2;
+    }
 
-        .arrival-text {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin: 0 0 14px;
-            line-height: 1.45;
-        }
+    .col-span-3 {
+      grid-column: span 3;
+    }
 
-        @media (max-width: 720px) {
-            .speed-group.desktop-speed {
-                display: none;
-            }
-            .timer-card {
-                flex: 1 1 100%;
-                justify-content: space-between;
-            }
-        }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        @media (min-width: 721px) {
-            .mobile-speed-row {
-                display: none;
-            }
-        }
-    </style>
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Guest Type Toggle */
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .type-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+      background: #fff;
+    }
+
+    .type-option:hover {
+      border-color: #cbd5e1;
+      background: var(--surface-alt);
+    }
+
+    .type-option.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .type-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .type-option.active .type-icon {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .type-option strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .type-option span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-rf {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .pill-foreign {
+      background: #fdf4ff;
+      color: #a21caf;
+    }
+
+    .pill-ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .pill-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+
+    /* Info Box */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .callout-blue {
+      background: var(--primary-soft);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      color: #1e3a8a;
+    }
+
+    .callout-amber {
+      background: var(--warning-soft);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+      color: #92400e;
+    }
+
+    .callout-green {
+      background: var(--success-soft);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+      color: #065f46;
+    }
+
+    /* Accordion FAQ / Guide */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-q:hover {
+      background: var(--surface-alt);
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 18px 16px;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-chevron {
+      transition: transform 0.18s;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Hidden views */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.2s ease;
+    }
+
+    .toast.success {
+      background: #065f46;
+    }
+
+    .toast.error {
+      background: #991b1b;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form Actions Footer */
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* Export Grid */
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .export-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .export-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .export-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .col-span-3 { grid-column: span 2; }
+      .export-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 14px; }
+      .header-inner { padding: 12px 14px; }
+      .stats-row { grid-template-columns: 1fr; }
+      .form-grid, .form-grid-2, .type-switch { grid-template-columns: 1fr; }
+      .col-span-2, .col-span-3 { grid-column: span 1; }
+      .card-body { padding: 16px; }
+      .tabs { width: 100%; }
+      .tab-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12.5px; }
+    }
+  </style>
 </head>
 <body>
-    <canvas id="sceneCanvas"></canvas>
 
-    <button id="restoreHudBtn" class="btn hud-glass hud-restore-btn" title="Показать интерфейс">
-        <span>👁</span>
-        <span>HUD</span>
-    </button>
-
-    <div id="miniCountdownBadge" class="hud-glass mini-countdown-badge mono" aria-hidden="true">00:05:00</div>
-
-    <header id="topHud">
-        <div class="top-hud-inner">
-            <div class="stage-card hud-glass">
-                <div class="stage-meta">
-                    <span id="statusDot" class="status-dot"></span>
-                    <span id="stageCode">ЭТАП 1 ИЗ 6 • СЕВЕРНЫЙ ВОКЗАЛ</span>
-                </div>
-                <div id="stageTitle" class="stage-title">Посадка на «Северном Вокзале»</div>
-                <div id="stageDesc" class="stage-desc">Пассажиры идут по перрону, дежурный с фонарём проверяет состав, поднимается пантограф.</div>
-            </div>
-
-            <div class="timer-card hud-glass">
-                <div>
-                    <div class="timer-label">Обратный отсчет</div>
-                    <div id="timerDisplay" class="timer-value mono">00:05:00</div>
-                    <div id="progressReadout" class="timer-sub mono">Прогресс рейса: 0.0%</div>
-                    <div id="soundEnvLabel" class="timer-sub" style="color: var(--text-muted); font-size: 10px; margin-top: 1px;">Среда: стоянка на вокзале</div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
-                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
-                        <button id="soundToggleBtn" class="btn btn-sound" title="Включить или выключить звук" aria-label="Переключить звук">
-                            <span id="soundIcon">🔇</span>
-                            <span id="soundText">Звук</span>
-                        </button>
-                        <button id="testSoundBtn" class="btn" style="padding: 7px 10px; font-size: 11px; color: #7dd3fc;" title="Проверить ритм тук-тук колес" aria-label="Тест звука тук-тук">
-                            <span>Тест тук-тук</span>
-                        </button>
-                        <input id="volumeSlider" type="range" min="0" max="100" value="75" class="vol-slider" title="Громкость звука" aria-label="Громкость звука">
-                    </div>
-                    <button id="hideHudBtn" class="btn" style="padding: 5px 9px; font-size: 11px;" title="Скрыть панели интерфейса" aria-label="Скрыть интерфейс">
-                        <span>⛶</span>
-                        <span>Скрыть HUD</span>
-                    </button>
-                </div>
-            </div>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="brand" onclick="switchTab('list'); return false;">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>
+          </svg>
         </div>
-    </header>
+        <div class="brand-text">
+          <h1>УчетГостей</h1>
+          <p>Регистрация и экспорт XML / CSV для Контур.Отель и МВД</p>
+        </div>
+      </a>
 
-    <div id="arrivalBanner" class="hud-glass">
-        <div class="arrival-badge">Рейс завершен</div>
-        <h2 class="arrival-title">Прибытие в «Южный Терминал»!</h2>
-        <p class="arrival-text">Экспресс плавно остановился у главного перрона. Встречающие уже ждут на платформе, огни вокзала горят.</p>
-        <div class="summary-stats">
-            <div>
-                <div id="sumDuration" class="summary-stat-val mono">05:00</div>
-                <div class="summary-stat-lbl">Время рейса</div>
-            </div>
-            <div>
-                <div class="summary-stat-val mono">6 / 6</div>
-                <div class="summary-stat-lbl">Этапов пройдено</div>
-            </div>
-            <div>
-                <div class="summary-stat-val mono" style="color: #6ee7b7;">100%</div>
-                <div class="summary-stat-lbl">Путь завершен</div>
-            </div>
+      <div class="header-actions">
+        <span class="badge-local" title="Все данные хранятся только локально в вашем браузере">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Локально в браузере (152-ФЗ)
+        </span>
+        <button class="btn btn-primary btn-sm" onclick="startNewGuest()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Добавить гостя
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Step-by-step quick guide banner -->
+    <section class="guide-banner" id="guideBanner">
+      <div class="guide-header">
+        <div>
+          <h2>Как пользоваться сервисом за 3 шага</h2>
+          <p>Никакие данные не уходят на сторонние серверы — всё работает прямо на вашем компьютере или телефоне.</p>
         </div>
-        <div style="display: flex; gap: 8px; justify-content: center;">
-            <button id="restartJourneyBtn" class="btn btn-primary" style="flex: 1; padding: 10px 14px;">Повторить рейс</button>
-            <button id="dismissBannerBtn" class="btn" style="padding: 10px 14px;">Скрыть</button>
+        <button class="guide-toggle" onclick="toggleGuide()" id="guideToggleBtn">Скрыть подсказку</button>
+      </div>
+      <div class="steps-grid" id="guideSteps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Внесите данные гостя</h3>
+            <p>Выберите гражданин РФ или иностранец и заполните данные с паспорта (и миграционной карты для иностранцев).</p>
+          </div>
         </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>Скачайте CSV или XML</h3>
+            <p>Перейдите в раздел «Экспорт» и в один клик скачайте готовый файл по шаблону для Контур.Отеля.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Загрузите в Контур / МВД</h3>
+            <p>Откройте личный кабинет Контур.Отель → «Учет гостей» → «Импорт» и загрузите скачанный файл.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-bar">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="list" onclick="switchTab('list')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Журнал гостей
+          <span class="tab-count" id="guestCountBadge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="form" onclick="switchTab('form')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span id="formTabLabel">Новый гость</span>
+        </button>
+        <button class="tab-btn" data-tab="export" onclick="switchTab('export')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Экспорт (XML / CSV)
+        </button>
+        <button class="tab-btn" data-tab="help" onclick="switchTab('help')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Инструкция и сроки
+        </button>
+      </nav>
+
+      <div class="toolbar">
+        <button class="btn btn-secondary btn-sm" onclick="fillDemoData()" title="Добавить тестовых гостей для проверки">
+          Загрузить пример
+        </button>
+      </div>
     </div>
 
-    <footer id="bottomHud">
-        <div class="bottom-hud-inner hud-glass">
-            <div class="transport-row">
-                <button id="playPauseBtn" class="btn btn-primary" aria-label="Старт или пауза">
-                    <span id="playPauseIcon">▶</span>
-                    <span id="playPauseText">Старт</span>
-                </button>
+    <!-- Stats Row -->
+    <section class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">Всего записей</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">в локальном журнале</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Граждане РФ</div>
+        <div class="stat-value" id="statRf">0</div>
+        <div class="stat-sub">анкета по форме № 5</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Иностранные граждане</div>
+        <div class="stat-value" id="statForeign">0</div>
+        <div class="stat-sub">уведомление о прибытии</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ожидают выгрузки</div>
+        <div class="stat-value" id="statPending" style="color: var(--primary);">0</div>
+        <div class="stat-sub">новых записей к отправке</div>
+      </div>
+    </section>
 
-                <div class="slider-wrap">
-                    <div class="slider-labels">
-                        <span class="mono">0%</span>
-                        <span id="scrubberStageLabel" class="slider-stage-name">Посадка на «Северном Вокзале»</span>
-                        <span class="mono">100%</span>
-                    </div>
-                    <input id="progressSlider" type="range" min="0" max="1000" value="0" class="scrubber" aria-label="Перемотка прогресса рейса">
-                </div>
-
-                <div class="speed-group desktop-speed" aria-label="Скорость времени">
-                    <button class="btn speed-btn active" data-speed="1">x1</button>
-                    <button class="btn speed-btn" data-speed="10">x10</button>
-                    <button class="btn speed-btn" data-speed="60">x60</button>
-                    <button class="btn speed-btn" data-speed="300">x300</button>
-                </div>
-
-                <button id="toggleDrawerBtn" class="btn" title="Свернуть или развернуть настройки таймера" aria-label="Свернуть панель">
-                    <span id="drawerArrow">▾</span>
-                    <span>Таймер</span>
-                </button>
-            </div>
-
-            <div id="settingsDrawer" class="settings-drawer">
-                <div class="settings-inner">
-                    <div class="time-inputs" title="Задайте длительность рейса: часы, минуты, секунды">
-                        <input id="inputHours" type="number" min="0" max="99" value="0" class="time-input mono" aria-label="Часы">
-                        <span class="mono" style="color: var(--text-muted);">:</span>
-                        <input id="inputMinutes" type="number" min="0" max="59" value="5" class="time-input mono" aria-label="Минуты">
-                        <span class="mono" style="color: var(--text-muted);">:</span>
-                        <input id="inputSeconds" type="number" min="0" max="59" value="00" class="time-input mono" aria-label="Секунды">
-                        <button id="applyTimeBtn" class="btn" style="padding: 4px 10px; font-size: 11px; color: #7dd3fc;">Задать</button>
-                    </div>
-
-                    <div class="presets-row">
-                        <button class="btn preset-btn" data-seconds="30">30 сек</button>
-                        <button class="btn preset-btn" data-seconds="60">1 мин</button>
-                        <button class="btn preset-btn" data-seconds="900">15 мин</button>
-                        <button class="btn preset-btn" data-seconds="1800">30 мин</button>
-                        <button class="btn preset-btn" data-seconds="3600">1 час</button>
-                        <button id="resetBtn" class="btn" style="color: #fda4af; border-color: rgba(251, 113, 133, 0.35);">Сброс</button>
-                    </div>
-
-                    <div class="speed-group mobile-speed-row" style="width: 100%; justify-content: center;">
-                        <span style="font-size: 11px; color: var(--text-muted); margin-right: 4px;">Скорость:</span>
-                        <button class="btn speed-btn active" data-speed="1">x1</button>
-                        <button class="btn speed-btn" data-speed="10">x10</button>
-                        <button class="btn speed-btn" data-speed="60">x60</button>
-                        <button class="btn speed-btn" data-speed="300">x300</button>
-                    </div>
-                </div>
-            </div>
+    <!-- VIEW 1: Guest List -->
+    <section class="view active" id="view-list">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Журнал регистрации гостей</h2>
+            <p class="card-subtitle">Здесь отображаются все внесенные постояльцы. Вы можете редактировать записи или сразу перейти к экспорту.</p>
+          </div>
+          <div class="toolbar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск по ФИО, паспорту, номеру..." oninput="renderTable()">
+            <select id="filterType" class="search-input" style="min-width: 150px;" onchange="renderTable()">
+              <option value="all">Все гости</option>
+              <option value="rf">Только РФ</option>
+              <option value="foreign">Только иностранцы</option>
+              <option value="pending">Не выгружены</option>
+            </select>
+          </div>
         </div>
-    </footer>
 
-    <script>
-        /* =====================================================================
-           1. МАТЕМАТИЧЕСКИЕ УТИЛИТЫ И ПРОФИЛЬ ДВИЖЕНИЯ ПОЕЗДА
-        ===================================================================== */
-        function clamp01(v) {
-            return Math.max(0, Math.min(1, v));
+        <div id="tableContainer"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Add / Edit Guest Form -->
+    <section class="view" id="view-form">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="formTitle">Добавить нового гостя</h2>
+            <p class="card-subtitle">Заполните поля с пометкой <span class="req">*</span> — они обязательны для формирования корректного файла.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('list')">← Назад к журналу</button>
+        </div>
+
+        <div class="card-body">
+          <form id="guestForm" onsubmit="saveGuest(event)">
+            <input type="hidden" id="editId" value="">
+
+            <!-- Guest Type Switch -->
+            <div class="type-switch">
+              <div class="type-option active" id="optRf" onclick="setGuestType('rf')">
+                <div class="type-icon">🇷🇺</div>
+                <div>
+                  <strong>Гражданин РФ</strong>
+                  <span>Паспорт РФ · Форма № 5</span>
+                </div>
+              </div>
+              <div class="type-option" id="optForeign" onclick="setGuestType('foreign')">
+                <div class="type-icon">🌍</div>
+                <div>
+                  <strong>Иностранный гражданин</strong>
+                  <span>Паспорт + миграционная карта</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 1: Personal Info -->
+            <div class="form-section">
+              <div class="section-title">1. Личные данные</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Фамилия <span class="req">*</span></label>
+                  <input type="text" id="lastName" placeholder="Иванов" required>
+                </div>
+                <div class="field">
+                  <label>Имя <span class="req">*</span></label>
+                  <input type="text" id="firstName" placeholder="Иван" required>
+                </div>
+                <div class="field">
+                  <label>Отчество</label>
+                  <input type="text" id="middleName" placeholder="Иванович (если есть)">
+                </div>
+
+                <div class="field">
+                  <label>Дата рождения <span class="req">*</span></label>
+                  <input type="date" id="birthDate" required>
+                </div>
+                <div class="field">
+                  <label>Пол <span class="req">*</span></label>
+                  <select id="gender" required>
+                    <option value="M">Мужской</option>
+                    <option value="F">Женский</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Гражданство <span class="req">*</span></label>
+                  <input type="text" id="citizenship" value="РОССИЯ" required>
+                  <span class="field-hint">Например: РОССИЯ, УЗБЕКИСТАН, КАЗАХСТАН, КИТАЙ</span>
+                </div>
+
+                <div class="field col-span-2">
+                  <label>Место рождения <span class="req">*</span></label>
+                  <input type="text" id="birthPlace" placeholder="г. Москва" required>
+                </div>
+                <div class="field">
+                  <label>Телефон гостя</label>
+                  <input type="tel" id="phone" placeholder="+7 (999) 000-00-00">
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Document -->
+            <div class="form-section">
+              <div class="section-title">2. Документ, удостоверяющий личность</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Тип документа <span class="req">*</span></label>
+                  <select id="docType" required>
+                    <option value="Паспорт гражданина РФ">Паспорт гражданина РФ</option>
+                    <option value="Заграничный паспорт РФ">Заграничный паспорт РФ</option>
+                    <option value="Паспорт иностранного гражданина">Паспорт иностранного гражданина</option>
+                    <option value="Свидетельство о рождении">Свидетельство о рождении</option>
+                    <option value="Вид на жительство">Вид на жительство</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Серия</label>
+                  <input type="text" id="docSeries" placeholder="4510">
+                </div>
+                <div class="field">
+                  <label>Номер <span class="req">*</span></label>
+                  <input type="text" id="docNumber" placeholder="123456" required>
+                </div>
+
+                <div class="field">
+                  <label>Дата выдачи <span class="req">*</span></label>
+                  <input type="date" id="docIssueDate" required>
+                </div>
+                <div class="field">
+                  <label id="docCodeLabel">Код подразделения</label>
+                  <input type="text" id="docCode" placeholder="770-001">
+                </div>
+                <div class="field">
+                  <label>Действителен до</label>
+                  <input type="date" id="docExpiryDate">
+                </div>
+
+                <div class="field col-span-3">
+                  <label>Кем выдан <span class="req">*</span></label>
+                  <input type="text" id="docIssuedBy" placeholder="ГУ МВД России по г. Москве" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2b: Foreign Only -->
+            <div class="form-section" id="foreignSection" style="display: none;">
+              <div class="section-title">3. Миграционная карта и въезд (для иностранцев)</div>
+              <div class="callout callout-amber">
+                <strong>Важно по срокам:</strong> иностранных граждан нужно поставить на учет в МВД в течение <strong>1 рабочего дня</strong> с момента заезда, а снять с учета — до 12:00 следующего рабочего дня после выезда.
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Серия мигр. карты</label>
+                  <input type="text" id="migSeries" placeholder="1234">
+                </div>
+                <div class="field">
+                  <label>Номер мигр. карты</label>
+                  <input type="text" id="migNumber" placeholder="5678901">
+                </div>
+                <div class="field">
+                  <label>Дата въезда в РФ</label>
+                  <input type="date" id="entryDate">
+                </div>
+                <div class="field">
+                  <label>Срок пребывания до</label>
+                  <input type="date" id="stayUntil">
+                </div>
+                <div class="field">
+                  <label>Цель визита</label>
+                  <select id="visitPurpose">
+                    <option value="Туризм">Туризм</option>
+                    <option value="Деловая">Деловая</option>
+                    <option value="Работа">Работа</option>
+                    <option value="Учеба">Учеба</option>
+                    <option value="Частная">Частная</option>
+                    <option value="Транзит">Транзит</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Номер визы (если есть)</label>
+                  <input type="text" id="visaNumber" placeholder="Если безвизовый — оставьте пустым">
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Stay info -->
+            <div class="form-section">
+              <div class="section-title" id="staySectionTitle">3. Проживание в хостеле / отеле</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Дата заезда <span class="req">*</span></label>
+                  <input type="date" id="checkIn" required>
+                </div>
+                <div class="field">
+                  <label>Дата выезда (план) <span class="req">*</span></label>
+                  <input type="date" id="checkOut" required>
+                </div>
+                <div class="field">
+                  <label>Номер комнаты / койки <span class="req">*</span></label>
+                  <input type="text" id="roomNumber" placeholder="Комната 3, место 2" required>
+                </div>
+
+                <div class="field col-span-3">
+                  <label>Адрес постоянной регистрации (прописка / страна проживания)</label>
+                  <input type="text" id="regAddress" placeholder="г. Санкт-Петербург, ул. Ленина, д. 10, кв. 5">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="button" class="btn btn-ghost" onclick="resetForm()">Очистить поля</button>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" onclick="switchTab('list')">Отмена</button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Сохранить гостя
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Export -->
+    <section class="view" id="view-export">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Экспорт файлов для Контур.Отель и МВД</h2>
+            <p class="card-subtitle">Выберите формат и скачайте файл со всеми гостями или только с новыми (невыгруженными) записями.</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="callout callout-blue">
+            <div>
+              <strong>Как загрузить файл в Контур.Отель:</strong><br>
+              Зайдите в личный кабинет Контур.Отель → раздел <strong>«Учет гостей»</strong> (или «Отчетность в МВД») → нажмите кнопку <strong>«Загрузить / Импорт из файла»</strong> и выберите скачанный ниже CSV или XML файл. Система сама подставит данные в анкеты.
+            </div>
+          </div>
+
+          <div style="margin-bottom: 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer;">
+              <input type="checkbox" id="exportOnlyPending" style="width:16px; height:16px; accent-color: var(--primary);">
+              Выгрузить только новых гостей (которых еще не скачивали)
+            </label>
+          </div>
+
+          <div class="export-grid">
+            <div class="export-card">
+              <h3>
+                <span class="pill pill-ok">Рекомендуем</span>
+                Файл CSV (для Excel и Контура)
+              </h3>
+              <p>Универсальная таблица с разделителем «точка с запятой» (<code>;</code>) и кодировкой UTF-8. Отлично открывается в Excel для проверки и подходит для импорта.</p>
+              <button class="btn btn-success" onclick="exportCSV()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Скачать CSV
+              </button>
+            </div>
+
+            <div class="export-card">
+              <h3>
+                <span class="pill pill-rf">XML</span>
+                Файл XML (структурированный)
+              </h3>
+              <p>Структурированный XML-файл со всеми полями паспорта, миграционной карты и датами проживания. Удобен для автоматического импорта в учетные системы.</p>
+              <button class="btn btn-primary" onclick="exportXML()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Скачать XML
+              </button>
+            </div>
+          </div>
+
+          <!-- Backup & Danger zone -->
+          <div style="border-top:1px solid var(--border); padding-top:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <strong style="font-size:14px;">Резервная копия и управление базой</strong>
+              <p style="font-size:12.5px; color:var(--text-muted);">Сохраните копию журнала в JSON, чтобы перенести данные на другой компьютер, или очистите все записи.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="exportJSON()">Скачать бэкап (JSON)</button>
+              <label class="btn btn-secondary btn-sm" style="margin:0;">
+                Загрузить бэкап
+                <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+              </label>
+              <button class="btn btn-danger-soft btn-sm" onclick="clearAllGuests()">Очистить весь журнал</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Help & Instructions -->
+    <section class="view" id="view-help">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Подробная инструкция и памятка для администратора</h2>
+            <p class="card-subtitle">Всё, что нужно знать о работе с сайтом, сроках подачи в МВД и безопасности данных.</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="callout callout-green">
+            <div>
+              <strong>Почему это безопасно (152-ФЗ):</strong><br>
+              Этот сайт работает полностью в вашем браузере (чистый HTML + JavaScript без сервера). Паспортные данные гостей <strong>не отправляются никуда в интернет</strong> и хранятся только в памяти (localStorage) именно на этом устройстве.
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-item open">
+              <button class="faq-q" onclick="toggleFaq(this)">
+                <span>1. Какие сроки подачи данных в МВД?</span>
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+                  <li><strong>Иностранные граждане:</strong> поставить на учет нужно в течение <strong>1 рабочего дня</strong> с момента заезда. Снять с учета при выезде — до <strong>12:00 следующего рабочего дня</strong>.</li>
+                  <li><strong>Граждане РФ:</strong> анкета по форме № 5 подается, если гость зарегистрирован по месту жительства в другом регионе и проживает более установленного срока (либо по правилам вашего региона).</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">
+                <span>2. Отправляет ли этот сайт данные напрямую в МВД?</span>
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Нет, напрямую на серверы МВД из браузера отправлять данные нельзя по закону (нужна аттестация ФСТЭК/ФСБ и электронная подпись). Это приложение служит удобным <strong>журналом и генератором файлов</strong>: вы вносите данные сюда, скачиваете готовый CSV или XML и загружаете его в <strong>Контур.Отель</strong> (или любую другую систему, подключенную к МВД).
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">
+                <span>3. Что произойдет, если я закрою браузер?</span>
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Все записи сохраняются автоматически в <code>localStorage</code> вашего браузера. При повторном открытии страницы (на том же устройстве и в том же браузере) данные останутся на месте. Для переноса на другой компьютер или сохранения архива используйте кнопку <strong>«Скачать бэкап (JSON)»</strong> во вкладке «Экспорт».
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">
+                <span>4. Как опубликовать этот сайт на GitHub Pages?</span>
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                <ol style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+                  <li>Создайте новый репозиторий на GitHub (например, <code>hostel-reg</code>).</li>
+                  <li>Загрузите этот файл в репозиторий и убедитесь, что он называется <code>index.html</code>.</li>
+                  <li>Зайдите в <strong>Settings → Pages</strong>.</li>
+                  <li>В пункте <strong>Branch</strong> выберите <code>main</code> и папку <code>/ (root)</code>, нажмите <strong>Save</strong>.</li>
+                  <li>Через 1–2 минуты сайт откроется по адресу <code>https://ваш-логин.github.io/hostel-reg/</code>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'uchet_gostei_records_v1';
+    let guests = [];
+    let currentGuestType = 'rf';
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      loadGuests();
+      setDefaultDates();
+      renderTable();
+      updateStats();
+    });
+
+    function loadGuests() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        guests = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        guests = [];
+      }
+    }
+
+    function persistGuests() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
+      updateStats();
+    }
+
+    function setDefaultDates() {
+      const today = new Date().toISOString().split('T')[0];
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      if (!document.getElementById('checkIn').value) document.getElementById('checkIn').value = today;
+      if (!document.getElementById('checkOut').value) document.getElementById('checkOut').value = tomorrow;
+    }
+
+    // UI Navigation
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleGuide() {
+      const steps = document.getElementById('guideSteps');
+      const btn = document.getElementById('guideToggleBtn');
+      const hidden = steps.style.display === 'none';
+      steps.style.display = hidden ? 'grid' : 'none';
+      btn.textContent = hidden ? 'Скрыть подсказку' : 'Показать подсказку';
+    }
+
+    function toggleFaq(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    function showToast(msg, type = 'default') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // Guest Type Toggle
+    function setGuestType(type) {
+      currentGuestType = type;
+      document.getElementById('optRf').classList.toggle('active', type === 'rf');
+      document.getElementById('optForeign').classList.toggle('active', type === 'foreign');
+      document.getElementById('foreignSection').style.display = type === 'foreign' ? 'block' : 'none';
+      document.getElementById('staySectionTitle').textContent = type === 'foreign'
+        ? '4. Проживание в хостеле / отеле'
+        : '3. Проживание в хостеле / отеле';
+
+      const citInput = document.getElementById('citizenship');
+      const docSelect = document.getElementById('docType');
+      if (type === 'rf') {
+        if (!citInput.value || citInput.value === 'УЗБЕКИСТАН') citInput.value = 'РОССИЯ';
+        docSelect.value = 'Паспорт гражданина РФ';
+        document.getElementById('docCodeLabel').textContent = 'Код подразделения';
+      } else {
+        if (citInput.value === 'РОССИЯ') citInput.value = '';
+        docSelect.value = 'Паспорт иностранного гражданина';
+        document.getElementById('docCodeLabel').textContent = 'Код / примечание';
+      }
+    }
+
+    function startNewGuest() {
+      resetForm();
+      document.getElementById('formTitle').textContent = 'Добавить нового гостя';
+      document.getElementById('formTabLabel').textContent = 'Новый гость';
+      document.getElementById('saveBtn').textContent = 'Сохранить гостя';
+      switchTab('form');
+    }
+
+    function resetForm() {
+      document.getElementById('guestForm').reset();
+      document.getElementById('editId').value = '';
+      setGuestType('rf');
+      document.getElementById('citizenship').value = 'РОССИЯ';
+      setDefaultDates();
+    }
+
+    function saveGuest(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+
+      const record = {
+        id: editId || 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        type: currentGuestType,
+        lastName: document.getElementById('lastName').value.trim(),
+        firstName: document.getElementById('firstName').value.trim(),
+        middleName: document.getElementById('middleName').value.trim(),
+        birthDate: document.getElementById('birthDate').value,
+        gender: document.getElementById('gender').value,
+        citizenship: document.getElementById('citizenship').value.trim().toUpperCase(),
+        birthPlace: document.getElementById('birthPlace').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        docType: document.getElementById('docType').value,
+        docSeries: document.getElementById('docSeries').value.trim(),
+        docNumber: document.getElementById('docNumber').value.trim(),
+        docIssueDate: document.getElementById('docIssueDate').value,
+        docCode: document.getElementById('docCode').value.trim(),
+        docExpiryDate: document.getElementById('docExpiryDate').value,
+        docIssuedBy: document.getElementById('docIssuedBy').value.trim(),
+        migSeries: document.getElementById('migSeries').value.trim(),
+        migNumber: document.getElementById('migNumber').value.trim(),
+        entryDate: document.getElementById('entryDate').value,
+        stayUntil: document.getElementById('stayUntil').value,
+        visitPurpose: document.getElementById('visitPurpose').value,
+        visaNumber: document.getElementById('visaNumber').value.trim(),
+        checkIn: document.getElementById('checkIn').value,
+        checkOut: document.getElementById('checkOut').value,
+        roomNumber: document.getElementById('roomNumber').value.trim(),
+        regAddress: document.getElementById('regAddress').value.trim(),
+        exported: false,
+        createdAt: new Date().toISOString()
+      };
+
+      if (editId) {
+        const idx = guests.findIndex(g => g.id === editId);
+        if (idx !== -1) {
+          record.createdAt = guests[idx].createdAt;
+          guests[idx] = record;
         }
+        showToast('Данные гостя обновлены', 'success');
+      } else {
+        guests.unshift(record);
+        showToast('Гость успешно добавлен в журнал', 'success');
+      }
 
-        function lerp(a, b, t) {
-            return a + (b - a) * clamp01(t);
+      persistGuests();
+      renderTable();
+      resetForm();
+      document.getElementById('formTitle').textContent = 'Добавить нового гостя';
+      document.getElementById('formTabLabel').textContent = 'Новый гость';
+      switchTab('list');
+    }
+
+    function editGuest(id) {
+      const g = guests.find(item => item.id === id);
+      if (!g) return;
+
+      document.getElementById('editId').value = g.id;
+      setGuestType(g.type);
+      document.getElementById('lastName').value = g.lastName || '';
+      document.getElementById('firstName').value = g.firstName || '';
+      document.getElementById('middleName').value = g.middleName || '';
+      document.getElementById('birthDate').value = g.birthDate || '';
+      document.getElementById('gender').value = g.gender || 'M';
+      document.getElementById('citizenship').value = g.citizenship || '';
+      document.getElementById('birthPlace').value = g.birthPlace || '';
+      document.getElementById('phone').value = g.phone || '';
+      document.getElementById('docType').value = g.docType || '';
+      document.getElementById('docSeries').value = g.docSeries || '';
+      document.getElementById('docNumber').value = g.docNumber || '';
+      document.getElementById('docIssueDate').value = g.docIssueDate || '';
+      document.getElementById('docCode').value = g.docCode || '';
+      document.getElementById('docExpiryDate').value = g.docExpiryDate || '';
+      document.getElementById('docIssuedBy').value = g.docIssuedBy || '';
+      document.getElementById('migSeries').value = g.migSeries || '';
+      document.getElementById('migNumber').value = g.migNumber || '';
+      document.getElementById('entryDate').value = g.entryDate || '';
+      document.getElementById('stayUntil').value = g.stayUntil || '';
+      document.getElementById('visitPurpose').value = g.visitPurpose || 'Туризм';
+      document.getElementById('visaNumber').value = g.visaNumber || '';
+      document.getElementById('checkIn').value = g.checkIn || '';
+      document.getElementById('checkOut').value = g.checkOut || '';
+      document.getElementById('roomNumber').value = g.roomNumber || '';
+      document.getElementById('regAddress').value = g.regAddress || '';
+
+      document.getElementById('formTitle').textContent = 'Редактирование гостя';
+      document.getElementById('formTabLabel').textContent = 'Редактирование';
+      document.getElementById('saveBtn').textContent = 'Сохранить изменения';
+      switchTab('form');
+    }
+
+    function deleteGuest(id) {
+      if (!confirm('Удалить эту запись из журнала?')) return;
+      guests = guests.filter(g => g.id !== id);
+      persistGuests();
+      renderTable();
+      showToast('Запись удалена');
+    }
+
+    function updateStats() {
+      const total = guests.length;
+      const rf = guests.filter(g => g.type === 'rf').length;
+      const foreign = guests.filter(g => g.type === 'foreign').length;
+      const pending = guests.filter(g => !g.exported).length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statRf').textContent = rf;
+      document.getElementById('statForeign').textContent = foreign;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('guestCountBadge').textContent = total;
+    }
+
+    function formatDateRU(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function renderTable() {
+      const container = document.getElementById('tableContainer');
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const filter = document.getElementById('filterType').value;
+
+      const filtered = guests.filter(g => {
+        if (filter === 'rf' && g.type !== 'rf') return false;
+        if (filter === 'foreign' && g.type !== 'foreign') return false;
+        if (filter === 'pending' && g.exported) return false;
+        if (query) {
+          const hay = `${g.lastName} ${g.firstName} ${g.middleName} ${g.docSeries} ${g.docNumber} ${g.roomNumber} ${g.citizenship}`.toLowerCase();
+          if (!hay.includes(query)) return false;
         }
+        return true;
+      });
 
-        function smoothstep(edge0, edge1, x) {
-            const t = clamp01((x - edge0) / (edge1 - edge0));
-            return t * t * (3 - 2 * t);
+      if (guests.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            </div>
+            <h3>Журнал пока пуст</h3>
+            <p>Добавьте первого гостя вручную или нажмите «Загрузить пример», чтобы сразу проверить, как работает экспорт в CSV и XML.</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="startNewGuest()">+ Добавить первого гостя</button>
+              <button class="btn btn-secondary" onclick="fillDemoData()">Загрузить пример</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>Ничего не найдено</h3>
+            <p>Попробуйте изменить поисковый запрос или фильтр.</p>
+          </div>`;
+        return;
+      }
+
+      const rows = filtered.map(g => {
+        const fio = [g.lastName, g.firstName, g.middleName].filter(Boolean).join(' ');
+        const typePill = g.type === 'foreign'
+          ? '<span class="pill pill-foreign">Иностранец</span>'
+          : '<span class="pill pill-rf">РФ</span>';
+        const statusPill = g.exported
+          ? '<span class="pill pill-ok">Выгружен</span>'
+          : '<span class="pill pill-warn">Новый</span>';
+        const doc = `${g.docSeries ? g.docSeries + ' ' : ''}${g.docNumber}`;
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600; color:var(--text);">${escapeHtml(fio)}</div>
+              <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(g.citizenship)} · ${formatDateRU(g.birthDate)}</div>
+            </td>
+            <td>${typePill}</td>
+            <td>
+              <div style="font-weight:500;">${escapeHtml(doc)}</div>
+              <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(g.docType)}</div>
+            </td>
+            <td>
+              <div>${formatDateRU(g.checkIn)} — ${formatDateRU(g.checkOut)}</div>
+              <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(g.roomNumber)}</div>
+            </td>
+            <td>${statusPill}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button class="btn btn-secondary btn-sm" onclick="editGuest('${g.id}')" title="Редактировать">Изменить</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="deleteGuest('${g.id}')" title="Удалить">✕</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ФИО и гражданство</th>
+                <th>Категория</th>
+                <th>Документ</th>
+                <th>Проживание</th>
+                <th>Статус</th>
+                <th style="text-align:right;">Действия</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    // Export helpers
+    function getRecordsToExport() {
+      const onlyPending = document.getElementById('exportOnlyPending').checked;
+      return onlyPending ? guests.filter(g => !g.exported) : guests;
+    }
+
+    function markExported(records) {
+      const ids = new Set(records.map(r => r.id));
+      guests = guests.map(g => ids.has(g.id) ? { ...g, exported: true } : g);
+      persistGuests();
+      renderTable();
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportCSV() {
+      const list = getRecordsToExport();
+      if (list.length === 0) {
+        showToast('Нет записей для выгрузки', 'error');
+        return;
+      }
+
+      const headers = [
+        'Категория', 'Фамилия', 'Имя', 'Отчество', 'Пол', 'Дата рождения',
+        'Гражданство', 'Место рождения', 'Телефон', 'Тип документа',
+        'Серия документа', 'Номер документа', 'Дата выдачи', 'Код подразделения',
+        'Действителен до', 'Кем выдан', 'Серия мигр. карты', 'Номер мигр. карты',
+        'Дата въезда в РФ', 'Срок пребывания до', 'Цель визита', 'Номер визы',
+        'Дата заезда', 'Дата выезда', 'Номер комнаты', 'Адрес регистрации'
+      ];
+
+      const lines = [headers.map(csvCell).join(';')];
+      list.forEach(g => {
+        lines.push([
+          g.type === 'foreign' ? 'Иностранный гражданин' : 'Гражданин РФ',
+          g.lastName, g.firstName, g.middleName,
+          g.gender === 'M' ? 'М' : 'Ж',
+          formatDateRU(g.birthDate), g.citizenship, g.birthPlace, g.phone,
+          g.docType, g.docSeries, g.docNumber, formatDateRU(g.docIssueDate),
+          g.docCode, g.docExpiryDate ? formatDateRU(g.docExpiryDate) : '',
+          g.docIssuedBy, g.migSeries, g.migNumber,
+          g.entryDate ? formatDateRU(g.entryDate) : '',
+          g.stayUntil ? formatDateRU(g.stayUntil) : '',
+          g.type === 'foreign' ? g.visitPurpose : '',
+          g.visaNumber, formatDateRU(g.checkIn), formatDateRU(g.checkOut),
+          g.roomNumber, g.regAddress
+        ].map(csvCell).join(';'));
+      });
+
+      const dateTag = new Date().toISOString().split('T')[0];
+      downloadFile('\uFEFF' + lines.join('\r\n'), `gosti_kontur_${dateTag}.csv`, 'text/csv;charset=utf-8;');
+      markExported(list);
+      showToast(`Выгружено записей в CSV: ${list.length}`, 'success');
+    }
+
+    function xmlEsc(str) {
+      return String(str ?? '').replace(/[<>&'"]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+      }[c]));
+    }
+
+    function exportXML() {
+      const list = getRecordsToExport();
+      if (list.length === 0) {
+        showToast('Нет записей для выгрузки', 'error');
+        return;
+      }
+
+      const items = list.map(g => `  <Guest type="${g.type === 'foreign' ? 'FOREIGN' : 'RF'}">
+    <LastName>${xmlEsc(g.lastName)}</LastName>
+    <FirstName>${xmlEsc(g.firstName)}</FirstName>
+    <MiddleName>${xmlEsc(g.middleName)}</MiddleName>
+    <Gender>${xmlEsc(g.gender)}</Gender>
+    <BirthDate>${xmlEsc(g.birthDate)}</BirthDate>
+    <Citizenship>${xmlEsc(g.citizenship)}</Citizenship>
+    <BirthPlace>${xmlEsc(g.birthPlace)}</BirthPlace>
+    <Phone>${xmlEsc(g.phone)}</Phone>
+    <Document>
+      <Type>${xmlEsc(g.docType)}</Type>
+      <Series>${xmlEsc(g.docSeries)}</Series>
+      <Number>${xmlEsc(g.docNumber)}</Number>
+      <IssueDate>${xmlEsc(g.docIssueDate)}</IssueDate>
+      <DepartmentCode>${xmlEsc(g.docCode)}</DepartmentCode>
+      <ExpiryDate>${xmlEsc(g.docExpiryDate)}</ExpiryDate>
+      <IssuedBy>${xmlEsc(g.docIssuedBy)}</IssuedBy>
+    </Document>${g.type === 'foreign' ? `
+    <MigrationCard>
+      <Series>${xmlEsc(g.migSeries)}</Series>
+      <Number>${xmlEsc(g.migNumber)}</Number>
+      <EntryDate>${xmlEsc(g.entryDate)}</EntryDate>
+      <StayUntil>${xmlEsc(g.stayUntil)}</StayUntil>
+      <Purpose>${xmlEsc(g.visitPurpose)}</Purpose>
+      <VisaNumber>${xmlEsc(g.visaNumber)}</VisaNumber>
+    </MigrationCard>` : ''}
+    <Stay>
+      <CheckIn>${xmlEsc(g.checkIn)}</CheckIn>
+      <CheckOut>${xmlEsc(g.checkOut)}</CheckOut>
+      <Room>${xmlEsc(g.roomNumber)}</Room>
+      <RegistrationAddress>${xmlEsc(g.regAddress)}</RegistrationAddress>
+    </Stay>
+  </Guest>`).join('\n');
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<GuestsExport generatedAt="${new Date().toISOString()}" count="${list.length}">\n${items}\n</GuestsExport>`;
+      const dateTag = new Date().toISOString().split('T')[0];
+      downloadFile(xml, `gosti_kontur_${dateTag}.xml`, 'application/xml;charset=utf-8;');
+      markExported(list);
+      showToast(`Выгружено записей в XML: ${list.length}`, 'success');
+    }
+
+    function exportJSON() {
+      if (guests.length === 0) {
+        showToast('Журнал пуст', 'error');
+        return;
+      }
+      const dateTag = new Date().toISOString().split('T')[0];
+      downloadFile(JSON.stringify(guests, null, 2), `uchet_gostei_backup_${dateTag}.json`, 'application/json');
+      showToast('Резервная копия сохранена', 'success');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Неверный формат');
+          guests = parsed;
+          persistGuests();
+          renderTable();
+          showToast(`Загружено записей: ${guests.length}`, 'success');
+        } catch (err) {
+          showToast('Ошибка чтения файла бэкапа', 'error');
         }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
 
-        function lerpRGB(c1, c2, t) {
-            const k = clamp01(t);
-            const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
-            const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
-            const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
-            return `rgb(${r}, ${g}, ${b})`;
+    function clearAllGuests() {
+      if (guests.length === 0) return;
+      if (!confirm('Точно удалить ВСЕ записи из журнала? Это действие нельзя отменить.')) return;
+      guests = [];
+      persistGuests();
+      renderTable();
+      showToast('Журнал очищен');
+    }
+
+    function fillDemoData() {
+      const today = new Date().toISOString().split('T')[0];
+      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+      const demo = [
+        {
+          id: 'demo_1_' + Date.now(),
+          type: 'rf',
+          lastName: 'Смирнов',
+          firstName: 'Алексей',
+          middleName: 'Петрович',
+          birthDate: '1992-05-14',
+          gender: 'M',
+          citizenship: 'РОССИЯ',
+          birthPlace: 'г. Казань',
+          phone: '+7 (916) 555-12-34',
+          docType: 'Паспорт гражданина РФ',
+          docSeries: '9212',
+          docNumber: '458921',
+          docIssueDate: '2012-06-01',
+          docCode: '160-004',
+          docExpiryDate: '',
+          docIssuedBy: 'ОУФМС России по Республике Татарстан',
+          migSeries: '', migNumber: '', entryDate: '', stayUntil: '', visitPurpose: '', visaNumber: '',
+          checkIn: today, checkOut: nextWeek,
+          roomNumber: 'Комната 2, место 1',
+          regAddress: 'г. Казань, ул. Баумана, д. 15, кв. 8',
+          exported: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'demo_2_' + Date.now(),
+          type: 'foreign',
+          lastName: 'Каримов',
+          firstName: 'Азиз',
+          middleName: '',
+          birthDate: '1995-11-03',
+          gender: 'M',
+          citizenship: 'УЗБЕКИСТАН',
+          birthPlace: 'г. Ташкент',
+          phone: '+7 (925) 111-22-33',
+          docType: 'Паспорт иностранного гражданина',
+          docSeries: 'AA',
+          docNumber: '7845123',
+          docIssueDate: '2020-02-10',
+          docCode: '',
+          docExpiryDate: '2030-02-10',
+          docIssuedBy: 'МВД Республики Узбекистан',
+          migSeries: '2420', migNumber: '9876541',
+          entryDate: today, stayUntil: nextWeek,
+          visitPurpose: 'Туризм', visaNumber: '',
+          checkIn: today, checkOut: nextWeek,
+          roomNumber: 'Комната 4, место 3',
+          regAddress: 'Республика Узбекистан, г. Ташкент',
+          exported: false,
+          createdAt: new Date().toISOString()
         }
-
-        // Плавный профиль хода: разгон после Северного Вокзала, плавная остановка у станции «Речная» (53%..60%)
-        // и остановка у «Южного Терминала» на финише (89%..99.5%)
-        function getMovementFactor(p) {
-            const accel = smoothstep(0.11, 0.21, p);
-            const intoRechaya = 1 - smoothstep(0.495, 0.54, p);
-            const outOfRechaya = smoothstep(0.595, 0.645, p);
-            const rechayaProfile = clamp01(intoRechaya + outOfRechaya);
-            const decelFinal = 1 - smoothstep(0.89, 0.995, p);
-            return accel * rechayaProfile * decelFinal;
-        }
-
-        function getTunnelFactor(p) {
-            return smoothstep(0.375, 0.40, p) * (1 - smoothstep(0.445, 0.47, p));
-        }
-
-        function getSoundEnvironmentName(p, isRunning, isFinished, inTunnel) {
-            if (!isRunning && !isFinished && getMovementFactor(p) < 0.04) {
-                return 'Среда: тихий фон вокзала';
-            }
-            if (isFinished) {
-                return 'Среда: прибытие на терминал';
-            }
-            if (inTunnel) {
-                return 'Среда: перекат и эхо в тоннеле';
-            }
-            if (p >= 0.66 && p < 0.86) {
-                return 'Среда: гроза, дождь и ветер';
-            }
-            if (p >= 0.52 && p <= 0.61) {
-                return 'Среда: остановка у ст. «Речная»';
-            }
-            if (getMovementFactor(p) < 0.05) {
-                return 'Среда: перрон и ожидание';
-            }
-            if (p < 0.28) {
-                return 'Среда: перекат, стрелки и ветер';
-            }
-            return 'Среда: ровный ход поезда';
-        }
-
-        /* =====================================================================
-           2. ЗВУКОВОЙ СИНТЕЗАТОР (Web Audio API)
-           Размеренный «тук-тук — тук-тук» пар тележек по стыкам рельсов
-           + перекат пути, ветер за окном, стрелки, эхо тоннеля, дождь и фон вокзала
-        ===================================================================== */
-        class TrainSoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.enabled = false;
-                this.volume = 0.75;
-                this.masterGain = null;
-
-                // Постоянные дорожные и атмосферные слои шума
-                this.rollGain = null;
-                this.rollFilter = null;
-                this.windGain = null;
-                this.windFilter = null;
-                this.rainGain = null;
-                this.rainFilter = null;
-                this.tunnelGain = null;
-                this.tunnelFilter = null;
-                this.tunnelOsc = null;
-                this.stationGain = null;
-                this.stationFilter = null;
-                this.noiseBuffer = null;
-
-                this.jointAccumulator = 0;
-                this.rearTruckPending = false;
-                this.rearTruckTimer = 0;
-                this.switchCooldown = 0;
-                this.lastSwitchZone = -1;
-                this.hornCooldown = 0;
-                this.thunderCooldown = 0;
-                this.departHornPlayed = false;
-                this.rechayaDepartHornPlayed = false;
-                this.arrivalHornPlayed = false;
-            }
-
-            setVolume(val01) {
-                this.volume = clamp01(val01);
-                if (this.ctx && this.masterGain) {
-                    const target = this.enabled ? Math.max(0.06, this.volume) : 0.0;
-                    this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.05);
-                }
-            }
-
-            createNoiseLoop(filterType, freq, qVal, initialGain) {
-                const src = this.ctx.createBufferSource();
-                src.buffer = this.noiseBuffer;
-                src.loop = true;
-
-                const filter = this.ctx.createBiquadFilter();
-                filter.type = filterType;
-                filter.frequency.value = freq;
-                if (qVal !== null) filter.Q.value = qVal;
-
-                const gain = this.ctx.createGain();
-                gain.gain.value = initialGain;
-
-                src.connect(filter);
-                filter.connect(gain);
-                gain.connect(this.masterGain);
-                src.start();
-                return { filter, gain };
-            }
-
-            unlockAndResume() {
-                try {
-                    if (!this.ctx) {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        if (!AudioCtx) return;
-
-                        this.ctx = new AudioCtx();
-                        this.masterGain = this.ctx.createGain();
-                        this.masterGain.gain.value = 0.0;
-                        this.masterGain.connect(this.ctx.destination);
-
-                        const sr = this.ctx.sampleRate;
-                        const len = sr * 3;
-                        this.noiseBuffer = this.ctx.createBuffer(1, len, sr);
-                        const ch = this.noiseBuffer.getChannelData(0);
-                        for (let i = 0; i < len; i++) {
-                            ch[i] = Math.random() * 2 - 1;
-                        }
-
-                        // 1) Ровный перекат / гул пути под вагонами
-                        const roll = this.createNoiseLoop('bandpass', 240, 1.3, 0.0);
-                        this.rollFilter = roll.filter;
-                        this.rollGain = roll.gain;
-
-                        // 2) Лёгкий шелест / шум ветра за окном на скорости
-                        const wind = this.createNoiseLoop('bandpass', 620, 0.75, 0.0);
-                        this.windFilter = wind.filter;
-                        this.windGain = wind.gain;
-
-                        // 3) Лёгкое потрескивание дождя на крыше/окнах
-                        const rain = this.createNoiseLoop('highpass', 2400, null, 0.0);
-                        this.rainFilter = rain.filter;
-                        this.rainGain = rain.gain;
-
-                        // 4) Мягкий реверберирующий гул / эхо внутри тоннеля
-                        const tunnel = this.createNoiseLoop('lowpass', 380, 2.2, 0.0);
-                        this.tunnelFilter = tunnel.filter;
-                        this.tunnelGain = tunnel.gain;
-
-                        this.tunnelOsc = this.ctx.createOscillator();
-                        this.tunnelOsc.type = 'sine';
-                        this.tunnelOsc.frequency.value = 92;
-                        const tOscGain = this.ctx.createGain();
-                        tOscGain.gain.value = 0.025;
-                        this.tunnelOsc.connect(tOscGain);
-                        tOscGain.connect(this.tunnelGain);
-                        this.tunnelOsc.start();
-
-                        // 5) Тихий фоновый гул вокзала / станции на стоянке
-                        const station = this.createNoiseLoop('lowpass', 320, 0.8, 0.0);
-                        this.stationFilter = station.filter;
-                        this.stationGain = station.gain;
-                    }
-
-                    if (this.ctx.state === 'suspended') {
-                        this.ctx.resume().catch(() => {});
-                    }
-
-                    const ping = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
-                    const s = this.ctx.createBufferSource();
-                    s.buffer = ping;
-                    s.connect(this.ctx.destination);
-                    s.start(0);
-                } catch (_) {
-                    this.ctx = null;
-                }
-            }
-
-            enableAndTest() {
-                this.unlockAndResume();
-                this.enabled = true;
-                if (this.ctx && this.masterGain) {
-                    const now = this.ctx.currentTime;
-                    this.masterGain.gain.cancelScheduledValues(now);
-                    this.masterGain.gain.setValueAtTime(Math.max(0.22, this.volume), now);
-                }
-                this.playJointPair(0.85, false, false);
-                setTimeout(() => {
-                    if (this.enabled) {
-                        this.playJointPair(0.75, false, true);
-                    }
-                }, 460);
-                setTimeout(() => {
-                    if (this.enabled) {
-                        this.playSwitchClack(0.65);
-                    }
-                }, 860);
-                return this.enabled;
-            }
-
-            toggle() {
-                this.unlockAndResume();
-                this.enabled = !this.enabled;
-                if (this.ctx && this.masterGain) {
-                    const now = this.ctx.currentTime;
-                    this.masterGain.gain.setTargetAtTime(this.enabled ? Math.max(0.22, this.volume) : 0.0, now, 0.05);
-                }
-                if (this.enabled) {
-                    this.playJointPair(0.75, false, false);
-                }
-                return this.enabled;
-            }
-
-            // Фирменный «тук-тук»: два быстрых удара колёсной пары по стыку рельса + глухой резонанс шпал
-            playJointPair(intensity = 0.75, inTunnel = false, isRearTruck = false) {
-                this.unlockAndResume();
-                if (!this.ctx || !this.enabled || !this.noiseBuffer) return;
-
-                const now = this.ctx.currentTime;
-                const pitchScale = (0.94 + Math.random() * 0.12) * (isRearTruck ? 0.92 : 1.04);
-                const level = (0.16 + clamp01(intensity) * 0.24) * (isRearTruck ? 0.78 : 1.0) * (inTunnel ? 1.22 : 1.0);
-
-                const pairOffsets = [0, 0.082];
-                pairOffsets.forEach((off, idx) => {
-                    const t0 = now + off;
-
-                    const bodyOsc = this.ctx.createOscillator();
-                    const bodyGain = this.ctx.createGain();
-                    bodyOsc.type = 'sine';
-                    const fStart = (idx === 0 ? 118 : 142) * pitchScale;
-                    bodyOsc.frequency.setValueAtTime(fStart, t0);
-                    bodyOsc.frequency.exponentialRampToValueAtTime(42, t0 + 0.075);
-
-                    bodyGain.gain.setValueAtTime(0.001, t0);
-                    bodyGain.gain.linearRampToValueAtTime(level * (idx === 0 ? 1.0 : 0.85), t0 + 0.004);
-                    bodyGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.09);
-
-                    bodyOsc.connect(bodyGain);
-                    bodyGain.connect(this.masterGain);
-                    bodyOsc.start(t0);
-                    bodyOsc.stop(t0 + 0.095);
-
-                    const clickSrc = this.ctx.createBufferSource();
-                    clickSrc.buffer = this.noiseBuffer;
-                    const bp = this.ctx.createBiquadFilter();
-                    bp.type = 'bandpass';
-                    bp.frequency.setValueAtTime((inTunnel ? 1360 : 880) * pitchScale, t0);
-                    bp.Q.value = 3.8;
-
-                    const clickGain = this.ctx.createGain();
-                    clickGain.gain.setValueAtTime(level * 0.58, t0);
-                    clickGain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.042);
-
-                    clickSrc.connect(bp);
-                    bp.connect(clickGain);
-                    clickGain.connect(this.masterGain);
-                    clickSrc.start(t0, Math.random() * 1.4, 0.045);
-                });
-            }
-
-            // Редкий перестук стрелок при проходе стрелочных переводов / моста / вокзала
-            playSwitchClack(strength = 0.7) {
-                if (!this.ctx || !this.enabled || !this.noiseBuffer) return;
-                const now = this.ctx.currentTime;
-                const hits = [0, 0.11, 0.24];
-                hits.forEach((delay, i) => {
-                    const t = now + delay;
-                    const src = this.ctx.createBufferSource();
-                    src.buffer = this.noiseBuffer;
-                    const filter = this.ctx.createBiquadFilter();
-                    filter.type = 'bandpass';
-                    filter.frequency.setValueAtTime(640 + i * 190, t);
-                    filter.Q.value = 2.6;
-
-                    const g = this.ctx.createGain();
-                    const amp = (0.09 * clamp01(strength)) * (1 - i * 0.22);
-                    g.gain.setValueAtTime(0.001, t);
-                    g.gain.linearRampToValueAtTime(amp, t + 0.006);
-                    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
-
-                    src.connect(filter);
-                    filter.connect(g);
-                    g.connect(this.masterGain);
-                    src.start(t, Math.random() * 1.8, 0.07);
-                });
-            }
-
-            playHorn(duration = 0.52) {
-                this.unlockAndResume();
-                if (!this.ctx || !this.enabled) return;
-                const now = this.ctx.currentTime;
-                [196.0, 246.94].forEach((freq) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    const lp = this.ctx.createBiquadFilter();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, now);
-                    lp.type = 'lowpass';
-                    lp.frequency.setValueAtTime(740, now);
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.085, now + 0.06);
-                    gain.gain.setValueAtTime(0.08, now + duration - 0.12);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-
-                    osc.connect(lp);
-                    lp.connect(gain);
-                    gain.connect(this.masterGain);
-                    osc.start(now);
-                    osc.stop(now + duration + 0.03);
-                });
-            }
-
-            playThunder() {
-                if (!this.ctx || !this.enabled || !this.noiseBuffer) return;
-                const now = this.ctx.currentTime;
-                const src = this.ctx.createBufferSource();
-                src.buffer = this.noiseBuffer;
-
-                const lp = this.ctx.createBiquadFilter();
-                lp.type = 'lowpass';
-                lp.frequency.setValueAtTime(135, now);
-
-                const g = this.ctx.createGain();
-                g.gain.setValueAtTime(0.001, now);
-                g.gain.linearRampToValueAtTime(0.22, now + 0.16);
-                g.gain.exponentialRampToValueAtTime(0.0008, now + 1.5);
-
-                src.connect(lp);
-                lp.connect(g);
-                g.connect(this.masterGain);
-                src.start(now);
-                src.stop(now + 1.55);
-            }
-
-            playArrivalSignal() {
-                if (!this.ctx || !this.enabled) return;
-                this.playHorn(0.42);
-                const chord = [523.25, 659.25, 783.99, 1046.5];
-                const now = this.ctx.currentTime + 0.3;
-                chord.forEach((freq, i) => {
-                    const osc = this.ctx.createOscillator();
-                    const g = this.ctx.createGain();
-                    osc.type = 'sine';
-                    const t = now + i * 0.13;
-                    osc.frequency.setValueAtTime(freq, t);
-                    g.gain.setValueAtTime(0.001, t);
-                    g.gain.linearRampToValueAtTime(0.11, t + 0.02);
-                    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.6);
-                    osc.connect(g);
-                    g.connect(this.masterGain);
-                    osc.start(t);
-                    osc.stop(t + 0.65);
-                });
-            }
-
-            resetFlags() {
-                this.departHornPlayed = false;
-                this.rechayaDepartHornPlayed = false;
-                this.arrivalHornPlayed = false;
-                this.hornCooldown = 0;
-                this.thunderCooldown = 0;
-                this.switchCooldown = 0;
-                this.lastSwitchZone = -1;
-                this.rearTruckPending = false;
-                this.jointAccumulator = 0;
-            }
-
-            update(dt, p, speedFactor, isRunning, isFinished, tunnelFactor) {
-                if (!this.ctx || !this.enabled) return;
-                const now = this.ctx.currentTime;
-                const moveFactor = getMovementFactor(p);
-                const activeMotion = isRunning && !isFinished ? moveFactor : 0;
-
-                // 1) Плавное затухание звука при остановке + ровный перекат пути, ветер, дождь, тоннель и фон вокзала
-                const rollLevel = activeMotion > 0.02 ? (0.03 + activeMotion * 0.085) : 0.0;
-                this.rollGain.gain.setTargetAtTime(rollLevel, now, 0.22);
-                this.rollFilter.frequency.setTargetAtTime(190 + activeMotion * 160, now, 0.2);
-
-                const windLevel = activeMotion > 0.05 ? (0.015 + activeMotion * 0.065) : 0.0;
-                this.windGain.gain.setTargetAtTime(windLevel, now, 0.28);
-                this.windFilter.frequency.setTargetAtTime(480 + activeMotion * 520, now, 0.25);
-
-                const isRaining = p >= 0.66 && p < 0.86 && isRunning && speedFactor <= 60;
-                this.rainGain.gain.setTargetAtTime(isRaining ? 0.08 : 0.0, now, 0.22);
-                this.rainFilter.frequency.setTargetAtTime(2100 + activeMotion * 600, now, 0.25);
-
-                const tunnelLevel = tunnelFactor > 0.05 && activeMotion > 0.05 ? tunnelFactor * 0.14 : 0.0;
-                this.tunnelGain.gain.setTargetAtTime(tunnelLevel, now, 0.18);
-                this.tunnelFilter.frequency.setTargetAtTime(280 + tunnelFactor * 220, now, 0.18);
-
-                // Тихий фоновый гул вокзала на стоянках / при паузе
-                const atStationOrPaused = (!isRunning && !isFinished) || (activeMotion < 0.04 && !isFinished);
-                this.stationGain.gain.setTargetAtTime(atStationOrPaused ? 0.028 : 0.005, now, 0.35);
-                this.stationFilter.frequency.setTargetAtTime(atStationOrPaused ? 260 : 180, now, 0.3);
-
-                // Отложенный «тук-тук» второй тележки/вагона с размеренной паузой
-                if (this.rearTruckPending) {
-                    this.rearTruckTimer -= dt;
-                    if (this.rearTruckTimer <= 0) {
-                        this.rearTruckPending = false;
-                        this.playJointPair(moveFactor * 0.82, tunnelFactor > 0.35, true);
-                    }
-                }
-
-                // Защита от сверхбыстрого треска при ускорении x60/x300
-                if (isRunning && !isFinished && moveFactor > 0.05) {
-                    const cappedSpeed = Math.min(speedFactor, 2.0);
-                    const jointsPerSec = (0.58 + moveFactor * 0.82) * cappedSpeed;
-                    this.jointAccumulator += jointsPerSec * dt;
-                    if (this.jointAccumulator >= 1) {
-                        this.jointAccumulator -= 1;
-                        this.playJointPair(moveFactor, tunnelFactor > 0.35, false);
-                        this.rearTruckPending = true;
-                        this.rearTruckTimer = Math.max(0.18, Math.min(0.32, 0.24 / Math.max(0.45, moveFactor)));
-                    }
-                } else {
-                    this.jointAccumulator = Math.max(0, this.jointAccumulator - dt * 2.5);
-                }
-
-                // Редкий перестук стрелок при выезде со станции, проходе моста, у ст. «Речная» и прибытии
-                if (this.switchCooldown > 0) this.switchCooldown -= dt;
-                const switchZones = [
-                    { min: 0.125, max: 0.155, id: 1 },
-                    { min: 0.23, max: 0.26, id: 2 },
-                    { min: 0.50, max: 0.535, id: 3 },
-                    { min: 0.615, max: 0.645, id: 4 },
-                    { min: 0.89, max: 0.925, id: 5 }
-                ];
-                if (isRunning && !isFinished && speedFactor <= 20 && this.switchCooldown <= 0) {
-                    const zone = switchZones.find(z => p >= z.min && p <= z.max);
-                    if (zone && zone.id !== this.lastSwitchZone) {
-                        this.lastSwitchZone = zone.id;
-                        this.switchCooldown = 4.0;
-                        this.playSwitchClack(Math.max(0.45, moveFactor));
-                    }
-                }
-
-                if (this.hornCooldown > 0) this.hornCooldown -= dt;
-                if (isRunning && speedFactor <= 15 && this.hornCooldown <= 0) {
-                    if (!this.departHornPlayed && p >= 0.115 && p < 0.14) {
-                        this.departHornPlayed = true;
-                        this.playHorn(0.54);
-                        this.hornCooldown = 6;
-                    } else if (!this.rechayaDepartHornPlayed && p >= 0.61 && p < 0.64) {
-                        this.rechayaDepartHornPlayed = true;
-                        this.playHorn(0.5);
-                        this.hornCooldown = 6;
-                    }
-                }
-
-                if (this.thunderCooldown > 0) this.thunderCooldown -= dt;
-                if (isRunning && speedFactor <= 15 && p >= 0.66 && p < 0.86 && this.thunderCooldown <= 0) {
-                    if (Math.random() < dt * 0.36) {
-                        this.playThunder();
-                        this.thunderCooldown = 5.0 + Math.random() * 4.5;
-                    }
-                }
-
-                if (isFinished && !this.arrivalHornPlayed) {
-                    this.arrivalHornPlayed = true;
-                    this.playArrivalSignal();
-                }
-            }
-        }
-
-        const soundEngine = new TrainSoundEngine();
-
-        /* =====================================================================
-           3. ЭТАПЫ РЕЙСА И СОСТОЯНИЕ
-        ===================================================================== */
-        const STAGES = [
-            {
-                id: 'north_station',
-                code: 'ЭТАП 1 ИЗ 6 • СЕВЕРНЫЙ ВОКЗАЛ (0%–12%)',
-                shortName: 'Посадка на «Северном Вокзале»',
-                title: 'Посадка на «Северном Вокзале»',
-                desc: 'Пассажиры прогуливаются по перрону, дежурный с фонарём проверяет состав, поднимается пантограф.',
-                color: '#38bdf8'
-            },
-            {
-                id: 'river_bridge',
-                code: 'ЭТАП 2 ИЗ 6 • ВЫЕЗД И РЕЧНОЙ МОСТ (12%–28%)',
-                shortName: 'Выезд и речной мост',
-                title: 'Выезд и речной мост',
-                desc: 'Экспресс набирает ход, пересекает стальной мост над рекой, у набережной и переезда гуляют люди.',
-                color: '#34d399'
-            },
-            {
-                id: 'mountain_tunnel',
-                code: 'ЭТАП 3 ИЗ 6 • ГОРНЫЙ ПЕРЕВАЛ И ТОННЕЛЬ (28%–46%)',
-                shortName: 'Горный перевал и тоннель',
-                title: 'Горный перевал и тоннель',
-                desc: 'Горный виадук у снежных вершин, проход через тёмный тоннель и размеренный «тук-тук» по стыкам.',
-                color: '#a78bfa'
-            },
-            {
-                id: 'rechaya_sunset',
-                code: 'ЭТАП 4 ИЗ 6 • СТАНЦИЯ «РЕЧНАЯ» И ЗАКАТ (46%–66%)',
-                shortName: 'Станция «Речная» и закат',
-                title: 'Остановка на станции «Речная» и закат',
-                desc: 'Вечерний закат окрашивает небо; поезд останавливается у станции «Речная», где ждут и гуляют люди.',
-                color: '#fb923c'
-            },
-            {
-                id: 'night_storm',
-                code: 'ЭТАП 5 ИЗ 6 • НОЧНОЙ ЭКСПРЕСС И ГРОЗА (66%–86%)',
-                shortName: 'Ночной экспресс и гроза',
-                title: 'Ночной экспресс и гроза',
-                desc: 'Звёздное небо и грозовые тучи, вспышки молний, дождь и тёплый свет в окнах вагонов.',
-                color: '#818cf8'
-            },
-            {
-                id: 'dawn_terminal',
-                code: 'ЭТАП 6 ИЗ 6 • РАССВЕТ И «ЮЖНЫЙ ТЕРМИНАЛ» (86%–100%)',
-                shortName: 'Рассвет и «Южный Терминал»',
-                title: 'Рассвет и прибытие в «Южный Терминал»',
-                desc: 'Утренняя заря, плавная остановка без дыма и пара, встречающие на платформе «Южного Терминала».',
-                color: '#2dd4bf'
-            }
-        ];
-
-        function getStageByProgress(p) {
-            if (p < 0.12) return STAGES[0];
-            if (p < 0.28) return STAGES[1];
-            if (p < 0.46) return STAGES[2];
-            if (p < 0.66) return STAGES[3];
-            if (p < 0.86) return STAGES[4];
-            return STAGES[5];
-        }
-
-        const canvas = document.getElementById('sceneCanvas');
-        const ctx = canvas.getContext('2d');
-
-        const stageCodeEl = document.getElementById('stageCode');
-        const stageTitleEl = document.getElementById('stageTitle');
-        const stageDescEl = document.getElementById('stageDesc');
-        const statusDotEl = document.getElementById('statusDot');
-        const timerDisplayEl = document.getElementById('timerDisplay');
-        const progressReadoutEl = document.getElementById('progressReadout');
-        const soundEnvLabelEl = document.getElementById('soundEnvLabel');
-        const scrubberStageLabelEl = document.getElementById('scrubberStageLabel');
-        const sumDurationEl = document.getElementById('sumDuration');
-
-        const playPauseBtn = document.getElementById('playPauseBtn');
-        const playPauseIcon = document.getElementById('playPauseIcon');
-        const playPauseText = document.getElementById('playPauseText');
-        const progressSlider = document.getElementById('progressSlider');
-        const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
-        const drawerArrow = document.getElementById('drawerArrow');
-        const settingsDrawer = document.getElementById('settingsDrawer');
-        const hideHudBtn = document.getElementById('hideHudBtn');
-        const restoreHudBtn = document.getElementById('restoreHudBtn');
-        const miniCountdownBadge = document.getElementById('miniCountdownBadge');
-
-        const inputHours = document.getElementById('inputHours');
-        const inputMinutes = document.getElementById('inputMinutes');
-        const inputSeconds = document.getElementById('inputSeconds');
-        const applyTimeBtn = document.getElementById('applyTimeBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const soundToggleBtn = document.getElementById('soundToggleBtn');
-        const soundIcon = document.getElementById('soundIcon');
-        const soundText = document.getElementById('soundText');
-        const testSoundBtn = document.getElementById('testSoundBtn');
-        const volumeSlider = document.getElementById('volumeSlider');
-
-        const arrivalBanner = document.getElementById('arrivalBanner');
-        const restartJourneyBtn = document.getElementById('restartJourneyBtn');
-        const dismissBannerBtn = document.getElementById('dismissBannerBtn');
-
-        const state = {
-            width: window.innerWidth,
-            height: window.innerHeight,
-            totalSeconds: 300,
-            remainingSeconds: 300,
-            isRunning: false,
-            isFinished: false,
-            speed: 1,
-            isScrubbing: false,
-            bannerDismissed: false,
-
-            worldScroll: 0,
-            wheelAngle: 0,
-            simTime: 0,
-            lastFrameTime: performance.now(),
-            lightningAlpha: 0,
-            lightningTimer: 1.6,
-
-            sparks: [],
-            rain: [],
-            splashes: [],
-            stars: []
-        };
-
-        /* =====================================================================
-           4. HiDPI ХОЛСТ И ЗВЕЗДЫ
-        ===================================================================== */
-        function initStars() {
-            state.stars = [];
-            for (let i = 0; i < 160; i++) {
-                state.stars.push({
-                    x: Math.random(),
-                    y: Math.random() * 0.62,
-                    r: 0.6 + Math.random() * 1.7,
-                    phase: Math.random() * Math.PI * 2,
-                    freq: 1.1 + Math.random() * 2.6
-                });
-            }
-        }
-
-        function resizeCanvas() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            state.width = Math.max(320, window.innerWidth);
-            state.height = Math.max(240, window.innerHeight);
-            canvas.width = Math.floor(state.width * dpr);
-            canvas.height = Math.floor(state.height * dpr);
-            canvas.style.width = state.width + 'px';
-            canvas.style.height = state.height + 'px';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-        initStars();
-
-        /* =====================================================================
-           5. ТАЙМЕР И HUD
-        ===================================================================== */
-        function formatHMS(sec) {
-            const s = Math.max(0, Math.ceil(sec));
-            const h = Math.floor(s / 3600);
-            const m = Math.floor((s % 3600) / 60);
-            const r = s % 60;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-        }
-
-        function formatShortTime(sec) {
-            const s = Math.max(0, Math.round(sec));
-            const h = Math.floor(s / 3600);
-            const m = Math.floor((s % 3600) / 60);
-            const r = s % 60;
-            if (h > 0) return `${h}ч ${String(m).padStart(2, '0')}м`;
-            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-        }
-
-        function getProgress() {
-            if (state.totalSeconds <= 0) return 1;
-            return clamp01(1 - state.remainingSeconds / state.totalSeconds);
-        }
-
-        function syncInputsFromTotal() {
-            const s = Math.round(state.totalSeconds);
-            inputHours.value = Math.floor(s / 3600);
-            inputMinutes.value = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-            inputSeconds.value = String(s % 60).padStart(2, '0');
-            if (sumDurationEl) sumDurationEl.textContent = formatShortTime(state.totalSeconds);
-        }
-
-        function setDuration(seconds) {
-            const clean = Math.max(5, Math.min(99 * 3600 + 59 * 60 + 59, Math.round(seconds)));
-            state.totalSeconds = clean;
-            state.remainingSeconds = clean;
-            state.isFinished = false;
-            state.bannerDismissed = false;
-            state.lightningAlpha = 0;
-            state.sparks = [];
-            state.splashes = [];
-            arrivalBanner.classList.remove('visible');
-            soundEngine.resetFlags();
-            syncInputsFromTotal();
-            updateHUD();
-        }
-
-        function setProgressInstant(p) {
-            const clamped = clamp01(p);
-            state.remainingSeconds = state.totalSeconds * (1 - clamped);
-            state.isFinished = clamped >= 0.9999;
-            if (!state.isFinished) {
-                state.bannerDismissed = false;
-                arrivalBanner.classList.remove('visible');
-            }
-            state.worldScroll = clamped * 8400;
-            updateHUD();
-        }
-
-        function setRunning(run) {
-            state.isRunning = run;
-            playPauseIcon.textContent = run ? '⏸' : '▶';
-            playPauseText.textContent = run ? 'Пауза' : 'Старт';
-            if (run && state.isFinished) {
-                setProgressInstant(0);
-                soundEngine.resetFlags();
-            }
-        }
-
-        function updateHUD() {
-            const p = getProgress();
-            const stage = getStageByProgress(p);
-            const inTunnel = getTunnelFactor(p) > 0.35;
-            const formattedTime = formatHMS(state.remainingSeconds);
-
-            timerDisplayEl.textContent = formattedTime;
-            if (miniCountdownBadge) {
-                miniCountdownBadge.textContent = formattedTime;
-            }
-            progressReadoutEl.textContent = `Прогресс рейса: ${(p * 100).toFixed(1)}%`;
-            if (soundEnvLabelEl) {
-                soundEnvLabelEl.textContent = getSoundEnvironmentName(p, state.isRunning, state.isFinished, inTunnel);
-            }
-
-            stageCodeEl.textContent = stage.code;
-            stageTitleEl.textContent = stage.title;
-            stageDescEl.textContent = stage.desc;
-            scrubberStageLabelEl.textContent = stage.shortName;
-
-            statusDotEl.style.background = stage.color;
-            statusDotEl.style.boxShadow = `0 0 12px ${stage.color}`;
-
-            if (!state.isScrubbing) {
-                progressSlider.value = Math.round(p * 1000);
-            }
-
-            if (p >= 0.9999 && !state.bannerDismissed) {
-                arrivalBanner.classList.add('visible');
-            }
-        }
-
-        /* =====================================================================
-           6. НЕБО, АТМОСФЕРА И ЛАНДШАФТНЫЕ СЛОИ
-        ===================================================================== */
-        function getAtmosphere(p) {
-            const stops = [
-                { pos: 0.00, top: [16, 26, 52],    mid: [42, 60, 98],    bot: [104, 112, 144], sunY: 0.65, sunColor: [253, 211, 77],  night: 0.25, rain: 0.0,  stationGlow: 0.9 },
-                { pos: 0.20, top: [24, 112, 208],  mid: [96, 188, 240],  bot: [192, 234, 248], sunY: 0.25, sunColor: [255, 252, 220], night: 0.0,  rain: 0.0,  stationGlow: 0.1 },
-                { pos: 0.37, top: [28, 72, 146],   mid: [92, 134, 194],  bot: [188, 206, 226], sunY: 0.34, sunColor: [254, 249, 195], night: 0.05, rain: 0.0,  stationGlow: 0.0 },
-                { pos: 0.56, top: [46, 26, 76],    mid: [198, 76, 86],   bot: [251, 146, 60],  sunY: 0.69, sunColor: [251, 113, 133], night: 0.28, rain: 0.0,  stationGlow: 0.8 },
-                { pos: 0.76, top: [7, 11, 22],     mid: [17, 23, 38],    bot: [32, 40, 58],    sunY: 0.24, sunColor: [148, 163, 184], night: 0.94, rain: 0.95, stationGlow: 0.0 },
-                { pos: 0.92, top: [24, 38, 72],    mid: [86, 88, 126],   bot: [244, 158, 112], sunY: 0.65, sunColor: [253, 186, 116], night: 0.24, rain: 0.08, stationGlow: 0.95 },
-                { pos: 1.00, top: [32, 54, 96],    mid: [112, 118, 156], bot: [251, 191, 142], sunY: 0.56, sunColor: [254, 215, 102], night: 0.14, rain: 0.0,  stationGlow: 1.0 }
-            ];
-
-            let a = stops[0];
-            let b = stops[stops.length - 1];
-            for (let i = 0; i < stops.length - 1; i++) {
-                if (p >= stops[i].pos && p <= stops[i + 1].pos) {
-                    a = stops[i];
-                    b = stops[i + 1];
-                    break;
-                }
-            }
-            const t = clamp01((p - a.pos) / Math.max(0.0001, b.pos - a.pos));
-            return {
-                top: lerpRGB(a.top, b.top, t),
-                mid: lerpRGB(a.mid, b.mid, t),
-                bot: lerpRGB(a.bot, b.bot, t),
-                sunY: lerp(a.sunY, b.sunY, t),
-                sunColor: lerpRGB(a.sunColor, b.sunColor, t),
-                night: lerp(a.night, b.night, t),
-                rain: lerp(a.rain, b.rain, t),
-                stationGlow: lerp(a.stationGlow, b.stationGlow, t)
-            };
-        }
-
-        function drawSkyAndCelestials(p, groundY, atmo) {
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-            skyGrad.addColorStop(0, atmo.top);
-            skyGrad.addColorStop(0.58, atmo.mid);
-            skyGrad.addColorStop(1, atmo.bot);
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, state.width, groundY);
-
-            if (p >= 0.66 && p < 0.86) {
-                if (state.isRunning) {
-                    state.lightningTimer -= 0.016 * Math.min(state.speed, 10);
-                    if (state.lightningTimer <= 0) {
-                        state.lightningAlpha = 0.42 + Math.random() * 0.25;
-                        state.lightningTimer = 3.2 + Math.random() * 4.2;
-                    }
-                }
-                if (state.lightningAlpha > 0.01) {
-                    ctx.fillStyle = `rgba(224, 242, 254, ${state.lightningAlpha})`;
-                    ctx.fillRect(0, 0, state.width, groundY);
-                    state.lightningAlpha *= 0.86;
-                }
-            }
-
-            const starAlpha = clamp01(atmo.night * 1.15);
-            if (starAlpha > 0.03) {
-                state.stars.forEach(s => {
-                    const tw = 0.45 + 0.55 * Math.sin(state.simTime * s.freq + s.phase);
-                    ctx.fillStyle = `rgba(241, 245, 249, ${starAlpha * tw})`;
-                    ctx.beginPath();
-                    ctx.arc(s.x * state.width, s.y * groundY, s.r, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            }
-
-            const sunX = state.width * 0.76;
-            const sunY = groundY * atmo.sunY;
-            const sunR = Math.max(18, Math.min(42, state.width * 0.032));
-
-            ctx.save();
-            const halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 4.4);
-            halo.addColorStop(0, atmo.sunColor);
-            halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.globalAlpha = 0.32;
-            ctx.fillStyle = halo;
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, sunR * 4.4, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.globalAlpha = 0.94;
-            ctx.fillStyle = atmo.sunColor;
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            const stormVis = smoothstep(0.64, 0.70, p) * (1 - smoothstep(0.84, 0.90, p));
-            if (stormVis > 0.02) {
-                ctx.save();
-                ctx.globalAlpha = stormVis * 0.85;
-                ctx.fillStyle = '#1e293b';
-                const cScroll = (state.worldScroll * 0.08) % 240;
-                for (let cx = -240 - cScroll; cx < state.width + 240; cx += 190) {
-                    ctx.beginPath();
-                    ctx.arc(cx, groundY * 0.16, 46, 0, Math.PI * 2);
-                    ctx.arc(cx + 42, groundY * 0.14, 56, 0, Math.PI * 2);
-                    ctx.arc(cx + 88, groundY * 0.17, 42, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-        }
-
-        function drawMountainViaductLayer(groundY, scroll, p) {
-            const vis = smoothstep(0.26, 0.31, p) * (1 - smoothstep(0.45, 0.50, p));
-            if (vis <= 0.01) return;
-
-            ctx.save();
-            ctx.globalAlpha = vis;
-
-            // Дальние снежные горы
-            const mScroll = scroll * 0.18;
-            ctx.fillStyle = '#334155';
-            for (let mx = -320 - (mScroll % 320); mx < state.width + 320; mx += 320) {
-                ctx.beginPath();
-                ctx.moveTo(mx, groundY);
-                ctx.lineTo(mx + 160, groundY - 175);
-                ctx.lineTo(mx + 320, groundY);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = '#e2e8f0';
-                ctx.beginPath();
-                ctx.moveTo(mx + 124, groundY - 135);
-                ctx.lineTo(mx + 160, groundY - 175);
-                ctx.lineTo(mx + 196, groundY - 135);
-                ctx.lineTo(mx + 174, groundY - 122);
-                ctx.lineTo(mx + 146, groundY - 122);
-                ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#334155';
-            }
-
-            // Опоры горного виадука
-            const vScroll = scroll % 120;
-            ctx.fillStyle = '#1e293b';
-            for (let vx = -vScroll; vx < state.width + 120; vx += 120) {
-                ctx.fillRect(vx, groundY - 2, 14, Math.max(40, state.height - groundY));
-            }
-
-            // Прогуливающиеся люди у смотровой тропы у подножия перевала
-            for (let k = 0; k < 4; k++) {
-                const gx = (((k * 260 - scroll * 0.52 + Math.sin(state.simTime * 1.3 + k) * 16) % (state.width + 160)) + (state.width + 160)) % (state.width + 160) - 80;
-                ctx.fillStyle = k % 2 === 0 ? '#38bdf8' : '#f472b6';
-                ctx.fillRect(gx - 2.5, groundY - 11, 5, 8);
-                ctx.beginPath();
-                ctx.arc(gx, groundY - 14, 2.7, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            ctx.restore();
-        }
-
-        function drawRechayaStationLayer(groundY, scroll, p) {
-            // Промежуточная станция «Речная» появляется и проходит в районе 46%–66%
-            const vis = smoothstep(0.45, 0.50, p) * (1 - smoothstep(0.64, 0.68, p));
-            if (vis <= 0.01) return;
-
-            const stationCenter = lerp(state.width + 260, -260, clamp01((p - 0.45) / 0.23));
-            const pw = 340;
-            const px = stationCenter - pw * 0.5;
-            const py = groundY - 16;
-
-            ctx.save();
-            ctx.globalAlpha = vis;
-
-            // Павильон станции «Речная»
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(px + 28, py - 58, 125, 58);
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.moveTo(px + 20, py - 58);
-            ctx.lineTo(px + 90, py - 82);
-            ctx.lineTo(px + 161, py - 58);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#fb923c';
-            ctx.fillRect(px + 38, py - 50, 105, 12);
-            ctx.fillStyle = '#090d16';
-            ctx.font = 'bold 8px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('СТАНЦИЯ «РЕЧНАЯ»', px + 90, py - 41);
-
-            // Платформа, скамейки и фонари
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(px, py, pw, 14);
-            ctx.fillStyle = '#fbbf24';
-            ctx.fillRect(px, py, pw, 2.5);
-
-            for (let lx = px + 35; lx < px + pw - 20; lx += 85) {
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(lx + 16, py - 4, 16, 3);
-                ctx.strokeStyle = '#94a3b8';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(lx, py);
-                ctx.lineTo(lx, py - 28);
-                ctx.stroke();
-                ctx.fillStyle = '#fef08a';
-                ctx.beginPath();
-                ctx.arc(lx, py - 30, 4, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Люди на платформе «Речная» (одни ждут, другие прогуливаются)
-            for (let k = 0; k < 7; k++) {
-                const walker = k % 2 === 0 ? Math.sin(state.simTime * (1.4 + k * 0.2) + k) * 16 : 0;
-                const wx = px + 24 + k * 42 + walker;
-                ctx.fillStyle = k % 3 === 0 ? '#38bdf8' : (k % 2 === 0 ? '#f8fafc' : '#fbbf24');
-                ctx.fillRect(wx - 2.5, py - 11, 5, 8);
-                ctx.beginPath();
-                ctx.arc(wx, py - 14, 2.7, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            ctx.restore();
-            void scroll;
-        }
-
-        function drawRiverBridgeLayer(groundY, scroll, p) {
-            const vis = smoothstep(0.11, 0.15, p) * (1 - smoothstep(0.26, 0.31, p));
-            if (vis <= 0.01) return;
-
-            ctx.save();
-            ctx.globalAlpha = vis;
-
-            const tScroll = scroll * 0.52;
-            const step = 68;
-            const startIdx = Math.floor(tScroll / step) - 1;
-            const count = Math.ceil(state.width / step) + 3;
-            for (let i = 0; i <= count; i++) {
-                const idx = startIdx + i;
-                const tx = idx * step - tScroll;
-                const th = 66 + (Math.abs(idx * 17) % 32);
-                ctx.fillStyle = '#451a03';
-                ctx.fillRect(tx - 3, groundY - 16, 6, 16);
-                ctx.fillStyle = '#16a34a';
-                ctx.beginPath();
-                ctx.moveTo(tx - 17, groundY - 12);
-                ctx.lineTo(tx, groundY - th);
-                ctx.lineTo(tx + 17, groundY - 12);
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            const riverY = groundY + 12;
-            const riverH = Math.max(36, state.height - riverY);
-            const rGrad = ctx.createLinearGradient(0, riverY, 0, state.height);
-            rGrad.addColorStop(0, '#0284c7');
-            rGrad.addColorStop(1, '#0c4a6e');
-            ctx.fillStyle = rGrad;
-            ctx.fillRect(0, riverY, state.width, riverH);
-
-            ctx.strokeStyle = 'rgba(224, 242, 254, 0.48)';
-            ctx.lineWidth = 1.5;
-            for (let w = 0; w < 6; w++) {
-                const wy = riverY + 10 + w * 9;
-                const wx = (((w * 155 - scroll * 0.75 + Math.sin(state.simTime * 2 + w) * 14) % (state.width + 120)) + (state.width + 120)) % (state.width + 120) - 60;
-                ctx.beginPath();
-                ctx.moveTo(wx, wy);
-                ctx.lineTo(wx + 28, wy);
-                ctx.stroke();
-            }
-
-            const bScroll = scroll % 140;
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = 2.2;
-            for (let bx = -bScroll; bx < state.width + 140; bx += 140) {
-                ctx.strokeRect(bx, groundY - 22, 140, 22);
-                ctx.beginPath();
-                ctx.moveTo(bx, groundY - 22);
-                ctx.lineTo(bx + 70, groundY);
-                ctx.lineTo(bx + 140, groundY - 22);
-                ctx.stroke();
-                ctx.fillStyle = '#334155';
-                ctx.fillRect(bx + 64, groundY, 12, riverH);
-            }
-
-            // Люди прогуливаются у набережной и переезда
-            for (let k = 0; k < 5; k++) {
-                const walkX = (((k * 230 - scroll * 0.45 + Math.sin(state.simTime * 1.4 + k) * 24) % (state.width + 160)) + (state.width + 160)) % (state.width + 160) - 80;
-                const walkY = riverY + 6;
-                ctx.fillStyle = k % 2 === 0 ? '#f8fafc' : '#fbbf24';
-                ctx.fillRect(walkX - 2.5, walkY - 10, 5, 8);
-                ctx.beginPath();
-                ctx.arc(walkX, walkY - 13, 2.6, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            ctx.restore();
-        }
-
-        function drawStationsAndTracks(groundY, scroll, p, atmo, wireY) {
-            // 1) «Северный Вокзал» (0%–19%)
-            const northVis = 1 - smoothstep(0.12, 0.19, p);
-            if (northVis > 0.01) {
-                const departureShift = smoothstep(0.12, 0.21, p) * (state.width * 0.95);
-                const px = Math.max(-220, state.width * 0.04 - departureShift);
-                const pw = Math.min(state.width * 0.62, 620);
-                const ph = 16;
-                const py = groundY - ph - 3;
-
-                ctx.save();
-                ctx.globalAlpha = northVis;
-
-                const bldgW = Math.min(250, pw * 0.44);
-                const bldgH = 74;
-                const bldgX = px + 14;
-                const bldgY = py - bldgH;
-
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(bldgX, bldgY, bldgW, bldgH);
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath();
-                ctx.moveTo(bldgX - 10, bldgY);
-                ctx.lineTo(bldgX + bldgW * 0.5, bldgY - 24);
-                ctx.lineTo(bldgX + bldgW + 10, bldgY);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = '#38bdf8';
-                ctx.fillRect(bldgX + 18, bldgY + 10, bldgW - 36, 12);
-                ctx.fillStyle = '#090d16';
-                ctx.font = 'bold 8px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('СЕВЕРНЫЙ ВОКЗАЛ', bldgX + bldgW * 0.5, bldgY + 19);
-
-                for (let wy = bldgY + 28; wy < py - 14; wy += 18) {
-                    for (let wx = bldgX + 18; wx < bldgX + bldgW - 24; wx += 28) {
-                        ctx.fillStyle = 'rgba(253, 224, 71, 0.82)';
-                        ctx.fillRect(wx, wy, 14, 10);
-                    }
-                }
-
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(px, py, pw, ph);
-                ctx.fillStyle = '#fbbf24';
-                ctx.fillRect(px, py, pw, 3);
-
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(px + 20, py - 52, 8, 52);
-                ctx.fillRect(px + pw - 32, py - 52, 8, 52);
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(px + 10, py - 62, pw - 20, 11);
-
-                for (let lx = px + 60; lx < px + pw - 20; lx += 105) {
-                    ctx.fillStyle = '#78350f';
-                    ctx.fillRect(lx - 24, py - 5, 16, 3);
-                    ctx.strokeStyle = '#94a3b8';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(lx, py);
-                    ctx.lineTo(lx, py - 30);
-                    ctx.stroke();
-                    ctx.fillStyle = 'rgba(254, 240, 138, 0.92)';
-                    ctx.beginPath();
-                    ctx.arc(lx, py - 32, 4.2, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                const prepT = clamp01(p / 0.12);
-                for (let k = 0; k < 6; k++) {
-                    const pace = Math.sin(state.simTime * (1.5 + k * 0.25) + k * 1.4) * 16;
-                    const fx = px + 50 + k * 48 + prepT * 20 + pace;
-                    ctx.fillStyle = k % 3 === 0 ? '#38bdf8' : (k % 2 === 0 ? '#f8fafc' : '#f472b6');
-                    ctx.fillRect(fx, py - 12, 5.5, 9);
-                    ctx.beginPath();
-                    ctx.arc(fx + 2.75, py - 15, 2.8, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Дежурный с фонарём
-                const attX = px + pw - 56 + Math.sin(state.simTime * 2.2) * 10;
-                ctx.fillStyle = '#fbbf24';
-                ctx.fillRect(attX, py - 14, 6.5, 11);
-                ctx.beginPath();
-                ctx.arc(attX + 3.25, py - 17, 3, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = p < 0.12 ? '#34d399' : '#fbbf24';
-                ctx.beginPath();
-                ctx.arc(attX + 10, py - 10, 3, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
-            }
-
-            // 2) Финальный вокзал «Южный Терминал» (85%–100%)
-            const finalVis = smoothstep(0.85, 0.91, p);
-            if (finalVis > 0.01) {
-                const arrivalProgress = smoothstep(0.86, 1.0, p);
-                const targetStationX = state.width * 0.42;
-                const startStationX = state.width + 180;
-                const sx = lerp(startStationX, targetStationX, arrivalProgress);
-                const sw = Math.min(state.width * 0.56, 560);
-                const sh = 90;
-                const sy = groundY - sh - 3;
-
-                ctx.save();
-                ctx.globalAlpha = finalVis;
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(sx, sy, sw, sh);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath();
-                ctx.moveTo(sx - 12, sy);
-                ctx.lineTo(sx + sw * 0.5, sy - 34);
-                ctx.lineTo(sx + sw + 12, sy);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(sx + sw * 0.5 - 92, sy + 6, 184, 14);
-                ctx.fillStyle = '#6ee7b7';
-                ctx.font = 'bold 9px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('ЮЖНЫЙ ТЕРМИНАЛ', sx + sw * 0.5, sy + 16);
-
-                const glow = 0.65 + 0.35 * Math.sin(state.simTime * 4);
-                ctx.fillStyle = `rgba(52, 211, 153, ${0.45 + atmo.stationGlow * 0.4 * glow})`;
-                ctx.fillRect(sx + sw * 0.25, sy - 16, sw * 0.5, 9);
-
-                for (let wy = sy + 26; wy < groundY - 22; wy += 22) {
-                    for (let wx = sx + 22; wx < sx + sw - 28; wx += 44) {
-                        ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
-                        ctx.fillRect(wx, wy, 18, 12);
-                    }
-                }
-
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(sx - 20, groundY - 15, sw + 40, 12);
-                ctx.fillStyle = '#34d399';
-                ctx.fillRect(sx - 20, groundY - 15, sw + 40, 3);
-
-                for (let lx = sx + 14; lx < sx + sw - 14; lx += 95) {
-                    ctx.strokeStyle = '#94a3b8';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(lx, groundY - 15);
-                    ctx.lineTo(lx, groundY - 44);
-                    ctx.stroke();
-                    ctx.fillStyle = '#fef08a';
-                    ctx.beginPath();
-                    ctx.arc(lx, groundY - 46, 4.2, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                for (let k = 0; k < 6; k++) {
-                    const wave = Math.sin(state.simTime * 2.5 + k) * 9;
-                    const wx = sx + 28 + k * 52 + wave;
-                    const wy = groundY - 15;
-                    ctx.fillStyle = k % 2 === 0 ? '#f8fafc' : '#fbbf24';
-                    ctx.fillRect(wx - 3, wy - 11, 5.5, 8.5);
-                    ctx.beginPath();
-                    ctx.arc(wx, wy - 14, 2.8, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            // Полотно земли
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, groundY, state.width, state.height - groundY);
-
-            // Контактный провод и опоры
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(0, wireY);
-            ctx.lineTo(state.width, wireY);
-            ctx.stroke();
-
-            const poleStep = 220;
-            const pOff = scroll % poleStep;
-            ctx.strokeStyle = '#475569';
-            ctx.lineWidth = 2;
-            for (let px = -pOff; px < state.width + poleStep; px += poleStep) {
-                ctx.beginPath();
-                ctx.moveTo(px, groundY);
-                ctx.lineTo(px, wireY - 12);
-                ctx.moveTo(px - 14, wireY);
-                ctx.lineTo(px + 14, wireY);
-                ctx.stroke();
-            }
-
-            // Шпалы и рельсы со стыками
-            const sleeperStep = 22;
-            const sOff = scroll % sleeperStep;
-            ctx.fillStyle = '#334155';
-            for (let sx = -sOff; sx < state.width + sleeperStep; sx += sleeperStep) {
-                ctx.fillRect(sx, groundY, 7, 5);
-            }
-
-            ctx.strokeStyle = '#cbd5e1';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(0, groundY - 2);
-            ctx.lineTo(state.width, groundY - 2);
-            ctx.stroke();
-
-            const jointStep = 180;
-            const jOff = scroll % jointStep;
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 2;
-            for (let jx = -jOff; jx < state.width + jointStep; jx += jointStep) {
-                ctx.beginPath();
-                ctx.moveTo(jx, groundY - 5);
-                ctx.lineTo(jx, groundY + 1);
-                ctx.stroke();
-            }
-        }
-
-        /* =====================================================================
-           7. РОССИЙСКИЙ ПАССАЖИРСКИЙ ПОЕЗД В КАДРЕ (ЭП20 + 2 ВАГОНА, БЕЗ НОМЕРОВ)
-        ===================================================================== */
-        function computeTrainLayout(groundY) {
-            const numCars = 2;
-            const isPortrait = state.height > state.width * 1.08;
-            const isNarrow = state.width <= 460;
-
-            // Крупный масштаб ближе к камере; при необходимости задние вагоны могут уходить за левый край
-            const baseLocoW = 132;
-            const baseCarW = 104;
-            const baseGap = 11;
-
-            const heightScale = Math.min(state.height * (isPortrait ? 0.36 : 0.46), 320) / 56;
-            const widthBoost = isNarrow ? 1.08 : (isPortrait ? 1.12 : 1.16);
-            const scale = Math.max(0.72, Math.min(1.48, Math.max(heightScale * 1.15, widthBoost)));
-
-            const locoW = baseLocoW * scale;
-            const locoH = 52 * scale;
-            const carW = baseCarW * scale;
-            const carH = 46 * scale;
-            const gap = baseGap * scale;
-            const totalSpan = locoW + numCars * (carW + gap);
-
-            // Якорим передний край локомотива ЭП20 с надёжным отступом от правого края экрана,
-            // чтобы весь локомотив (нос, прожектор, стекло, пантограф, тележки) был 100% виден
-            const rightSafeMargin = Math.max(24, state.width * (isNarrow ? 0.14 : 0.18));
-            const maxNoseX = state.width - rightSafeMargin;
-            const preferredNoseX = state.width * (isNarrow ? 0.72 : 0.64);
-            const noseX = Math.min(preferredNoseX, maxNoseX);
-            const locoX = noseX - locoW;
-
-            return {
-                scale,
-                numCars,
-                locoW,
-                locoH,
-                carW,
-                carH,
-                gap,
-                totalSpan,
-                locoX,
-                baseRailY: groundY - 2
-            };
-        }
-
-        function drawBogie(cx, cy, r, angle, frameLen = 0) {
-            ctx.save();
-            ctx.translate(cx, cy);
-
-            // Рама тележки и рессорное подвешивание крупным планом
-            if (frameLen > 0) {
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath();
-                ctx.roundRect(-frameLen * 0.5, -r * 0.45, frameLen, r * 0.65, 2.5);
-                ctx.fill();
-
-                ctx.strokeStyle = '#64748b';
-                ctx.lineWidth = Math.max(1.4, r * 0.14);
-                ctx.strokeRect(-frameLen * 0.46, -r * 0.4, frameLen * 0.92, r * 0.55);
-
-                // Пружины буксового подвешивания
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = Math.max(1.2, r * 0.12);
-                [-frameLen * 0.34, frameLen * 0.34].forEach(sx => {
-                    ctx.beginPath();
-                    ctx.moveTo(sx - 2, -r * 0.25);
-                    ctx.lineTo(sx + 2, -r * 0.05);
-                    ctx.lineTo(sx - 2, r * 0.15);
-                    ctx.stroke();
-                });
-            }
-
-            ctx.rotate(angle);
-
-            // Бандаж и обод колеса
-            ctx.strokeStyle = '#cbd5e1';
-            ctx.lineWidth = Math.max(2.2, r * 0.25);
-            ctx.beginPath();
-            ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Спицы / диски облегчения и ступица
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = Math.max(1.2, r * 0.12);
-            for (let k = 0; k < 4; k++) {
-                const a = (k * Math.PI) / 4;
-                ctx.beginPath();
-                ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
-                ctx.lineTo(-Math.cos(a) * r * 0.72, -Math.sin(a) * r * 0.72);
-                ctx.stroke();
-            }
-
-            ctx.fillStyle = '#94a3b8';
-            ctx.beginPath();
-            ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        function drawTrain(groundY, p, moveFactor, atmo, wireY) {
-            const layout = computeTrainLayout(groundY);
-            const { scale, numCars, locoW, locoH, carW, carH, gap, locoX, baseRailY } = layout;
-
-            const vibY = moveFactor > 0.08 ? Math.sin(state.simTime * 28) * 0.8 * moveFactor : 0;
-            const locoY = baseRailY - locoH - 11 * scale + vibY;
-
-            // Мягкий луч прожектора локомотива (ограничен шириной экрана, чтобы не пересвечивать кадр)
-            const beamStrength = clamp01(atmo.night * 0.85 + atmo.rain * 0.32 + 0.14);
-            if (beamStrength > 0.05) {
-                ctx.save();
-                const hx = locoX + locoW - 2 * scale;
-                const hy = locoY + locoH * 0.56;
-                const maxBeam = Math.max(36, Math.min(150 * scale, state.width - hx - 8));
-                if (maxBeam > 18) {
-                    const grad = ctx.createLinearGradient(hx, hy, hx + maxBeam, hy + 14 * scale);
-                    grad.addColorStop(0, `rgba(254, 249, 195, ${0.42 * beamStrength})`);
-                    grad.addColorStop(1, 'rgba(254, 249, 195, 0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.moveTo(hx, hy - 3 * scale);
-                    ctx.lineTo(hx + maxBeam, hy - 22 * scale);
-                    ctx.lineTo(hx + maxBeam, hy + 28 * scale);
-                    ctx.lineTo(hx, hy + 4 * scale);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            const stoppedAtStation = (p < 0.115) || (p >= 0.53 && p <= 0.60) || (p >= 0.99);
-
-            // 2 пассажирских вагона БЕЗ номеров вагонов: детальные окна, силуэты пассажиров, гармошки, двери, тележки
-            for (let i = 0; i < numCars; i++) {
-                const attachStart = i * 0.015;
-                const attachT = smoothstep(attachStart, attachStart + 0.025, p);
-                if (attachT <= 0.01) continue;
-
-                const targetCarX = locoX - (i + 1) * (carW + gap);
-                const carX = lerp(targetCarX - 38 * scale, targetCarX, attachT);
-                const carY = baseRailY - carH - 11 * scale + vibY;
-
-                ctx.save();
-                ctx.globalAlpha = clamp01(attachT * 1.5);
-
-                // Межвагонная гармошка и сцепной узел
-                const gangwayX = carX + carW;
-                const gangwayY = carY + 7.5 * scale;
-                const gangwayH = carH - 15 * scale;
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(gangwayX, gangwayY, gap, gangwayH);
-                ctx.strokeStyle = '#64748b';
-                ctx.lineWidth = Math.max(0.9, 1.1 * scale);
-                for (let g = 1.6 * scale; g < gap; g += 2.6 * scale) {
-                    ctx.beginPath();
-                    ctx.moveTo(gangwayX + g, gangwayY);
-                    ctx.lineTo(gangwayX + g, gangwayY + gangwayH);
-                    ctx.stroke();
-                }
-
-                // Нижняя сцепка между вагонами
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(gangwayX - 1 * scale, carY + carH - 6 * scale, gap + 2 * scale, 3 * scale);
-
-                // Крыша и вентиляционные люки пассажирского вагона
-                ctx.fillStyle = '#cbd5e1';
-                ctx.beginPath();
-                ctx.roundRect(carX + 2 * scale, carY - 2.5 * scale, carW - 4 * scale, 4 * scale, 2 * scale);
-                ctx.fill();
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(carX + carW * 0.25, carY - 4 * scale, 10 * scale, 2 * scale);
-                ctx.fillRect(carX + carW * 0.65, carY - 4 * scale, 12 * scale, 2 * scale);
-
-                // Кузов пассажирского вагона (без номеров вагонов)
-                ctx.fillStyle = '#e2e8f0';
-                ctx.beginPath();
-                ctx.roundRect(carX, carY, carW, carH, 5.5 * scale);
-                ctx.fill();
-
-                // Нижняя фирменная красная и тёмно-синяя полосы + гофры
-                ctx.fillStyle = '#dc2626';
-                ctx.fillRect(carX, carY + carH * 0.65, carW, 6 * scale);
-                ctx.fillStyle = '#1e3a8a';
-                ctx.fillRect(carX, carY + carH * 0.65 + 6 * scale, carW, 2.4 * scale);
-
-                ctx.strokeStyle = 'rgba(100, 116, 139, 0.36)';
-                ctx.lineWidth = Math.max(0.8, 0.95 * scale);
-                for (let gy = carY + carH * 0.68; gy < carY + carH - 3.5 * scale; gy += 3 * scale) {
-                    ctx.beginPath();
-                    ctx.moveTo(carX + 4 * scale, gy);
-                    ctx.lineTo(carX + carW - 4 * scale, gy);
-                    ctx.stroke();
-                }
-
-                // Дверь вагона со стеклом и индикатором (без номера вагона)
-                const doorW = 8.5 * scale;
-                const doorH = carH * 0.68;
-                const doorX = carX + carW * 0.5 - doorW * 0.5;
-                const doorY = carY + carH - doorH - 2.2 * scale;
-                ctx.fillStyle = '#475569';
-                ctx.beginPath();
-                ctx.roundRect(doorX, doorY, doorW, doorH, 1.5 * scale);
-                ctx.fill();
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillRect(doorX + 2 * scale, doorY + 3 * scale, doorW - 4 * scale, doorH * 0.36);
-                if (stoppedAtStation) {
-                    ctx.fillStyle = 'rgba(110, 231, 183, 0.92)';
-                    ctx.fillRect(doorX + 1.5 * scale, doorY + 1.2 * scale, doorW - 3 * scale, 2.4 * scale);
-                }
-
-                // Окна с рамами, бликами и силуэтами пассажиров внутри
-                const winLit = clamp01(atmo.night * 1.15 + atmo.stationGlow * 0.65 + atmo.rain * 0.45);
-                const winCount = 4;
-                const winW = 13.5 * scale;
-                const winH = 11.5 * scale;
-                const winGap = (carW - 22 * scale - winCount * winW) / (winCount - 1);
-
-                for (let w = 0; w < winCount; w++) {
-                    const wx = carX + 11 * scale + w * (winW + winGap);
-                    const wy = carY + 7.5 * scale;
-                    ctx.fillStyle = winLit > 0.25
-                        ? `rgba(253, 224, 71, ${0.68 + winLit * 0.32})`
-                        : '#334155';
-                    ctx.beginPath();
-                    ctx.roundRect(wx, wy, winW, winH, 2.4 * scale);
-                    ctx.fill();
-
-                    ctx.strokeStyle = '#64748b';
-                    ctx.lineWidth = Math.max(0.8, 0.9 * scale);
-                    ctx.stroke();
-
-                    // Силуэт пассажира в окне
-                    if ((i + w) % 2 === 0 || w === 1) {
-                        ctx.fillStyle = 'rgba(30, 41, 59, 0.82)';
-                        ctx.beginPath();
-                        ctx.arc(wx + winW * 0.5, wy + winH * 0.4, 2.3 * scale, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.fillRect(wx + winW * 0.26, wy + winH * 0.6, winW * 0.48, winH * 0.36);
-                    }
-
-                    // Диагональный блик на стекле
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-                    ctx.lineWidth = Math.max(0.7, 0.8 * scale);
-                    ctx.beginPath();
-                    ctx.moveTo(wx + 2 * scale, wy + winH - 2 * scale);
-                    ctx.lineTo(wx + winW * 0.55, wy + 2 * scale);
-                    ctx.stroke();
-                }
-
-                // Двухосные тележки крупным планом
-                drawBogie(carX + carW * 0.24, baseRailY - 7.2 * scale, 7.2 * scale, state.wheelAngle, 22 * scale);
-                drawBogie(carX + carW * 0.76, baseRailY - 7.2 * scale, 7.2 * scale, state.wheelAngle, 22 * scale);
-
-                ctx.restore();
-            }
-
-            // Хвостовой буфер и сцепка последнего вагона
-            const tailCarX = locoX - numCars * (carW + gap);
-            const tailCarY = baseRailY - carH - 11 * scale + vibY;
-            ctx.fillStyle = '#334155';
-            ctx.fillRect(tailCarX - 5 * scale, tailCarY + carH - 8 * scale, 5 * scale, 4 * scale);
-            ctx.fillStyle = '#fb7185';
-            ctx.beginPath();
-            ctx.arc(tailCarX - 2 * scale, tailCarY + carH * 0.5, 2.4 * scale, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (p > 0.015) {
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(locoX - gap, locoY + 9 * scale, gap, locoH - 18 * scale);
-            }
-
-            // Токоприёмник-пантограф электровоза ЭП20
-            const pantoLift = smoothstep(0.01, 0.08, p);
-            if (pantoLift > 0.02) {
-                const pxBase = locoX + locoW * 0.42;
-                const pyBase = locoY;
-                const targetTopY = Math.max(wireY, pyBase - 30 * scale);
-                const pyTop = lerp(pyBase - 5 * scale, targetTopY, pantoLift);
-                const midY = (pyBase + pyTop) * 0.5;
-                const armSpan = 14 * scale * pantoLift + 3 * scale;
-
-                ctx.save();
-                ctx.strokeStyle = '#cbd5e1';
-                ctx.lineWidth = Math.max(1.5, 2.0 * scale);
-                ctx.beginPath();
-                ctx.moveTo(pxBase - 6.5 * scale, pyBase);
-                ctx.lineTo(pxBase + armSpan, midY);
-                ctx.lineTo(pxBase - armSpan * 0.6, pyTop);
-                ctx.moveTo(pxBase + 6.5 * scale, pyBase);
-                ctx.lineTo(pxBase - armSpan * 0.8, midY);
-                ctx.lineTo(pxBase + armSpan * 0.6, pyTop);
-                ctx.stroke();
-
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = Math.max(1.8, 2.4 * scale);
-                ctx.beginPath();
-                ctx.moveTo(pxBase - 12 * scale, pyTop);
-                ctx.lineTo(pxBase + 12 * scale, pyTop);
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            // Климатический блок / оборудование на крыше локомотива
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(locoX + locoW * 0.14, locoY - 3.5 * scale, locoW * 0.2, 3.5 * scale);
-
-            // Кузов локомотива ЭП20 в красно-серо-белой ливрее с обтекаемым носом
-            ctx.fillStyle = '#991b1b';
-            ctx.beginPath();
-            ctx.roundRect(locoX, locoY, locoW, locoH, [8.5 * scale, 22 * scale, 4 * scale, 4 * scale]);
-            ctx.fill();
-
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(locoX + 2 * scale, locoY + locoH * 0.46, locoW - 6 * scale, locoH * 0.25);
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(locoX + locoW * 0.14, locoY + locoH * 0.53, locoW * 0.66, 4.4 * scale);
-
-            // Маркировка серии локомотива ЭП20
-            ctx.fillStyle = '#fef08a';
-            ctx.font = `bold ${Math.max(8, Math.round(8.5 * scale))}px sans-serif`;
-            ctx.textAlign = 'left';
-            ctx.fillText('ЭП20-042', locoX + locoW * 0.15, locoY + locoH * 0.36);
-
-            // Прожектор и буферные фонари со свечением
-            ctx.save();
-            ctx.fillStyle = '#fef9c3';
-            ctx.shadowColor = '#fef08a';
-            ctx.shadowBlur = 10 * scale;
-            ctx.beginPath();
-            ctx.arc(locoX + locoW - 4 * scale, locoY + locoH * 0.34, 4.2 * scale, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#fde047';
-            ctx.beginPath();
-            ctx.arc(locoX + locoW - 3.5 * scale, locoY + locoH * 0.78, 3.6 * scale, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            // Лобовое стекло кабины машиниста и стеклоочиститель
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.roundRect(locoX + locoW * 0.64, locoY + 7 * scale, locoW * 0.24, locoH * 0.32, 3 * scale);
-            ctx.fill();
-
-            ctx.fillStyle = atmo.night > 0.25 ? 'rgba(253, 224, 71, 0.88)' : '#7dd3fc';
-            ctx.fillRect(locoX + locoW * 0.67, locoY + 9.5 * scale, locoW * 0.18, locoH * 0.2);
-
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = Math.max(0.9, 1.1 * scale);
-            ctx.beginPath();
-            ctx.moveTo(locoX + locoW * 0.72, locoY + 10 * scale);
-            ctx.lineTo(locoX + locoW * 0.76, locoY + 19 * scale);
-            ctx.stroke();
-
-            // Ходовая часть локомотива и шатун
-            const w1x = locoX + locoW * 0.22;
-            const w2x = locoX + locoW * 0.48;
-            const w3x = locoX + locoW * 0.76;
-            const wy = baseRailY - 8 * scale;
-            const wr = 8 * scale;
-
-            drawBogie(w1x, wy, wr, state.wheelAngle, 26 * scale);
-            drawBogie(w2x, wy, wr, state.wheelAngle, 26 * scale);
-            drawBogie(w3x, wy, wr * 0.84, state.wheelAngle, 16 * scale);
-
-            const crankR = wr * 0.45;
-            const p1x = w1x + Math.cos(state.wheelAngle) * crankR;
-            const p1y = wy + Math.sin(state.wheelAngle) * crankR;
-            const p2x = w2x + Math.cos(state.wheelAngle) * crankR;
-            const p2y = wy + Math.sin(state.wheelAngle) * crankR;
-
-            ctx.strokeStyle = '#ef4444';
-            ctx.lineWidth = Math.max(1.8, 2.7 * scale);
-            ctx.beginPath();
-            ctx.moveTo(p1x, p1y);
-            ctx.lineTo(p2x, p2y);
-            ctx.stroke();
-
-            return {
-                locoX,
-                locoY,
-                locoW,
-                wireY
-            };
-        }
-
-        function drawTunnelOverlay(groundY, tunnelFactor) {
-            if (tunnelFactor <= 0.01) return;
-            ctx.save();
-            ctx.globalAlpha = tunnelFactor * 0.94;
-            ctx.fillStyle = '#050811';
-            ctx.fillRect(0, 0, state.width, groundY);
-
-            const ribStep = 90;
-            const rOff = (state.worldScroll * 0.9) % ribStep;
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-            ctx.lineWidth = 4;
-            for (let rx = -rOff; rx < state.width + ribStep; rx += ribStep) {
-                ctx.beginPath();
-                ctx.arc(rx, groundY, groundY * 0.72, Math.PI, 0);
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-
-        function updateAndDrawEffects(dt, groundY, moveFactor, atmo, trainBounds) {
-            // Никакого дыма или тормозного пара при подъезде к станциям и на стоянках!
-            const sparkChance = atmo.night * moveFactor * 2.0;
-            if (Math.random() < sparkChance * dt * 3) {
-                state.sparks.push({
-                    x: trainBounds.locoX + trainBounds.locoW * 0.44 + (Math.random() - 0.5) * 6,
-                    y: trainBounds.wireY,
-                    vx: -30 - moveFactor * 55 + (Math.random() - 0.5) * 35,
-                    vy: 12 + Math.random() * 25,
-                    life: 0.22,
-                    maxLife: 0.22
-                });
-            }
-
-            for (let i = state.sparks.length - 1; i >= 0; i--) {
-                const sp = state.sparks[i];
-                sp.life -= dt;
-                if (sp.life <= 0) {
-                    state.sparks.splice(i, 1);
-                    continue;
-                }
-                sp.x += sp.vx * dt;
-                sp.y += sp.vy * dt;
-                sp.vy += 240 * dt;
-                const k = sp.life / sp.maxLife;
-                ctx.fillStyle = `rgba(253, 224, 71, ${k})`;
-                ctx.beginPath();
-                ctx.arc(sp.x, sp.y, 2 * k + 0.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            if (atmo.rain > 0.05) {
-                const targetDrops = Math.round(atmo.rain * 120);
-                while (state.rain.length < targetDrops) {
-                    state.rain.push({
-                        x: Math.random() * (state.width + 180),
-                        y: Math.random() * groundY,
-                        len: 12 + Math.random() * 14,
-                        speed: 580 + Math.random() * 250
-                    });
-                }
-            } else if (state.rain.length > 0) {
-                state.rain.splice(0, Math.min(state.rain.length, 10));
-            }
-
-            if (state.rain.length > 0) {
-                ctx.save();
-                ctx.strokeStyle = `rgba(186, 230, 253, ${0.44 * atmo.rain})`;
-                ctx.lineWidth = 1.3;
-                ctx.beginPath();
-                const tiltX = -75 - moveFactor * 100;
-                for (let i = state.rain.length - 1; i >= 0; i--) {
-                    const d = state.rain[i];
-                    d.x += tiltX * dt;
-                    d.y += d.speed * dt;
-                    if (d.y >= groundY - 2) {
-                        if (Math.random() < 0.24 && state.splashes.length < 35) {
-                            state.splashes.push({ x: d.x, y: groundY - 2, r: 1, maxR: 7 + Math.random() * 5, life: 0.25 });
-                        }
-                        d.x = Math.random() * (state.width + 180);
-                        d.y = -15;
-                    } else if (d.x < -40) {
-                        d.x = state.width + 80;
-                    }
-                    ctx.moveTo(d.x, d.y);
-                    ctx.lineTo(d.x + tiltX * 0.024, d.y + d.len);
-                }
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            for (let i = state.splashes.length - 1; i >= 0; i--) {
-                const sp = state.splashes[i];
-                sp.life -= dt;
-                if (sp.life <= 0) {
-                    state.splashes.splice(i, 1);
-                    continue;
-                }
-                const prog = 1 - sp.life / 0.25;
-                ctx.save();
-                ctx.strokeStyle = `rgba(186, 230, 253, ${(1 - prog) * 0.55})`;
-                ctx.lineWidth = 1.2;
-                ctx.beginPath();
-                ctx.ellipse(sp.x, sp.y, sp.r * prog + 2, (sp.r * prog + 2) * 0.35, 0, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
-            }
-        }
-
-        /* =====================================================================
-           8. ГЛАВНЫЙ ЦИКЛ ОТРИСОВКИ
-        ===================================================================== */
-        function frame(now) {
-            try {
-                const dt = Math.min(0.05, Math.max(0.001, (now - state.lastFrameTime) / 1000));
-                state.lastFrameTime = now;
-                state.simTime += dt;
-
-                if (state.isRunning && !state.isScrubbing) {
-                    if (state.remainingSeconds > 0) {
-                        state.remainingSeconds = Math.max(0, state.remainingSeconds - dt * state.speed);
-                        if (state.remainingSeconds <= 0) {
-                            state.remainingSeconds = 0;
-                            state.isFinished = true;
-                            setRunning(false);
-                        }
-                    } else {
-                        state.isFinished = true;
-                        setRunning(false);
-                    }
-                }
-
-                const p = getProgress();
-                const moveFactor = getMovementFactor(p);
-                const tunnelFactor = getTunnelFactor(p);
-
-                const scrollSpeed = moveFactor * 420 * (state.isRunning ? Math.min(state.speed, 12) : 0);
-                state.worldScroll += scrollSpeed * dt;
-                state.wheelAngle += (scrollSpeed * 0.045) * dt;
-
-                const groundY = Math.round(state.height * 0.78);
-                const wireY = Math.round(groundY - Math.min(state.height * 0.46, 320) * 0.88);
-                const atmo = getAtmosphere(p);
-
-                soundEngine.update(dt, p, state.speed, state.isRunning, state.isFinished, tunnelFactor > 0.35);
-
-                ctx.clearRect(0, 0, state.width, state.height);
-                drawSkyAndCelestials(p, groundY, atmo);
-                drawMountainViaductLayer(groundY, state.worldScroll, p);
-                drawRechayaStationLayer(groundY, state.worldScroll, p);
-                drawRiverBridgeLayer(groundY, state.worldScroll, p);
-                drawStationsAndTracks(groundY, state.worldScroll, p, atmo, wireY);
-
-                const trainBounds = drawTrain(groundY, p, moveFactor, atmo, wireY);
-                drawTunnelOverlay(groundY, tunnelFactor);
-                updateAndDrawEffects(dt, groundY, moveFactor, atmo, trainBounds);
-
-                updateHUD();
-            } catch (err) {
-                console.error('Ошибка кадра отрисовки:', err);
-            }
-            requestAnimationFrame(frame);
-        }
-
-        /* =====================================================================
-           9. СОБЫТИЯ ИНТЕРФЕЙСА
-        ===================================================================== */
-        document.addEventListener('pointerdown', () => {
-            soundEngine.unlockAndResume();
-        }, { passive: true });
-
-        playPauseBtn.addEventListener('click', () => {
-            soundEngine.unlockAndResume();
-            setRunning(!state.isRunning);
-        });
-
-        resetBtn.addEventListener('click', () => {
-            setRunning(false);
-            setDuration(state.totalSeconds);
-        });
-
-        applyTimeBtn.addEventListener('click', () => {
-            const h = parseInt(inputHours.value, 10) || 0;
-            const m = parseInt(inputMinutes.value, 10) || 0;
-            const s = parseInt(inputSeconds.value, 10) || 0;
-            setRunning(false);
-            setDuration(h * 3600 + m * 60 + s);
-        });
-
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const sec = parseInt(btn.dataset.seconds, 10);
-                setRunning(false);
-                setDuration(sec);
-            });
-        });
-
-        document.querySelectorAll('.speed-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const spd = parseInt(btn.dataset.speed, 10);
-                state.speed = spd;
-                document.querySelectorAll('.speed-btn').forEach(b => {
-                    b.classList.toggle('active', parseInt(b.dataset.speed, 10) === spd);
-                });
-            });
-        });
-
-        progressSlider.addEventListener('pointerdown', () => { state.isScrubbing = true; });
-        progressSlider.addEventListener('pointerup', () => { state.isScrubbing = false; });
-        progressSlider.addEventListener('change', () => { state.isScrubbing = false; });
-        progressSlider.addEventListener('input', () => {
-            const val = parseInt(progressSlider.value, 10) / 1000;
-            setProgressInstant(val);
-        });
-
-        toggleDrawerBtn.addEventListener('click', () => {
-            const collapsed = settingsDrawer.classList.toggle('collapsed');
-            drawerArrow.textContent = collapsed ? '▴' : '▾';
-        });
-
-        hideHudBtn.addEventListener('click', () => {
-            document.body.classList.add('hud-hidden');
-        });
-
-        restoreHudBtn.addEventListener('click', () => {
-            document.body.classList.remove('hud-hidden');
-        });
-
-        soundToggleBtn.addEventListener('click', () => {
-            const on = soundEngine.toggle();
-            soundToggleBtn.classList.toggle('active', on);
-            soundIcon.textContent = on ? '🔊' : '🔇';
-            soundText.textContent = on ? 'Звук вкл' : 'Звук';
-        });
-
-        testSoundBtn.addEventListener('click', () => {
-            soundEngine.enableAndTest();
-            soundToggleBtn.classList.add('active');
-            soundIcon.textContent = '🔊';
-            soundText.textContent = 'Звук вкл';
-        });
-
-        volumeSlider.addEventListener('input', () => {
-            const vol = (parseInt(volumeSlider.value, 10) || 0) / 100;
-            soundEngine.setVolume(vol);
-            if (vol > 0 && !soundEngine.enabled) {
-                soundEngine.unlockAndResume();
-                soundEngine.enabled = true;
-                soundToggleBtn.classList.add('active');
-                soundIcon.textContent = '🔊';
-                soundText.textContent = 'Звук вкл';
-                soundEngine.playJointPair(0.75, false, false);
-            }
-        });
-
-        restartJourneyBtn.addEventListener('click', () => {
-            arrivalBanner.classList.remove('visible');
-            state.bannerDismissed = false;
-            setDuration(state.totalSeconds);
-            setRunning(true);
-        });
-
-        dismissBannerBtn.addEventListener('click', () => {
-            state.bannerDismissed = true;
-            arrivalBanner.classList.remove('visible');
-        });
-
-        window.onload = function () {
-            setDuration(300);
-            state.lastFrameTime = performance.now();
-            requestAnimationFrame(frame);
-        };
-    </script>
+      ];
+      guests = [...demo, ...guests];
+      persistGuests();
+      renderTable();
+      switchTab('list');
+      showToast('Добавлено 2 тестовых гостя', 'success');
+    }
+  </script>
 </body>
 </html>
