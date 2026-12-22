@@ -919,6 +919,104 @@
       .tabs { width: 100%; }
       .tab-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12.5px; }
     }
+
+    /* OCR Scanner Box */
+    .ocr-box {
+      border: 2px dashed #93c5fd;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ocr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ocr-info h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ocr-info p {
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    .ocr-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ocr-progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ocr-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ocr-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .ocr-status {
+      font-size: 12.5px;
+      color: #1e40af;
+      font-weight: 500;
+    }
+
+    .ocr-preview-row {
+      display: none;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ocr-preview-img {
+      max-width: 160px;
+      max-height: 120px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+
+    .ocr-raw-text {
+      flex: 1;
+      min-width: 220px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #334155;
+    }
   </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
@@ -927,6 +1025,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="УчетГостей">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%232563eb'/><path d='M35 142h110M48 142V55l42-22v109M132 142V82l-30-19' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='70' cy='72' r='4' fill='white'/><circle cx='70' cy='92' r='4' fill='white'/><circle cx='70' cy='112' r='4' fill='white'/></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 
@@ -1100,6 +1199,41 @@
                   <strong>Иностранный гражданин</strong>
                   <span>Паспорт + миграционная карта</span>
                 </div>
+              </div>
+            </div>
+
+            <!-- OCR Document Scanner -->
+            <div class="ocr-box">
+              <div class="ocr-top">
+                <div class="ocr-info">
+                  <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Сканер паспорта (OCR)
+                  </h3>
+                  <p>Сфотографируйте разворот паспорта или загрузите фото — данные распознаются прямо в браузере (Tesseract.js).</p>
+                </div>
+                <div class="ocr-actions">
+                  <label class="btn btn-primary btn-sm" style="margin:0;">
+                    📷 Камера / Фото
+                    <input type="file" id="ocrCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleOcrFile(event)">
+                  </label>
+                  <label class="btn btn-secondary btn-sm" style="margin:0;">
+                    🖼 Из галереи
+                    <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" onchange="handleOcrFile(event)">
+                  </label>
+                </div>
+              </div>
+
+              <div class="ocr-progress-wrap" id="ocrProgressWrap">
+                <div class="ocr-progress-bar">
+                  <div class="ocr-progress-fill" id="ocrProgressFill"></div>
+                </div>
+                <div class="ocr-status" id="ocrStatus">Подготовка распознавания...</div>
+              </div>
+
+              <div class="ocr-preview-row" id="ocrPreviewRow">
+                <img id="ocrPreviewImg" class="ocr-preview-img" alt="Фото документа">
+                <div id="ocrRawText" class="ocr-raw-text"></div>
               </div>
             </div>
 
@@ -1950,6 +2084,174 @@
       renderTable();
       switchTab('list');
       showToast('Добавлено 2 тестовых гостя', 'success');
+    }
+
+
+    // OCR Document Scanner (Tesseract.js)
+    async function handleOcrFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (typeof Tesseract === 'undefined') {
+        showToast('Библиотека распознавания еще не загрузилась. Проверьте интернет.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const progressWrap = document.getElementById('ocrProgressWrap');
+      const progressFill = document.getElementById('ocrProgressFill');
+      const statusEl = document.getElementById('ocrStatus');
+      const previewRow = document.getElementById('ocrPreviewRow');
+      const previewImg = document.getElementById('ocrPreviewImg');
+      const rawTextEl = document.getElementById('ocrRawText');
+
+      progressWrap.style.display = 'flex';
+      progressFill.style.width = '5%';
+      statusEl.textContent = 'Загрузка изображения...';
+
+      const imgUrl = URL.createObjectURL(file);
+      previewImg.src = imgUrl;
+      previewRow.style.display = 'flex';
+      rawTextEl.textContent = 'Распознавание текста...';
+
+      try {
+        const lang = currentGuestType === 'foreign' ? 'rus+eng' : 'rus+eng';
+        const result = await Tesseract.recognize(file, lang, {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              progressFill.style.width = Math.max(10, pct) + '%';
+              statusEl.textContent = `Распознавание текста: ${pct}%`;
+            } else if (m.status) {
+              statusEl.textContent = 'Загрузка языковых моделей...';
+            }
+          }
+        });
+
+        const text = (result.data && result.data.text) ? result.data.text : '';
+        rawTextEl.textContent = text.trim() || 'Текст не найден. Попробуйте сделать фото четче и без бликов.';
+        progressFill.style.width = '100%';
+
+        const filledCount = parseAndFillPassport(text);
+        if (filledCount > 0) {
+          statusEl.textContent = `Готово! Автоматически заполнено полей: ${filledCount}. Проверьте данные глазами.`;
+          showToast(`Распознано полей: ${filledCount}. Проверьте форму!`, 'success');
+        } else {
+          statusEl.textContent = 'Текст считан, но поля не определились автоматически. Сверьтесь с текстом ниже.';
+          showToast('Не удалось точно разобрать поля. Проверьте фото.', 'error');
+        }
+      } catch (err) {
+        statusEl.textContent = 'Ошибка при распознавании документа.';
+        rawTextEl.textContent = 'Ошибка: ' + (err.message || err);
+        showToast('Ошибка распознавания', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function parseAndFillPassport(rawText) {
+      let filled = 0;
+      const text = rawText.replace(/
+/g, '');
+      const lines = text.split('
+').map(l => l.trim()).filter(Boolean);
+
+      const setIf = (id, val) => {
+        if (!val) return;
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = val;
+          filled++;
+        }
+      };
+
+      const toIsoDate = (d, m, y) => {
+        if (y.length === 2) {
+          const num = parseInt(y, 10);
+          y = num > 30 ? '19' + y : '20' + y;
+        }
+        if (parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12 && parseInt(d, 10) >= 1 && parseInt(d, 10) <= 31) {
+          return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+        }
+        return '';
+      };
+
+      // 1. Try MRZ (2 lines of ~36 or ~44 chars with <<<)
+      const mrzLines = lines.map(l => l.replace(/\s+/g, '')).filter(l => l.includes('<<') && l.length >= 28);
+      if (mrzLines.length >= 2) {
+        const l1 = mrzLines[mrzLines.length - 2].toUpperCase();
+        const l2 = mrzLines[mrzLines.length - 1].toUpperCase();
+        const namePart = l1.slice(5).split('<<');
+        if (namePart.length >= 2) {
+          const ln = namePart[0].replace(/</g, ' ').trim();
+          const fn = namePart[1].replace(/</g, ' ').trim();
+          if (ln) setIf('lastName', ln);
+          if (fn) setIf('firstName', fn);
+        }
+        const docNum = l2.slice(0, 9).replace(/</g, '').trim();
+        if (docNum) setIf('docNumber', docNum);
+        const birthMatch = l2.slice(13, 19).match(/^(\d{2})(\d{2})(\d{2})$/);
+        if (birthMatch) setIf('birthDate', toIsoDate(birthMatch[3], birthMatch[2], birthMatch[1]));
+        const sexChar = l2.charAt(20);
+        if (sexChar === 'M' || sexChar === 'F') setIf('gender', sexChar);
+        const expMatch = l2.slice(21, 27).match(/^(\d{2})(\d{2})(\d{2})$/);
+        if (expMatch) setIf('docExpiryDate', toIsoDate(expMatch[3], expMatch[2], expMatch[1]));
+      }
+
+      // 2. RF Passport Department Code (000-000)
+      const codeMatch = text.match(/(\d{3})\s*[-–—]\s*(\d{3})/);
+      if (codeMatch) {
+        setIf('docCode', `${codeMatch[1]}-${codeMatch[2]}`);
+      }
+
+      // 3. RF Passport Series & Number (XX XX XXXXXX or XXXX XXXXXX)
+      const snMatch = text.match(/(\d{2})\s*(\d{2})\s+(\d{6})/);
+      if (snMatch) {
+        setIf('docSeries', `${snMatch[1]}${snMatch[2]}`);
+        setIf('docNumber', snMatch[3]);
+      } else if (!document.getElementById('docNumber').value) {
+        const onlyNum = text.match(/(\d{6})/);
+        if (onlyNum) setIf('docNumber', onlyNum[1]);
+      }
+
+      // 4. Dates (DD.MM.YYYY)
+      const dates = [];
+      const dateRe = /(\d{2})[.\-\/](\d{2})[.\-\/]((?:19|20)\d{2})/g;
+      let dm;
+      while ((dm = dateRe.exec(text)) !== null) {
+        const iso = toIsoDate(dm[1], dm[2], dm[3]);
+        if (iso) dates.push({ iso, year: parseInt(dm[3], 10) });
+      }
+      if (dates.length > 0) {
+        dates.sort((a, b) => a.year - b.year);
+        if (!document.getElementById('birthDate').value) {
+          setIf('birthDate', dates[0].iso);
+        }
+        if (dates.length >= 2 && !document.getElementById('docIssueDate').value) {
+          setIf('docIssueDate', dates[dates.length - 1].iso);
+        }
+      }
+
+      // 5. Gender keywords
+      if (/(ЖЕН|ЖЕН\.|F)/i.test(text)) {
+        setIf('gender', 'F');
+      } else if (/(МУЖ|МУЖ\.|M)/i.test(text)) {
+        setIf('gender', 'M');
+      }
+
+      // 6. Capitalized Cyrillic FIO heuristic if not filled by MRZ
+      if (!document.getElementById('lastName').value) {
+        const cyrWords = lines
+          .filter(l => /^[А-ЯЁ]{3,25}$/.test(l))
+          .filter(l => !['ПАСПОРТ', 'РОССИЙСКАЯ', 'ФЕДЕРАЦИЯ', 'ОТДЕЛОМ', 'РОССИИ', 'УФМС', 'МУЖ', 'ЖЕН'].includes(l));
+        if (cyrWords.length >= 2) {
+          setIf('lastName', cyrWords[0]);
+          setIf('firstName', cyrWords[1]);
+          if (cyrWords[2]) setIf('middleName', cyrWords[2]);
+        }
+      }
+
+      return filled;
     }
 
     if ('serviceWorker' in navigator) {
