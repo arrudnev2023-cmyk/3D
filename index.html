@@ -2151,10 +2151,8 @@
 
     function parseAndFillPassport(rawText) {
       let filled = 0;
-      const text = rawText.replace(/
-/g, '');
-      const lines = text.split('
-').map(l => l.trim()).filter(Boolean);
+      const text = rawText.replace(/\r/g, '');
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
       const setIf = (id, val) => {
         if (!val) return;
@@ -2176,7 +2174,7 @@
         return '';
       };
 
-      // 1. Try MRZ (2 lines of ~36 or ~44 chars with <<<)
+      // 1. Try MRZ (2 lines of ~36 or ~44 chars with <<)
       const mrzLines = lines.map(l => l.replace(/\s+/g, '')).filter(l => l.includes('<<') && l.length >= 28);
       if (mrzLines.length >= 2) {
         const l1 = mrzLines[mrzLines.length - 2].toUpperCase();
@@ -2199,24 +2197,24 @@
       }
 
       // 2. RF Passport Department Code (000-000)
-      const codeMatch = text.match(/(\d{3})\s*[-–—]\s*(\d{3})/);
+      const codeMatch = text.match(/\b(\d{3})\s*[-–—]\s*(\d{3})\b/);
       if (codeMatch) {
         setIf('docCode', `${codeMatch[1]}-${codeMatch[2]}`);
       }
 
       // 3. RF Passport Series & Number (XX XX XXXXXX or XXXX XXXXXX)
-      const snMatch = text.match(/(\d{2})\s*(\d{2})\s+(\d{6})/);
+      const snMatch = text.match(/\b(\d{2})\s*(\d{2})\s+(\d{6})\b/);
       if (snMatch) {
         setIf('docSeries', `${snMatch[1]}${snMatch[2]}`);
         setIf('docNumber', snMatch[3]);
       } else if (!document.getElementById('docNumber').value) {
-        const onlyNum = text.match(/(\d{6})/);
+        const onlyNum = text.match(/\b(\d{6})\b/);
         if (onlyNum) setIf('docNumber', onlyNum[1]);
       }
 
       // 4. Dates (DD.MM.YYYY)
       const dates = [];
-      const dateRe = /(\d{2})[.\-\/](\d{2})[.\-\/]((?:19|20)\d{2})/g;
+      const dateRe = /\b(\d{2})[.\-\/](\d{2})[.\-\/]((?:19|20)\d{2})\b/g;
       let dm;
       while ((dm = dateRe.exec(text)) !== null) {
         const iso = toIsoDate(dm[1], dm[2], dm[3]);
@@ -2233,9 +2231,9 @@
       }
 
       // 5. Gender keywords
-      if (/(ЖЕН|ЖЕН\.|F)/i.test(text)) {
+      if (/(?:^|\s)(ЖЕН|ЖЕН\.|F)(?:\s|$)/i.test(text)) {
         setIf('gender', 'F');
-      } else if (/(МУЖ|МУЖ\.|M)/i.test(text)) {
+      } else if (/(?:^|\s)(МУЖ|МУЖ\.|M)(?:\s|$)/i.test(text)) {
         setIf('gender', 'M');
       }
 
